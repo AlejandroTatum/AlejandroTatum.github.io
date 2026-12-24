@@ -65,7 +65,13 @@ function useScrollSpy(onActiveChange: (id: string) => void): void {
       // The overview holds the sections off their places.
       if (document.querySelector("[data-overview]")) return;
       const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-proto-section]"));
-      const tops = sections.map((section) => section.getBoundingClientRect().top);
+      const boxes = sections.map((section) => section.getBoundingClientRect());
+      const tops = boxes.map((box) => box.top);
+      // Windows recede as their workspace scrolls away (see --leave in terminal.css).
+      sections.forEach((section, index) => {
+        const leave = Math.min(1, Math.max(0, 1 - boxes[index].bottom / window.innerHeight));
+        section.style.setProperty("--leave", leave.toFixed(3));
+      });
       const atEnd = isAtPageEnd(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
       const id = sections[resolveActiveSection(tops, activeLinePx(window.innerHeight), atEnd)]?.id ?? "";
       if (id && id !== lastId) {

@@ -14,6 +14,7 @@ const overlayCopy = {
     closeLabel: "close shortcuts",
     jk: "next / previous section",
     gg: "scroll to top",
+    columns: "previous / next project",
     G: "scroll to bottom",
     overview: "overview of every workspace",
     palette: "open the command palette",
@@ -29,6 +30,7 @@ const overlayCopy = {
     closeLabel: "cerrar atajos",
     jk: "sección siguiente / anterior",
     gg: "ir al inicio",
+    columns: "proyecto anterior / siguiente",
     G: "ir al final",
     overview: "vista general de los workspaces",
     palette: "abrir la paleta de comandos",
@@ -94,6 +96,10 @@ export function ShortcutsOverlay({ open, onClose, locale }: ShortcutsOverlayProp
                 <div className="proto-shortcuts-row">
                   <span className="proto-shortcuts-key">j / k</span>
                   <span>{t.jk}</span>
+                </div>
+                <div className="proto-shortcuts-row">
+                  <span className="proto-shortcuts-key">h / l</span>
+                  <span>{t.columns}</span>
                 </div>
                 <div className="proto-shortcuts-row">
                   <span className="proto-shortcuts-key">g g</span>

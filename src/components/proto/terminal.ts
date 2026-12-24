@@ -21,17 +21,18 @@ export function typeInto(el: HTMLElement, text: string, duration = 0.8): gsap.co
   });
 }
 
-/** niri opens a window from 0.94 of its size, fast and without bounce. */
+/** Windows rise into place in sequence, decelerating without a bounce. */
 export function openWindows(windows: Element[]): gsap.core.Tween {
   return gsap.fromTo(
     windows,
-    { scale: 0.94, autoAlpha: 0 },
+    { scale: 0.9, y: 36, autoAlpha: 0 },
     {
       scale: 1,
+      y: 0,
       autoAlpha: 1,
-      duration: 0.14,
-      ease: "power2.out",
-      stagger: 0.05,
+      duration: 0.55,
+      ease: "power4.out",
+      stagger: 0.08,
       clearProps: "transform,opacity,visibility",
     },
   );

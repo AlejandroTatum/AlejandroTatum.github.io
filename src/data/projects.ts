@@ -21,20 +21,16 @@ type ProjectPreview = {
   alt: Record<Locale, string>;
 };
 
-/** One line of the text-only panel for a featured project with no honest
-    screenshot to show. */
-type ProjectPanelRow = { name: string; detail: string };
-
 /** Marks a project as featured. `slug` is the DOM id suffix
     (`project-<slug>`) and the shell's `open <slug>` argument; `aliases` are
     extra words the shell accepts for it. */
 type ProjectFeature = {
   slug: string;
   aliases?: string[];
-} & (
-  | { preview: ProjectPreview; panel?: undefined }
-  | { preview?: undefined; panel: Record<Locale, ProjectPanelRow[]> }
-);
+  /** One plain sentence: the project's column opens with it. */
+  summary: Record<Locale, string>;
+  preview: ProjectPreview;
+};
 
 export type Project = {
   title: string;
@@ -65,6 +61,10 @@ export const projects: Project[] = [
     demoUrl: "https://cataclub.com/",
     featured: {
       slug: "cataclub",
+      summary: {
+        en: "Runs a table tennis club: members, payments, attendance and ranking.",
+        es: "Lleva un club de tenis de mesa: socios, pagos, asistencia y ranking.",
+      },
       preview: {
         src: "cataclub",
         width: 1440,
@@ -106,6 +106,10 @@ export const projects: Project[] = [
     demoUrl: "https://elhornodelpinguino.com/",
     featured: {
       slug: "elhornodelpinguino",
+      summary: {
+        en: "An artisanal bakery's shop, with a panel the owners run themselves.",
+        es: "La tienda de una pastelería artesanal, con un panel que los dueños manejan solos.",
+      },
       aliases: ["horno"],
       preview: {
         src: "horno",
@@ -155,6 +159,10 @@ export const projects: Project[] = [
     },
     featured: {
       slug: "aso",
+      summary: {
+        en: "The Computer Science students' association site, edited by its own board.",
+        es: "El sitio de la asociación de estudiantes de Computación, editado por su propia directiva.",
+      },
       preview: {
         src: "aso",
         width: 1440,
@@ -198,6 +206,10 @@ export const projects: Project[] = [
     demoUrl: "https://van-gogh-gallery.aepadillaespinoza.workers.dev/",
     featured: {
       slug: "vangogh",
+      summary: {
+        en: "One-of-a-kind pieces by an artist from Loja, under a painted sky that moves.",
+        es: "Obras únicas de una artista de Loja, bajo un cielo pintado que se mueve.",
+      },
       preview: {
         src: "vangogh",
         width: 1440,
@@ -238,19 +250,18 @@ export const projects: Project[] = [
     sourceUrl: "https://github.com/Jaimewww/jarvis-esp32",
     featured: {
       slug: "jarvis",
-      panel: {
-        en: [
-          { name: "esp32-s3", detail: "planned · no firmware yet, a simulator stands in" },
-          { name: "backend", detail: "FastAPI · speech and agent stages return test doubles" },
-          { name: "agent", detail: "Gentle Dot daemon · external dependency" },
-          { name: "tui", detail: "Textual · works against the daemon and the backend" },
-        ],
-        es: [
-          { name: "esp32-s3", detail: "previsto · sin firmware aún, lo reemplaza un simulador" },
-          { name: "backend", detail: "FastAPI · las etapas de voz y agente devuelven dobles de prueba" },
-          { name: "agente", detail: "daemon de Gentle Dot · dependencia externa" },
-          { name: "tui", detail: "Textual · funciona contra el daemon y el backend" },
-        ],
+      summary: {
+        en: "A desktop voice assistant, seen from its terminal interface.",
+        es: "Un asistente de voz de escritorio, visto desde su interfaz de terminal.",
+      },
+      preview: {
+        src: "jarvis",
+        width: 1440,
+        height: 900,
+        alt: {
+          en: "Jarvis terminal interface: the agent shows WORKING, the voice device shows Listening, and a sample conversation turns the volume up and opens Firefox. Real interface, connected to test servers",
+          es: "Interfaz de terminal de Jarvis: el agente aparece en WORKING, el dispositivo de voz en Listening, y una conversación de ejemplo sube el volumen y abre Firefox. Interfaz real, conectada a servidores de prueba",
+        },
       },
     },
     description: {
@@ -259,8 +270,8 @@ export const projects: Project[] = [
     },
     context: { en: "Team project · public source", es: "Proyecto en equipo · código público" },
     status: {
-      en: "In development · no hardware yet",
-      es: "En desarrollo · todavía sin hardware",
+      en: "In development · sample conversation, no hardware yet",
+      es: "En desarrollo · conversación de ejemplo, todavía sin hardware",
     },
     tags: ["Python", "FastAPI", "Textual", "WebSocket", "ESP32-S3"],
     highlights: {
@@ -284,6 +295,10 @@ export const projects: Project[] = [
     sourceUrl: "https://github.com/AlejandroTatum/yolo-complexity-lab",
     featured: {
       slug: "yololab",
+      summary: {
+        en: "Three object detectors, one image, and how long each one takes.",
+        es: "Tres detectores de objetos, una imagen y cuánto tarda cada uno.",
+      },
       aliases: ["yolo"],
       preview: {
         src: "yololab",

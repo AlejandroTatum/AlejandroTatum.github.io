@@ -14,7 +14,6 @@ import {
   FiMail,
   FiPlay,
   FiServer,
-  FiTerminal,
   FiTrendingUp,
   FiZap,
 } from "react-icons/fi";
@@ -45,18 +44,12 @@ import type { IconType } from "react-icons";
 import { prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { copy, type Locale } from "@/lib/i18n";
 import {
-  archivedProjects,
-  featuredProjects,
   projects,
   proofSummary,
-  type FeaturedProject,
-  type Project,
-  type ProjectProof,
 } from "@/data/projects";
 import { siteConfig } from "@/lib/constants";
 import { bindTerminalReveals, typeInto } from "@/components/proto/terminal";
 import { TerminalWindow } from "@/components/proto/TerminalWindow";
-import { NightView } from "@/components/proto/room/NightView";
 import { ContactPrompt } from "@/components/proto/ContactPrompt";
 import { SHELL_HELP_ROWS } from "@/components/proto/commands";
 import { LojaClock } from "@/components/proto/LojaClock";
@@ -67,51 +60,30 @@ import { useProtoContext } from "@/components/proto/ProtoContext";
 /* shared bits                                                         */
 /* ------------------------------------------------------------------ */
 
-/** Display host for a project link, derived from the data URL so the link
-    and its visible label can never drift apart. */
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url;
-  }
-}
-
 const uiCopy = {
   en: {
     heroCmd: "whoami --verbose",
-    heroComment: "# profile",
     heroHeadline: "From a business problem to a system in production.",
-    heroShort:
-      "I design, build and run the whole piece: API, database, frontend and deployment.",
     ctaProjects: "./view-projects",
     ctaContact: "./contact",
     portraitTitle: "alejandro.png — pixel viewer",
     flagLabel: "Flag of Ecuador (pixel art)",
-    sysinfo: [
-      { key: "stack", value: "FastAPI · Next.js · PostgreSQL · Docker" },
-      { key: "ai", value: "LLM · agents · YOLO" },
-      { key: "base", value: "Ecuador · remote · US hours" },
-    ],
-    roomTitle: "room.canvas — drawn in code",
+    roomTitle: "room.blend — lit live, touch things",
     roomLabel:
       "Pixel-art room at night: a desk with two monitors, an arched window with the moon and a cat asleep on a round rug. The light follows the pointer.",
-    roomHint: "move your pointer or finger: the light follows",
-    roomSpots: [
-      { spot: "shelf", href: "#stack", label: "bookshelf → stack" },
-      { spot: "screens", href: "#terminal", label: "monitors → terminal" },
-      { spot: "poster", href: "#about", label: "poster → about" },
-      { spot: "window", href: "#contact", label: "window → contact" },
-      { spot: "penguin", href: "#project-elhornodelpinguino", label: "penguin → its bakery" },
-    ],
-    roomCat: "prrr",
-    roomKeys: [
-      ["o", "overview"],
-      ["?", "shortcuts"],
-      ["⌘K", "commands"],
-    ],
-    heroStatusOnline: "online",
-    heroStatusCommit: (relative: string) => `last commit: ${relative}`,
+    room: {
+      paddle: "Cata Club →",
+      penguin: "El Horno del Pingüino →",
+      pennant: "ASO Computación →",
+      painting: "Van Gogh Gallery →",
+      jarvis: "Jarvis ESP32 →",
+      cat: "cat 0.98 · YOLO Lab →",
+      portrait: "about me →",
+      shelf: "stack →",
+      screens: "terminal →",
+      window: "contact →",
+      lamp: "on / off",
+    },
     aboutCmd: "cat about.md",
     aboutComment: "# trajectory",
     aboutTitle: "about.md — read-only",
@@ -123,24 +95,19 @@ const uiCopy = {
     stackCmd: "open ~/stack",
     stackComment: "# visual mode",
     stackTitle: "stack — capability explorer",
-    stackToggle: "ls",
-    stackCollapse: "cd ..",
     gentleName: "gentle-ai",
     gentleComment: "spec-driven dev workflow I use daily",
     projectsCmd: "ls ~/featured",
-    projectsComment: "# client work first",
-    projectsTitle: "featured — selected work",
-    openSite: "open",
     openShort: "open site",
+    moreLabel: "more about it",
+    previousProject: "previous project",
+    nextProject: "next project",
+    stackUsedIn: "in use at",
     liveTag: "— live",
     previewTag: "— preview",
     demoTag: "— demo",
-    openSourceTag: "open source",
     sourceLink: "source → github",
-    uniBadge: "university work",
-    archiveHint: (count: number) => `# ${count} more entries — for the curious`,
-    revealLabel: "ls -a ~/projects",
-    hideLabel: "ls ~/projects",
+    archiveHint: (count: number) => `${count} more projects, for the curious.`,
     archiveDir: ".archive/",
     contactCmd: "contact --interactive",
     contactComment: "# write me",
@@ -154,38 +121,27 @@ const uiCopy = {
   },
   es: {
     heroCmd: "whoami --verbose",
-    heroComment: "# perfil",
     heroHeadline: "De un problema de negocio a un sistema en producción.",
-    heroShort:
-      "Diseño, construyo y opero la pieza completa: API, base de datos, frontend y despliegue.",
     ctaProjects: "./ver-proyectos",
     ctaContact: "./contacto",
     portraitTitle: "alejandro.png — visor de píxeles",
     flagLabel: "Bandera del Ecuador (pixel art)",
-    sysinfo: [
-      { key: "stack", value: "FastAPI · Next.js · PostgreSQL · Docker" },
-      { key: "ia", value: "LLM · agentes · YOLO" },
-      { key: "base", value: "Ecuador · remoto · horario EE. UU." },
-    ],
-    roomTitle: "cuarto.canvas — dibujado en código",
+    roomTitle: "cuarto.blend — luz en vivo, toca las cosas",
     roomLabel:
       "Cuarto en pixel art de noche: un escritorio con dos monitores, una ventana en arco con la luna y un gato dormido sobre una alfombra redonda. La luz sigue al puntero.",
-    roomHint: "mueve el puntero o el dedo: la luz lo sigue",
-    roomSpots: [
-      { spot: "shelf", href: "#stack", label: "librero → stack" },
-      { spot: "screens", href: "#terminal", label: "monitores → terminal" },
-      { spot: "poster", href: "#about", label: "póster → sobre-mi" },
-      { spot: "window", href: "#contact", label: "ventana → contacto" },
-      { spot: "penguin", href: "#project-elhornodelpinguino", label: "pingüino → su horno" },
-    ],
-    roomCat: "prrr",
-    roomKeys: [
-      ["o", "vista general"],
-      ["?", "atajos"],
-      ["⌘K", "comandos"],
-    ],
-    heroStatusOnline: "en línea",
-    heroStatusCommit: (relative: string) => `último commit: ${relative}`,
+    room: {
+      paddle: "Cata Club →",
+      penguin: "El Horno del Pingüino →",
+      pennant: "ASO Computación →",
+      painting: "Van Gogh Gallery →",
+      jarvis: "Jarvis ESP32 →",
+      cat: "gato 0.98 · YOLO Lab →",
+      portrait: "sobre mí →",
+      shelf: "stack →",
+      screens: "terminal →",
+      window: "contacto →",
+      lamp: "prender / apagar",
+    },
     aboutCmd: "cat sobre-mi.md",
     aboutComment: "# trayectoria",
     aboutTitle: "sobre-mi.md — solo lectura",
@@ -197,24 +153,19 @@ const uiCopy = {
     stackCmd: "open ~/stack",
     stackComment: "# modo visual",
     stackTitle: "stack — explorador de capacidades",
-    stackToggle: "ls",
-    stackCollapse: "cd ..",
     gentleName: "gentle-ai",
     gentleComment: "flujo spec-driven que uso a diario",
     projectsCmd: "ls ~/destacados",
-    projectsComment: "# trabajo de cliente primero",
-    projectsTitle: "destacados — selección",
-    openSite: "abrir",
     openShort: "abrir sitio",
+    moreLabel: "más detalles",
+    previousProject: "proyecto anterior",
+    nextProject: "proyecto siguiente",
+    stackUsedIn: "en uso en",
     liveTag: "— en vivo",
     previewTag: "— vista previa",
     demoTag: "— demo",
-    openSourceTag: "código abierto",
     sourceLink: "código → github",
-    uniBadge: "trabajo universitario",
-    archiveHint: (count: number) => `# ${count} entradas más — para los curiosos`,
-    revealLabel: "ls -a ~/proyectos",
-    hideLabel: "ls ~/proyectos",
+    archiveHint: (count: number) => `${count} proyectos más, para los curiosos.`,
     archiveDir: ".archive/",
     contactCmd: "contacto --interactivo",
     contactComment: "# escríbeme",
@@ -543,285 +494,6 @@ const STACK_TREE: Array<{ slug: string; subtitle: Record<Locale, string>; items:
   },
 ];
 
-const GROUP_COLORS = ["var(--iris)", "var(--foam)"];
-
-/** Every group can be folded behind a per-group `ls` / `cd ..` toggle,
-    mirroring the archive pattern. Below 768px only the first groups start
-    expanded; wider viewports start with everything open. */
-const MOBILE_EXPANDED_COUNT = 3;
-const ALL_SLUGS = STACK_TREE.map((group) => group.slug);
-const MOBILE_DEFAULT_SLUGS = ALL_SLUGS.slice(0, MOBILE_EXPANDED_COUNT);
-const MOBILE_QUERY = "(max-width: 767px)";
-
-function StackSection({ locale }: { locale: Locale }) {
-  const ui = uiCopy[locale];
-  const sectionRef = useSectionReveals(locale);
-  // Server and initial client render both expand everything — matches ≥768px
-  // behavior exactly, so there is no hydration mismatch. The effect below
-  // narrows it down once we know the real viewport.
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => new Set(ALL_SLUGS));
-
-  useEffect(() => {
-    const mql = window.matchMedia(MOBILE_QUERY);
-    const applyDefault = (isMobile: boolean) => {
-      setExpandedGroups(new Set(isMobile ? MOBILE_DEFAULT_SLUGS : ALL_SLUGS));
-    };
-    applyDefault(mql.matches);
-    const onChange = (event: MediaQueryListEvent) => applyDefault(event.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-
-  const toggleGroup = (slug: string) => {
-    setExpandedGroups((current) => {
-      const next = new Set(current);
-      if (next.has(slug)) next.delete(slug);
-      else next.add(slug);
-      return next;
-    });
-  };
-
-  return (
-    <section ref={sectionRef} id="stack" data-proto-section tabIndex={-1} className="workspace ws-stack">
-      <TerminalWindow title={ui.stackTitle} animated className="ws-strip">
-        <div className="tui-body ws-strip-body">
-          <CommandLine cmd={ui.stackCmd} comment={ui.stackComment} heading />
-          <p className="stack-core">
-            <FiZap aria-hidden="true" />
-            <strong>{ui.gentleName}</strong> <span>{ui.gentleComment}</span>
-          </p>
-        </div>
-      </TerminalWindow>
-
-      {STACK_TREE.map((group, groupIndex) => {
-        const isExpanded = expandedGroups.has(group.slug);
-        return (
-          <TerminalWindow
-            key={group.slug}
-            animated
-            className={`stack-${group.slug}`}
-            title={
-              <>
-                <span className="tree-dir">{group.slug}/</span>
-                <button
-                  type="button"
-                  className="proto-chip-btn stack-toggle"
-                  onClick={() => toggleGroup(group.slug)}
-                  aria-expanded={isExpanded}
-                  aria-label={`${isExpanded ? ui.stackCollapse : ui.stackToggle} ${group.slug}`}
-                >
-                  {isExpanded ? ui.stackCollapse : ui.stackToggle}
-                </button>
-              </>
-            }
-          >
-            <div
-              className="tui-body stack-group"
-              style={{ "--grp": GROUP_COLORS[groupIndex % GROUP_COLORS.length] } as CSSProperties}
-            >
-              <p className="stack-subtitle"># {group.subtitle[locale]}</p>
-              {isExpanded ? (
-                <ul className="stack-items">
-                  {group.items.map((item) => {
-                    const Icon = STACK_ICONS[item] ?? FiTerminal;
-                    return (
-                      <li key={item}>
-                        <Icon aria-hidden="true" />
-                        {item}
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
-            </div>
-          </TerminalWindow>
-        );
-      })}
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 3 · ls ~/featured — featured cards + hidden .archive                 */
-/* ------------------------------------------------------------------ */
-
-function ProjectRow({ project, locale, dim }: { project: Project; locale: Locale; dim?: boolean }) {
-  const t = copy[locale].projects;
-  const ui = uiCopy[locale];
-  return (
-    <article className={dim ? "proto-proj is-dim" : "proto-proj"}>
-      <div className="proto-proj-head">
-        <h3 className="proto-proj-name">{project.title}</h3>
-        {project.university ? <span className="proto-uni-badge">{ui.uniBadge}</span> : null}
-        {project.context[locale] ? <span className="proto-proj-ctx">{project.context[locale]}</span> : null}
-      </div>
-      <p className="proto-proj-desc">{project.description[locale]}</p>
-      <span className="proto-proj-status">{project.status[locale]}</span>
-      {project.tags.length > 0 ? (
-        <div className="proto-proj-tags">
-          {project.tags.map((tag) => (
-            <span key={tag} className="proto-tag">
-              {tag}
-            </span>
-          ))}
-        </div>
-      ) : null}
-      {project.demoUrl || project.sourceUrl ? (
-        <div className="proto-proj-links">
-          {project.demoUrl ? (
-            <a className="text-link" href={project.demoUrl} target="_blank" rel="noreferrer">
-              {t.liveDemo}
-            </a>
-          ) : null}
-          {project.sourceUrl ? (
-            <a className="text-link" href={project.sourceUrl} target="_blank" rel="noreferrer">
-              {t.sourceCode}
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-    </article>
-  );
-}
-
-/** What the preview's title bar claims about a link, per proof tier. */
-const PROOF_TAG = {
-  "client-live": "liveTag",
-  "org-live": "liveTag",
-  upcoming: "previewTag",
-  "public-demo": "demoTag",
-  "open-source": null,
-} as const satisfies Record<ProjectProof, string | null>;
-
-function FeaturedCard({ project, locale }: { project: FeaturedProject; locale: Locale }) {
-  const ui = uiCopy[locale];
-  const { slug, preview, panel } = project.featured;
-  const host = project.demoUrl ? hostOf(project.demoUrl) : project.title;
-  const tagKey = PROOF_TAG[project.proof];
-  const isLive = tagKey === "liveTag";
-  // Systems running for a client get the big tiles.
-  const isLarge = project.proof === "client-live";
-
-  return (
-    <article id={`project-${slug}`} className={isLarge ? "proj-tile is-large" : "proj-tile"}>
-      <TerminalWindow
-        animated
-        title={
-          <>
-            <span className="tui-title-text">{host}</span>
-            {tagKey ? <span>{ui[tagKey]}</span> : null}
-          </>
-        }
-      >
-        {preview ? (
-          <div className="proj-preview">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/previews/${preview.src}-900.png`}
-              srcSet={`/previews/${preview.src}-900.png 900w, /previews/${preview.src}.png ${preview.width}w`}
-              sizes={isLarge ? "(max-width: 999px) 92vw, 700px" : "(max-width: 699px) 92vw, (max-width: 1199px) 46vw, 350px"}
-              width={preview.width}
-              height={preview.height}
-              loading="lazy"
-              decoding="async"
-              alt={preview.alt[locale]}
-            />
-          </div>
-        ) : (
-          <dl className="proj-panel">
-            {panel[locale].map((row) => (
-              <div key={row.name}>
-                <dt>{row.name}</dt>
-                <dd>{row.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <div className="tui-body proj-body">
-          <div className="proto-proj-head">
-            <h3 className="proto-proj-name">{project.title}</h3>
-            <span className="proto-proj-ctx">{project.context[locale]}</span>
-          </div>
-          <p className="proto-proj-desc">{project.description[locale]}</p>
-          <p className={isLive ? "proto-proj-status is-live" : "proto-proj-status"}>
-            {isLive ? <span className="proto-live-dot" aria-hidden="true" /> : null}
-            {project.status[locale]}
-          </p>
-          <div className="proto-proj-tags">
-            {project.tags.map((tag) => (
-              <span key={tag} className="proto-tag">
-                {tag}
-              </span>
-            ))}
-            {project.sourceUrl ? <span className="proto-tag is-open">{ui.openSourceTag}</span> : null}
-          </div>
-          <div className="proj-links">
-            {project.demoUrl ? (
-              <a className="btn" href={project.demoUrl} target="_blank" rel="noreferrer">
-                {isLarge ? `${ui.openSite} ${host}` : ui.openShort} ↗
-              </a>
-            ) : null}
-            {project.sourceUrl ? (
-              <a className="text-link" href={project.sourceUrl} target="_blank" rel="noreferrer">
-                {ui.sourceLink}
-              </a>
-            ) : null}
-            {project.sourceUrl && project.extraSource ? (
-              <a className="text-link" href={project.extraSource.url} target="_blank" rel="noreferrer">
-                {project.extraSource.label[locale]}
-              </a>
-            ) : null}
-          </div>
-        </div>
-      </TerminalWindow>
-    </article>
-  );
-}
-
-function ProjectsSection({ locale }: { locale: Locale }) {
-  const ui = uiCopy[locale];
-  const sectionRef = useSectionReveals(locale);
-  const [showArchive, setShowArchive] = useState(false);
-
-  return (
-    <section ref={sectionRef} id="projects" data-proto-section tabIndex={-1} className="workspace ws-projects">
-      <TerminalWindow title={ui.projectsTitle} animated className="ws-strip">
-        <div className="tui-body ws-strip-body">
-          <CommandLine cmd={ui.projectsCmd} comment={ui.projectsComment} heading />
-          <p className="ws-strip-note">{proofSummary(locale).join(" · ")}</p>
-        </div>
-      </TerminalWindow>
-
-      {featuredProjects.map((project) => (
-        <FeaturedCard key={project.featured.slug} project={project} locale={locale} />
-      ))}
-
-      <TerminalWindow title={`~/projects/${ui.archiveDir}`} animated className="ws-strip">
-        <div className="tui-body">
-          <div className="archive-toggle">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setShowArchive((current) => !current)}
-              aria-expanded={showArchive}
-            >
-              {showArchive ? ui.hideLabel : ui.revealLabel}
-            </button>
-            <span className="ws-strip-note">{ui.archiveHint(archivedProjects.length)}</span>
-          </div>
-          {showArchive ? (
-            <div className="archive-list">
-              {archivedProjects.map((project) => (
-                <ProjectRow key={project.title} project={project} locale={locale} dim />
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </TerminalWindow>
-    </section>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* 4 · ssh guest@alejandro — the interactive guest shell                */
 /* ------------------------------------------------------------------ */
@@ -902,7 +574,6 @@ function ContactSection({ locale }: { locale: Locale }) {
 
   return (
     <section ref={sectionRef} id="contact" data-proto-section tabIndex={-1} className="workspace ws-contact">
-      <NightView className="night-view" />
       <TerminalWindow title={ui.contactTitle} animated>
         <div className="tui-body">
           <CommandLine cmd={ui.contactCmd} comment={ui.contactComment} heading />
@@ -943,9 +614,9 @@ function ContactSection({ locale }: { locale: Locale }) {
 
 export {
   CommandLine,
+  useSectionReveals,
+  STACK_ICONS,
   AboutSection,
-  StackSection,
-  ProjectsSection,
   TerminalSection,
   ContactSection,
   uiCopy,

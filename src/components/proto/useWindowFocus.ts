@@ -5,7 +5,8 @@ import type { Locale } from "@/lib/i18n";
 
 const WINDOW = ".workspace .tui-window";
 
-function focusWindow(target: Element | null | undefined): void {
+/** Gives the focus ring to one window, taking it from any other. */
+export function focusWindow(target: Element | null | undefined): void {
   if (!target || target.hasAttribute("data-focused")) return;
   document.querySelectorAll(`${WINDOW}[data-focused]`).forEach((el) => el.removeAttribute("data-focused"));
   target.setAttribute("data-focused", "");
@@ -21,9 +22,19 @@ export function useWindowFocus(active: string, locale: Locale): void {
     const follow = (event: Event) => {
       if (event.target instanceof Element) focusWindow(event.target.closest(WINDOW));
     };
+    // The room's light follows the pointer over every window.
+    const light = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target.closest<HTMLElement>(WINDOW) : null;
+      if (!target) return;
+      const box = target.getBoundingClientRect();
+      target.style.setProperty("--light-x", `${Math.round(event.clientX - box.left)}px`);
+      target.style.setProperty("--light-y", `${Math.round(event.clientY - box.top)}px`);
+    };
+    document.addEventListener("pointermove", light, { passive: true });
     document.addEventListener("pointerover", follow, { passive: true });
     document.addEventListener("focusin", follow);
     return () => {
+      document.removeEventListener("pointermove", light);
       document.removeEventListener("pointerover", follow);
       document.removeEventListener("focusin", follow);
     };

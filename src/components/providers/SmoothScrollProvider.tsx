@@ -31,7 +31,10 @@ export function scrollToSection(id: string): void {
   const target = document.querySelector(hash);
   if (!target) return;
   if (activeLenis) {
-    activeLenis.scrollTo(target as HTMLElement, activeJump);
+    // From the page's real position: Lenis' own can lag behind when the browser
+    // scrolls by itself, for example to show what has just taken focus.
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    activeLenis.scrollTo(window.scrollY + target.getBoundingClientRect().top - margin, activeJump);
   } else {
     target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }

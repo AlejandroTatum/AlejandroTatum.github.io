@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { scrollToSection as scrollTo } from "@/components/providers/SmoothScrollProvider";
+import { centerColumn } from "@/components/proto/columns";
 import type { Locale } from "@/lib/i18n";
 
 export type ProtoContextValue = {
@@ -67,12 +68,13 @@ export function ProtoProvider({
 
   const openProject = useCallback((slug: string) => {
     const id = `project-${slug}`;
-    scrollTo(id);
+    scrollTo("projects");
+    const column = document.getElementById(id);
+    if (column) centerColumn(column);
     if (typeof document === "undefined" || prefersReducedMotion()) return;
-    const card = document.getElementById(id);
-    if (!card) return;
-    card.classList.add("is-flash");
-    window.setTimeout(() => card.classList.remove("is-flash"), FLASH_DURATION_MS);
+    if (!column) return;
+    column.classList.add("is-flash");
+    window.setTimeout(() => column.classList.remove("is-flash"), FLASH_DURATION_MS);
   }, []);
 
   const runShellCommand = useCallback((command: string) => {

@@ -95,7 +95,7 @@ export function openOverviewZoom(cells: HTMLElement[], activeIndex: number): Ove
     if (restored) return;
     restored = true;
     timeline?.kill();
-    gsap.set(sections, { clearProps: "all" });
+    gsap.set(sections, { clearProps: "position,left,top,width,height,zIndex,transform,transformOrigin,clipPath" });
     main.style.height = "";
     delete main.dataset.overview;
     main.inert = false;

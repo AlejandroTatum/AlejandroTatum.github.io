@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PROTO_SECTIONS } from "@/components/proto/Chrome";
+import { COLUMN_EVENT } from "@/components/proto/columns";
 import { useProtoContext } from "@/components/proto/ProtoContext";
 
 /** "g" then "g" (vim gg) must land inside this window to count as one chord. */
@@ -81,6 +82,14 @@ export function useProtoHotkeys(booted: boolean) {
         const bounded = Math.min(Math.max(currentIndex + step, 0), PROTO_SECTIONS.length - 1);
         const next = PROTO_SECTIONS[bounded];
         if (next) ctx.scrollToSection(next.id);
+        return;
+      }
+
+      // Projects are columns, so sideways keys walk them.
+      const sideways = { h: -1, ArrowLeft: -1, l: 1, ArrowRight: 1 }[event.key];
+      if (sideways && ctx.activeSection === "projects") {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent(COLUMN_EVENT, { detail: sideways }));
         return;
       }
 

@@ -25,6 +25,9 @@ html:has(.proto-root) {
   --sans: var(--font-atkinson), system-ui, sans-serif;
 
   --gap: 8px;
+  /* Between windows and around them: the wallpaper has to breathe. */
+  --air: 16px;
+  --edge: 24px;
   --radius: 8px;
   --bar: 36px;
   --hairline: 1px solid var(--overlay);
@@ -72,16 +75,6 @@ html:has(.proto-root) {
 .arch-glyph {
   font-family: var(--mono);
   color: var(--iris);
-}
-
-.cursor-block {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.05em;
-  margin-left: 0.3em;
-  vertical-align: text-bottom;
-  background: var(--accent);
-  animation: proto-blink 1.05s steps(2, jump-none) infinite;
 }
 
 @keyframes proto-blink {
@@ -284,13 +277,26 @@ html:has(.proto-root) {
 
 /* ---------------- workspaces and windows ---------------- */
 
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.proto-main {
+  position: relative;
+  z-index: 1;
+}
+
 .workspace {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--air);
   min-height: 100dvh;
-  padding: calc(var(--bar) + var(--gap) * 2) max(var(--gap), calc((100% - 1424px) / 2)) var(--gap);
-  background: var(--base);
+  padding: calc(var(--bar) + var(--gap) + 20px) max(var(--edge), calc((100% - 1424px) / 2)) var(--edge);
 }
 
 .workspace:focus {
@@ -308,9 +314,44 @@ html:has(.proto-root) {
   min-width: 0;
   border: 2px solid var(--overlay);
   border-radius: var(--radius);
+  position: relative;
   background: var(--base);
   overflow: hidden;
   transition: border-color var(--move);
+}
+
+/* Windows recede as their workspace scrolls away. */
+@media (prefers-reduced-motion: no-preference) {
+  .workspace .tui-window {
+    scale: calc(1 - 0.09 * var(--leave, 0));
+    opacity: calc(1 - 0.7 * var(--leave, 0));
+  }
+
+  [data-overview] .workspace .tui-window {
+    scale: none;
+    opacity: 1;
+  }
+}
+
+/* The room's light carries on over the focused window. */
+@media (hover: hover) {
+  .workspace .tui-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(22rem circle at var(--light-x, 50%) var(--light-y, 50%), rgba(246, 193, 119, 0.1), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease-out;
+  }
+
+  .workspace .tui-window:hover::after {
+    opacity: 1;
+  }
+
+  .workspace .hero-room::after {
+    display: none;
+  }
 }
 
 .tui-window[data-focused] {
@@ -351,19 +392,6 @@ html:has(.proto-root) {
 .tui-title-text {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.ws-strip-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 24px;
-  padding-block: 12px;
-}
-
-.ws-strip-body .cmd-line {
-  margin: 0;
 }
 
 .ws-strip-note {
@@ -479,11 +507,14 @@ html:has(.proto-root) {
 .hero-id-body {
   display: flex;
   flex-direction: column;
+  padding: 24px 28px 28px;
 }
 
 .hero-name {
   font-family: var(--mono);
-  font-size: clamp(2.6rem, 11vw, 3.75rem);
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: clamp(3.2rem, 15vw, 4.9rem);
   font-weight: 300;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -495,69 +526,51 @@ html:has(.proto-root) {
 }
 
 .hero-role {
-  margin-top: 16px;
+  margin-top: 20px;
   color: var(--foam);
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .hero-headline {
-  margin-top: 20px;
-  font-size: clamp(1.2rem, 5vw, 1.45rem);
+  margin-top: 32px;
+  max-width: 24ch;
+  font-size: clamp(1.4rem, 5.6vw, 1.8rem);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   text-wrap: balance;
-}
-
-.hero-desc {
-  margin-top: 8px;
-  max-width: 34rem;
 }
 
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--gap);
-  margin-top: 20px;
-}
-
-.hero-facts {
-  display: grid;
-  gap: 6px;
-  margin: 24px 0 0;
-  font-family: var(--mono);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.hero-facts > div {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: 12px;
+  margin-top: 32px;
 }
 
-.hero-facts dt {
-  color: var(--iris);
-}
-
-.hero-facts dd {
-  margin: 0;
-}
-
-.proto-hero-status {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: var(--hairline);
+.hero-foot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 40px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 15px;
 }
 
-.proto-hero-status-group {
-  display: block;
+.hero-foot p {
+  flex: 1;
 }
 
-.proto-hero-status-dot,
+.hero-foot a {
+  font-size: 20px;
+  transition: color var(--move);
+}
+
+.hero-foot a:hover {
+  color: var(--text);
+}
+
 .proto-live-dot {
   display: inline-block;
   width: 8px;
@@ -573,95 +586,39 @@ html:has(.proto-root) {
 
 .hero-room-scene {
   position: relative;
+  margin: auto 0;
 }
 
-/* Things in the room that lead somewhere, placed over the drawing. */
-.room-spot {
-  position: absolute;
-  border-radius: var(--radius);
-}
-
-.room-spot span {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  padding: 3px 11px;
-  border: var(--hairline);
-  border-radius: 999px;
-  background: var(--base);
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: 14px;
-  white-space: nowrap;
+.hero-room-scene canvas {
   opacity: 0;
-  transform: translate(-50%, 4px);
-  transition: opacity var(--move), transform var(--move);
-  pointer-events: none;
+  transition: opacity 600ms ease-out;
 }
 
-@media (hover: hover) {
-  .room-spot:hover span {
-    opacity: 1;
-    transform: translate(-50%, -4px);
-  }
+.hero-room-scene canvas[data-ready] {
+  opacity: 1;
 }
 
-.room-spot.is-shelf {
-  inset: 29% 74% 32% 8%;
-}
-
-.room-spot.is-screens {
-  inset: 18% 21% 55% 52%;
-}
-
-.room-spot.is-poster {
-  inset: 10% 52% 73% 40.5%;
-}
-
-.room-spot.is-window {
-  inset: 17% 61% 59% 26%;
-}
-
-.room-spot.is-penguin {
-  inset: 65% 25% 19% 62%;
-}
-
-.room-spot.is-cat {
-  inset: 69% 47% 22% 41%;
-}
-
-.hero-room-foot {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 24px;
-  padding: 10px 16px;
-  border-top: var(--hairline);
-  background: var(--base);
-  color: var(--muted);
+/* What the pointed thing is, or where it leads. */
+.room-tip {
+  position: absolute;
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--base);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 8px));
+  animation: tip-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hero-room-keys {
-  display: none;
-  gap: 16px;
-}
-
-@media (hover: hover) {
-  .hero-room-keys {
-    display: flex;
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 4px));
   }
-}
-
-.hero-room-keys kbd {
-  padding: 1px 7px;
-  border: var(--hairline);
-  border-radius: 4px;
-  color: var(--text);
-  font-family: inherit;
 }
 
 /* Stacked, the room goes first: it is the opening shot on a phone too. */
@@ -672,11 +629,9 @@ html:has(.proto-root) {
 }
 
 @media (min-width: 1000px) {
-  /* The room keeps whole multiples of its 320 px, so every pixel stays square. */
   .ws-hero {
-    --room: 640px;
+    --room: min(960px, 58vw, (100dvh - 128px) * 4 / 3);
     grid-template-columns: minmax(0, 1fr) calc(var(--room) + 4px);
-    grid-template-rows: minmax(max-content, min(56rem, 100dvh - var(--bar) - var(--gap) * 3));
     align-content: center;
   }
 
@@ -684,26 +639,16 @@ html:has(.proto-root) {
     grid-column: auto;
   }
 
-  .hero-facts {
+  .hero-foot {
     margin-top: auto;
-    padding-top: 24px;
+    padding-top: 32px;
   }
 }
 
-@media (min-width: 1400px) and (min-height: 840px) {
+/* Room enough for exactly two screen pixels per drawn one. */
+@media (min-width: 1400px) and (min-height: 850px) {
   .ws-hero {
     --room: 960px;
-  }
-}
-
-/* The bar already shows the clock on wide screens. */
-@media (min-width: 720px) {
-  .proto-hero-status .proto-hero-status-segment:has(time) {
-    display: none;
-  }
-
-  .proto-hero-status .proto-hero-status-segment:has(time) + .proto-hero-status-segment .proto-hero-status-sep {
-    display: none;
   }
 }
 
@@ -729,6 +674,7 @@ html:has(.proto-root) {
 .about-body {
   display: flex;
   flex-direction: column;
+  padding: 24px clamp(16px, 2.6vw, 32px) 28px;
 }
 
 .proto-about-lede {
@@ -849,7 +795,8 @@ html:has(.proto-root) {
 
 @media (min-width: 1000px) {
   .ws-about {
-    grid-template-rows: 1fr auto;
+    grid-template-rows: minmax(max-content, 26rem) auto;
+    align-content: center;
   }
 
   .ws-about > .about-portrait {
@@ -876,11 +823,126 @@ html:has(.proto-root) {
 
 /* ---------------- 2 · stack ---------------- */
 
+.ws-stack {
+  align-content: center;
+}
+
+.ws-stack > .tui-window {
+  justify-self: center;
+  width: min(100%, 1160px);
+}
+
+.ws-stack .tui-body {
+  padding: 24px clamp(16px, 3vw, 36px) 28px;
+}
+
+.yazi {
+  display: grid;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.yazi-tree {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-family: var(--mono);
+}
+
+.yazi-tree button {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 14px;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--move), background var(--move), padding 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yazi-tree button span {
+  font-size: 14px;
+}
+
+.yazi-tree button:hover {
+  color: var(--text);
+}
+
+.yazi-tree button[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--base);
+  font-weight: 600;
+}
+
+.yazi-items,
+.yazi-preview ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yazi-items {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: clamp(1.15rem, 5vw, 1.4rem);
+}
+
+.yazi-items li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 0;
+  animation: item-in 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.yazi-items svg {
+  flex: none;
+  color: var(--iris);
+  font-size: 1.2em;
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
+.yazi-about {
+  font-size: 18px;
+  text-wrap: balance;
+}
+
+.yazi-used {
+  margin: 24px 0 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+.yazi-preview li {
+  padding: 3px 0;
+}
+
+.yazi-preview .text-link {
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
 .stack-core {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 9px;
+  margin-top: 36px;
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 15px;
 }
@@ -889,192 +951,270 @@ html:has(.proto-root) {
   color: var(--gold);
 }
 
-.stack-core span {
-  color: var(--muted);
+.stack-core strong {
+  color: var(--text);
 }
 
-.tree-dir {
-  color: var(--iris);
-  font-weight: 600;
-}
+@media (max-width: 799px) {
+  .yazi-tree button {
+    padding: 6px 12px;
+    font-size: 16px;
+  }
 
-.stack-toggle {
-  margin-left: auto;
-}
-
-.stack-subtitle {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.stack-items {
-  display: grid;
-  gap: 2px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--mono);
-  font-size: 16px;
-}
-
-.stack-items li {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-inline: -8px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: background var(--move);
-}
-
-.stack-items li:hover {
-  background: var(--surface);
-}
-
-.stack-items svg {
-  flex: none;
-  color: var(--grp);
-}
-
-@media (min-width: 768px) {
-  .stack-toggle {
+  .yazi-tree button span {
     display: none;
   }
 
-  .ws-stack > * {
-    grid-column: span 6;
-  }
-
-  .ws-stack > .ws-strip {
-    grid-column: span 12;
+  .yazi-open {
+    display: grid;
+    gap: 28px;
+    min-height: 34rem;
+    align-content: start;
   }
 }
 
-@media (min-width: 1000px) {
-  .ws-stack {
-    grid-template-rows: auto 1fr 1fr;
+@media (min-width: 800px) {
+  .yazi {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 0;
   }
 
-  .ws-stack > * {
-    grid-column: span 3;
+  .yazi-tree {
+    flex-flow: column;
+    padding-right: 28px;
   }
 
-  .ws-stack > .stack-quality {
-    grid-column: span 2;
+  .yazi-tree button[aria-selected="true"] {
+    padding-left: 20px;
   }
 
-  .ws-stack > .stack-devops {
-    grid-column: span 4;
+  /* Tall enough for the longest branch, so choosing one never moves the page. */
+  .yazi-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    min-height: 24.5rem;
   }
 
-  .stack-devops .stack-items {
-    grid-template-columns: 1fr 1fr;
+  .yazi-open > * {
+    padding-inline: 36px;
+    border-left: var(--hairline);
+  }
+
+  .yazi-items {
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, auto);
   }
 }
 
 /* ---------------- 3 · projects ---------------- */
 
+/* niri's scrollable tiling: one column in view, its neighbours peeking in. */
 .ws-projects {
-  align-content: start;
+  --column: min(1120px, 86vw);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 28px;
+  padding-inline: 0;
 }
 
-.proj-tile {
+.ws-projects > * {
+  grid-column: auto;
+}
+
+.columns-head {
   display: flex;
-  scroll-margin-top: calc(var(--bar) + var(--gap) * 2);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: min(1392px, 100% - 2 * var(--edge));
+  margin-inline: auto;
 }
 
-.proj-tile > .tui-window {
-  flex: 1;
+.columns-head .cmd-line {
+  align-items: center;
+  height: var(--bar);
+  margin: 0;
+  padding: 0 16px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: var(--base);
 }
 
-.proj-preview {
-  overflow: hidden;
-  border-bottom: var(--hairline);
+.columns-head .cmd-text {
+  min-height: 0;
 }
 
-.proj-preview img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top;
-  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+.columns-nav {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--bar);
+  padding: 0 4px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: var(--base);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .proj-tile:hover .proj-preview img {
-    transform: scale(1.025);
+.columns-nav .bar-btn {
+  flex: none;
+}
+
+.columns-nav .bar-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.columns-tabs {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.columns-tabs .ws-item {
+  flex: none;
+  padding: 0 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--move), background 260ms ease-out;
+}
+
+.columns-tabs .ws-item[aria-current] {
+  background: var(--accent);
+  color: var(--base);
+}
+
+.columns {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 4px calc((100% - var(--column)) / 2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.column {
+  flex: none;
+  width: var(--column);
+  scroll-snap-align: center;
+}
+
+/* Neighbours step back; the one in view comes forward. */
+.column > .tui-window {
+  transition: border-color var(--move);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .column {
+    filter: brightness(0.42);
+    transform: scale(0.94);
+    transition: filter 420ms ease-out, transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .columns[data-current="0"] > :nth-child(1),
+  .columns[data-current="1"] > :nth-child(2),
+  .columns[data-current="2"] > :nth-child(3),
+  .columns[data-current="3"] > :nth-child(4),
+  .columns[data-current="4"] > :nth-child(5),
+  .columns[data-current="5"] > :nth-child(6),
+  .columns[data-current="6"] > :nth-child(7) {
+    filter: none;
+    transform: none;
   }
 }
 
-/* A project with nothing honest to photograph shows its parts instead. */
-.proj-panel {
-  display: grid;
-  align-content: space-evenly;
+.column-shot {
+  overflow: hidden;
+}
+
+.column-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
   aspect-ratio: 16 / 10;
-  margin: 0;
-  padding: 10px 20px;
-  border-bottom: var(--hairline);
-  background: var(--mantle);
-  font-size: 14px;
-  line-height: 1.3;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.proj-panel dt {
-  color: var(--foam);
-  font-family: var(--mono);
-  font-weight: 600;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .column:hover .column-shot img {
+    transform: scale(1.03);
+  }
 }
 
-.proj-panel dd {
-  margin: 0;
-}
-
-.proj-body {
+.column-text {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  padding: 24px clamp(18px, 2.6vw, 34px) 28px;
 }
 
-.proto-proj-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 12px;
-}
-
-.proto-proj-name {
+.column-text h3 {
   font-family: var(--mono);
+  font-size: clamp(1.6rem, 6.5vw, 2.1rem);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.column-summary {
+  margin-top: 16px;
   font-size: 18px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.proj-tile.is-large .proto-proj-name {
-  font-size: 24px;
-}
-
-.proto-proj-ctx {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.proto-proj-desc {
-  max-width: 42rem;
-  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .proto-proj-status {
+  margin-top: 18px;
   color: var(--gold);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.4;
 }
 
 .proto-proj-status.is-live {
   color: var(--foam);
+}
+
+.column-text details {
+  margin-top: 20px;
+  font-size: 15px;
+}
+
+.column-text summary {
+  width: fit-content;
+  color: var(--muted);
+  font-family: var(--mono);
+  cursor: pointer;
+}
+
+.column-text summary:hover {
+  color: var(--text);
+}
+
+.column-text details p {
+  margin-top: 10px;
+}
+
+.column-tags {
+  color: var(--iris);
+  font-family: var(--mono);
+}
+
+.proj-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: auto;
+  padding-top: 26px;
 }
 
 .proto-proj-tags {
@@ -1089,59 +1229,41 @@ html:has(.proto-root) {
   background: var(--surface);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 13px;
-}
-
-.proto-tag.is-open {
-  color: var(--foam);
-}
-
-.proj-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-top: auto;
-  padding-top: 4px;
-}
-
-.archive-toggle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
+  font-size: 14px;
 }
 
 .archive-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
-  gap: 28px 40px;
-  margin-top: 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.archive-list .proto-proj {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-}
-
-.archive-list .proto-proj-status {
-  color: var(--muted);
-}
-
-.proto-proj-links {
+.archive-list li {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding: 11px 0;
+  border-top: var(--hairline);
 }
 
-.proto-uni-badge {
-  color: var(--iris);
-  font-family: var(--mono);
-  font-size: 13px;
+.archive-list li > :first-child {
+  font-size: 17px;
+  overflow-wrap: anywhere;
 }
 
-/* `open <project>` lands on a card and lights its ring for a moment. */
-.proj-tile.is-flash > .tui-window {
+.archive-list li > :last-child {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.column > .tui-window > .tui-body {
+  padding: 24px clamp(18px, 3vw, 36px) 28px;
+}
+
+/* `open <project>` lands on a column and lights its ring for a moment. */
+.column.is-flash > .tui-window {
   animation: ring-glow 900ms ease-out;
 }
 
@@ -1152,21 +1274,36 @@ html:has(.proto-root) {
   }
 }
 
-@media (min-width: 700px) {
-  .ws-projects > .proj-tile {
-    grid-column: span 6;
+@media (min-width: 1000px) {
+  .column-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  }
+
+  .column-shot {
+    border-right: var(--hairline);
   }
 }
 
-@media (min-width: 700px) and (max-width: 999px) {
-  .ws-projects > .proj-tile.is-large {
-    grid-column: span 12;
+@media (max-width: 999px) {
+  .columns {
+    align-items: stretch;
+    gap: 14px;
   }
-}
 
-@media (min-width: 1200px) {
-  .ws-projects > .proj-tile:not(.is-large) {
-    grid-column: span 3;
+  .column {
+    display: flex;
+  }
+
+  .column > .tui-window,
+  .column-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .column-text {
+    flex: 1;
   }
 }
 
@@ -1281,6 +1418,11 @@ html:has(.proto-root) {
 }
 
 @media (min-width: 1000px) {
+  .ws-terminal {
+    grid-template-rows: minmax(max-content, 42rem);
+    align-content: center;
+  }
+
   .ws-terminal > :first-child {
     grid-column: span 5;
   }
@@ -1337,27 +1479,14 @@ html:has(.proto-root) {
 
 /* ---------------- 5 · contact ---------------- */
 
-/* A floating window over the night outside the room. */
+/* A floating window over the town. */
 .ws-contact {
-  position: relative;
   align-content: center;
 }
 
 .ws-contact > * {
   justify-self: center;
   width: min(100%, 48rem);
-}
-
-.ws-contact > .tui-window {
-  position: relative;
-}
-
-.ws-contact > .night-view {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
 }
 
 .ws-contact .tui-body {
@@ -1423,8 +1552,17 @@ html:has(.proto-root) {
 
 /* ---------------- overview ---------------- */
 
-.proto-root:has([data-overview]) {
-  background: var(--mantle);
+/* The night stays behind, dimmed. */
+.wallpaper {
+  transition: opacity 300ms ease-out;
+}
+
+.proto-root:has([data-overview]) .wallpaper {
+  opacity: 0.45;
+}
+
+[data-overview] .workspace {
+  background: var(--base);
 }
 
 [data-overview] .workspace {
@@ -1777,6 +1915,11 @@ p.proto-shortcuts-close {
     justify-content: space-between;
   }
 
+  html:has(.proto-root) {
+    --air: 12px;
+    --edge: 12px;
+  }
+
   .bar-clock,
   .bar-btn.is-wide-only {
     display: none;
@@ -1797,11 +1940,6 @@ p.proto-shortcuts-close {
 
   .proto-contact-row .cmd-name {
     width: 100%;
-  }
-
-  .hero-facts > div {
-    grid-template-columns: 3.6rem minmax(0, 1fr);
-    gap: 8px;
   }
 }
 

@@ -18,7 +18,7 @@ const PORTRAIT_WIDTHS = [480, 900, 1400];
 
 /** Project preview screenshots: regular photographic downscale (lanczos). */
 const PREVIEWS_DIR = path.join(publicDir, "previews");
-const PREVIEW_NAMES = ["cataclub", "horno", "aso", "vangogh", "yololab"];
+const PREVIEW_NAMES = ["cataclub", "horno", "aso", "vangogh", "jarvis", "yololab"];
 const PREVIEW_WIDTH = 900;
 
 async function writeVariant(srcPath, destPath, width, { pixelArt = false } = {}) {

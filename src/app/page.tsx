@@ -5,14 +5,15 @@ import { BootOverlay } from "@/components/proto/BootOverlay";
 import { Chrome, PROTO_SECTIONS } from "@/components/proto/Chrome";
 import { CommandPalette } from "@/components/proto/CommandPalette";
 import { HeroSection } from "@/components/proto/HeroSection";
+import { ProjectsSection } from "@/components/proto/ProjectsSection";
+import { StackSection } from "@/components/proto/StackSection";
+import { Wallpaper } from "@/components/proto/room/Wallpaper";
 import { Overview } from "@/components/proto/Overview";
 import { ProtoProvider, useProtoContext } from "@/components/proto/ProtoContext";
 import { ShortcutsOverlay } from "@/components/proto/ShortcutsOverlay";
 import {
   AboutSection,
   ContactSection,
-  ProjectsSection,
-  StackSection,
   TerminalSection,
   uiCopy,
 } from "@/components/proto/sections";
@@ -105,6 +106,7 @@ export default function ProtoPage() {
       >
         <div className={overdrive ? "proto-root is-overdrive" : "proto-root"}>
           {!booted ? <BootOverlay onDone={() => setBooted(true)} /> : null}
+          <Wallpaper className="wallpaper" />
           <div className={crtOn ? "proto-scanlines" : "proto-scanlines is-off"} aria-hidden="true" />
           <ChromeConnected
             locale={locale}

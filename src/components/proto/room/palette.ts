@@ -26,6 +26,8 @@ const RAMPS = {
   love: ["0a33445l", "0a3455lr", "0s36778i"],
   iris: ["0m667788", "0a6778ir", "066778if"],
   gold: ["0aceekkw", "0cekwyyy", "0acqgguu"],
+  night: ["00nbmsdo", "0nbmsdqg", "0nbmsd2p"],
+  cream: ["acekwwyt", "ekwwyytt", "sdqguutt"],
 } as const;
 
 export type Material = keyof typeof RAMPS;
