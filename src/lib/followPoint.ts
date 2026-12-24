@@ -10,7 +10,9 @@ export function followPoint(onPoint: (point: FollowedPoint) => void, signal: Abo
   const tell = (at: { clientX: number; clientY: number }, target: EventTarget | null) =>
     onPoint({ x: at.clientX, y: at.clientY, target: target instanceof Element ? target : null });
   const byTouch = (event: TouchEvent) => {
-    if (event.touches[0]) tell(event.touches[0], event.target);
+    const finger = event.touches[0];
+    // A touch event's own target is where the finger landed, not where it is now.
+    if (finger) tell(finger, document.elementFromPoint(finger.clientX, finger.clientY));
   };
   const options = { passive: true, signal };
   window.addEventListener("pointermove", (event) => {
