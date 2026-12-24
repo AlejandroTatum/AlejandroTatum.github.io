@@ -50,6 +50,10 @@ export interface Room extends Surface {
   leds: number[][];
   bulbs: number[][];
   fans: number[][];
+  /** Open sky in the window, with the ink it has when no cloud covers it. */
+  sky: number[][];
+  /** The pennant's cloth, with its ink at rest. */
+  ripple: number[][];
   project: (x: number, y: number, z: number) => number;
   /** The last moment the slow pictures were redrawn. */
   beat: number;
@@ -67,7 +71,7 @@ type Header = {
   inks: [string, number | string][];
   lampLight: [number, number, number];
   actors: { name: string; left: number; top: number; width: number; height: number; frames: string[] }[];
-  moving: Partial<Record<"screens" | "painting" | "stars" | "leds" | "bulbs" | "fans", number[][]>>;
+  moving: Partial<Record<"screens" | "painting" | "stars" | "leds" | "bulbs" | "fans" | "sky" | "ripple", number[][]>>;
 };
 
 const FIELDS = 8;
@@ -131,10 +135,12 @@ export function parseRoom(buffer: ArrayBuffer): Room {
     Object.entries(surface).map(([field, values]) => [field, values.slice()]),
   ) as unknown as Surface;
 
+  const withInk = (spots: number[][] = []) => spots.map(([at, ...where]) => [at, ...where, surface.inks[at]]);
   const rise = scale * COS30 * Math.SQRT2;
   return {
     ...surface, width, height, rise, beat: -1, still, actors, things: header.things, lut: buildLut(), lampLight: header.lampLight,
     screens: [], painting: [], stars: [], leds: [], bulbs: [], fans: [], ...header.moving,
+    sky: withInk(header.moving.sky), ripple: withInk(header.moving.ripple),
     project: (x, y, z) =>
       Math.floor(oy + ((x + y) / 2) * scale - z * rise) * width + Math.floor(ox + (x - y) * scale),
   };

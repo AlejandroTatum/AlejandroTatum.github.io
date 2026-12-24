@@ -40,7 +40,9 @@ FAR = 400.0
 DEPTH_UNIT = 100.0
 
 THINGS = ["none", "shelf", "screens", "window", "painting", "portrait", "pennant", "penguin", "cat", "trophy", "jarvis",
-          "lamp", "plant", "mug", "cake"]
+          "lamp", "plant", "mug", "cake", "none"]
+#: The last entry is "none" again, for small parts: like every named thing, the site lights them in clean bands.
+SMALL = len(THINGS) - 1
 #: Surfaces that take dither instead of clean bands, and that get no outline.
 BROAD = {"floor", "wall-left", "wall-right", "skirting", "rug", "desk", "view", "cable"}
 BAYER = [(n + 0.5) / 16 for n in (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)]
@@ -149,6 +151,11 @@ def lights(point, normal, seed, occ):
     return open_sky, lamp, string, max(screen, moon)
 
 
+def owner(part):
+    """Index in THINGS of what a part belongs to."""
+    return SMALL if part.thing == "none" and part.group not in BROAD - {"cable"} else THINGS.index(part.thing)
+
+
 #: The characters get a soft light from the visitor's side, so their faces always read.
 CAST = {"penguin": 0.46, "cat": 0.5}
 
@@ -157,28 +164,49 @@ def key_light(thing, normal):
     return CAST[thing] * max(0.0, 0.35 + 0.65 * -normal.dot(AHEAD)) if thing in CAST else 0.0
 
 
+#: The penguin's back has no face to show: one light from the desk's side gives it three bands.
+BACK_LIGHT = (RIGHT * 0.75 + UP * 0.35 - AHEAD * 0.55).normalized()
+
+
+def back_light(normal):
+    return 0.1 + 0.44 * max(0.0, normal.dot(BACK_LIGHT))
+
+
+def soften(planes, width, rounds=6):
+    """Blurs the light inside a character, so the shadows of chairs and bars leave no patches on it."""
+    inside = np.frombuffer(bytes(planes["ink"]), np.uint8).reshape(-1, width) > 0
+    around = ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0))
+    share = sum(np.roll(inside, step, (0, 1)).astype(np.float32) for step in around)
+    for name in ("lamp", "string", "cool"):
+        light = np.frombuffer(bytes(planes[name]), np.uint8).reshape(-1, width) * inside.astype(np.float32)
+        for _ in range(rounds):
+            light = sum(np.roll(light, step, (0, 1)) for step in around) / np.maximum(share, 1) * inside
+        planes[name] = bytearray((np.round(light / 5) * 5).astype(np.uint8).tobytes())
+    return planes
+
+
 # ---- the view through the window ----------------------------------------------------------------
 
 def sky(across, up, px, py):
-    """Palette key of the night view, and whether it is a star."""
+    """Palette key of the night view, whether it is a star, and whether it is open sky."""
     hills = 6 + 2.4 * math.sin(across * 0.32 + 2) + 1.2 * math.sin(across * 0.9)
     summit = 21 - abs(across - 13) * 0.8 - 1.2 * abs(math.sin(across * 1.3))
     shoulder = 15.5 - abs(across - 32) * 0.62 - abs(math.sin(across * 1.1))
     if up < hills:
-        return ("y" if up < 4.6 and kit.hash2(px, py) > 0.86 else "n"), False
+        return ("y" if up < 4.6 and kit.hash2(px, py) > 0.86 else "n"), False, False
     if up < summit:
         lit = across > 13 + math.sin(up * 0.9) * 0.8
         if up > 15.5 - 2.2 * abs(math.sin(across * 1.7)):
-            return ("t" if lit else "u"), False
-        return ("q" if lit else "d"), False
+            return ("t" if lit else "u"), False, False
+        return ("q" if lit else "d"), False, False
     if up < shoulder:
-        return "d", False
+        return "d", False, False
     if math.hypot(across - 30, up - 31) < 4.4:
-        return ("2" if math.hypot(across - 28, up - 32.2) < 3.6 else "t"), False
+        return ("2" if math.hypot(across - 28, up - 32.2) < 3.6 else "t"), False, True
     if kit.hash2(px * 3, py * 7) > 0.975:
-        return "f", True
+        return "f", True, True
     height = up + BAYER[(py & 3) * 4 + (px & 3)] * 7
-    return ("p" if height < 20 else "2" if height < 33 else "1"), False
+    return ("p" if height < 20 else "2" if height < 33 else "1"), False, True
 
 
 # ---- baking -------------------------------------------------------------------------------------
@@ -217,20 +245,23 @@ def bake(soup, occ, area, hidden_by=None):
             seen[(py - y0) * width + px - x0] = (part, point, normal, far, part.paint(local, local_normal))
 
     planes = {name: bytearray(size) for name in ("ink", "thing", "normal", "near", "far", "lamp", "string", "cool")}
-    moving = {"screens": [], "stars": [], "leds": [], "bulbs": [], "fans": [], "painting": []}
+    moving = {"screens": [], "stars": [], "leds": [], "bulbs": [], "fans": [], "painting": [],
+              "sky": [], "ripple": []}
     for at, found in enumerate(seen):
         if found is None:
             continue
         part, point, normal, far, color = found
         px, py = x0 + at % width, y0 + at // width
         open_sky, lamp, string, cool = lights(point, normal, px * 31 + py * 17, occ)
-        string = max(string, key_light(part.thing, normal))
+        string = back_light(normal) if part.thing == "penguin" else max(string, key_light(part.thing, normal))
         kind = color[0]
         if kind == "sky":
-            key, star = sky(color[1], color[2], px, py)
+            key, star, is_open = sky(color[1], color[2], px, py)
             value = ink("glow", key)
             if star:
                 moving["stars"].append([at, round(kit.hash2(px, py) * 628)])
+            if is_open:
+                moving["sky"].append([at, round(color[1] * 10), round(color[2] * 10)])
         elif kind == "screen":
             value = ink("glow", "b")
             moving["screens"].append([at, color[1], round(color[2] * 1000), round(color[3] * 1000)])
@@ -242,11 +273,16 @@ def bake(soup, occ, area, hidden_by=None):
             moving[kind + "s"].append([at, round(color[1])])
         elif kind == "glow":
             value = ink("glow", color[1])
+        elif kind == "ripple":
+            shade = _shade(part, normal, open_sky, 4, seen, at, width, px, py)
+            value = ink("leaf", shade)
+            if shade > 0:
+                moving["ripple"].append([at, round(color[1] * 10)])
         else:
             value = ink(kind, _shade(part, normal, open_sky, color[1], seen, at, width, px, py))
         depth = round(far * DEPTH_UNIT)
         planes["ink"][at] = value
-        planes["thing"][at] = THINGS.index(part.thing)
+        planes["thing"][at] = owner(part)
         room_normal = Vector((normal.x, -normal.y, normal.z))
         planes["normal"][at] = max(range(256), key=lambda i: NORMALS[i].dot(room_normal))
         planes["near"][at], planes["far"][at] = depth & 255, depth >> 8
@@ -262,19 +298,24 @@ def _nearer(soup, px, py, far):
 
 def _shade(part, normal, open_sky, base, seen, at, width, px, py):
     """The unlit tone: the paint's own, the way it faces, corners and edges."""
-    value = base + 0.9 * normal.z - 0.35 * normal.x - 0.15 * -normal.y - 0.35 - (1 - open_sky) * (1.3 if part.group == "shelf" else 2.7)
+    # Inside the shelf and in the folds of the cloth, full corner shadows would only leave stains.
+    corner = 1.3 if part.group == "shelf" else 0.6 if part.thing == "shelf" or part.group == "curtain" else 2.7
+    value = base + 0.9 * normal.z - 0.35 * normal.x - 0.15 * -normal.y - 0.35 - (1 - open_sky) * corner
+    if part.thing == "penguin" or part.group == "cable":  # The light alone gives these their bands.
+        value = base
     if part.group in BROAD:
         # Dither only near each step, so flat areas stay clean.
         low = math.floor(value)
         value = low + ((value - low - 0.5) * 2.6 + 0.5 > BAYER[(py & 3) * 4 + (px & 3)])
     else:
         value = round(value)
-        far, outline = seen[at][3], False
+        # A group named "shelf:book" is shaded apart but shares the outline of "shelf".
+        far, outline, family = seen[at][3], False, part.group.split(":")[0]
         for step in (-1, 1, -width, width):
             other = seen[at + step] if 0 <= at + step < len(seen) else None
-            if other is None or (other[0].group != part.group and other[3] > far + 0.4):
+            if other is None or (other[0].group.split(":")[0] != family and other[3] > far + 0.4):
                 outline = True
-            elif other[0].group == part.group and step in (-1, -width) and other[2].dot(normal) < 0.75 \
+            elif part.thing != "penguin" and other[0].group == part.group and step in (-1, -width) and other[2].dot(normal) < 0.75 \
                     and normal.z > other[2].z + 0.2:
                 value += 1
                 break
@@ -288,6 +329,7 @@ def _shade(part, normal, open_sky, base, seen, at, width, px, py):
 PENGUIN_AT = (15, 60, 0)
 CAT_AT = (90, 104, 1.0)
 ACTORS = [
+    ("curtain", {"still": lambda: scene.curtain(-1), "in": lambda: scene.curtain(-1, 1.0), "out": lambda: scene.curtain(-1, -1.0)}),
     ("plant", {"left": lambda: scene.plant(-1), "still": scene.plant, "right": lambda: scene.plant(1)}),
     ("mug", {"still": scene.mug}),
     ("lamp", {"on": scene.lamp, "off": lambda: scene.lamp(False)}),
@@ -465,10 +507,10 @@ def main():
     area = (int(middle) - 46, int(foot) - 98, int(middle) + 46, int(foot) + 20)
     shadows = occluders([])
     for name, stretch in MOODS.values():
-        chunks.append(bake_picture(name, stretch, shadows, area))
+        chunks.append(soften(bake_picture(name, stretch, shadows, area), area[2] - area[0], 3))
     for pose in WATCHING.values():
         parts = model(lambda pose=pose: characters.penguin_from_behind(PENGUIN_AT, **pose))
-        chunks.append(bake(Soup(parts), shadows, area, hidden_by=ground)[0])
+        chunks.append(soften(bake(Soup(parts), shadows, area, hidden_by=ground)[0], area[2] - area[0]))
     actors.append({"name": "penguin", "left": area[0], "top": area[1], "width": area[2] - area[0],
                    "height": area[3] - area[1], "frames": [*MOODS, *WATCHING]})
     print(f"penguin {time.time() - began:.0f}s", flush=True)

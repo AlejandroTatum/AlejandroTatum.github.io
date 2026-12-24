@@ -108,18 +108,43 @@ function paintAt(u: number, v: number, time: number): ColorKey {
   return wave > 0.75 ? "f" : wave > 0.2 ? "F" : wave > -0.4 ? "p" : "2";
 }
 
+/** Two thin clouds that cross the window every two or three minutes: [height, seconds late, puffs as (offset, rise, size)]. */
+const CLOUDS = [
+  { up: 27, speed: 0.7, start: 12, puffs: [[0, 0, 2.6], [3.4, 1, 3.4], [7.2, 0.2, 2.8], [10.4, -0.4, 1.8]] },
+  { up: 36, speed: 0.45, start: 52, puffs: [[0, 0, 1.6], [2.6, 0.6, 2.4], [5.6, 0, 1.7]] },
+];
+/** How far a cloud travels before it comes round again; the window is some 40 units wide. */
+const CLOUD_LAP = 84;
+
+/** Colour of the clouds at a point of the sky, or null where it is clear. */
+function cloudAt(u: number, v: number, time: number): ColorKey | null {
+  for (const { up, speed, start, puffs } of CLOUDS) {
+    const x = u + 20 - ((time * speed + start) % CLOUD_LAP);
+    if (x < -3 || x > 14 || v < up - 1.4 || v > up + 4) continue;
+    for (const [offset, rise, size] of puffs) {
+      // Flat below, round above.
+      if (Math.hypot(x - offset, (v - up - rise) * 1.4) < size) return v > up + rise + 0.7 ? "g" : "q";
+    }
+  }
+  return null;
+}
+
 /** What the visitor is doing to the room. */
 export interface Mood {
   /** The thing under the pointer. */
   hover: Thing;
   /** Desk lamp, 0 off to 1 on. */
   lamp: number;
+  /** How far the string of bulbs has lit up, from the shelf's end (0) round to the desk's (1). */
+  bulbs: number;
+  /** The monitors and the PC, 0 off to 1 on. */
+  screens: number;
   /** When each thing was last poked, on the room's clock. */
   poked: Partial<Record<Thing, number>>;
   /** Late at night in Loja the penguin sleeps, as in Alejandro's own terminal. */
   asleep: boolean;
 }
-export const calm = (): Mood => ({ hover: "none", lamp: 1, poked: {}, asleep: false });
+export const calm = (): Mood => ({ hover: "none", lamp: 1, bulbs: 1, screens: 1, poked: {}, asleep: false });
 
 const HOP_SECONDS = 0.8;
 /** Two quick hops after a poke. */
@@ -152,6 +177,10 @@ function pose(name: string, time: number, mood: Mood): [frame: string, lift: num
       return ["still", hop(mood, "trophy", time, 7)];
     case "jarvis":
       return [String(Math.floor(time * (busy ? 16 : 5)) % 8), 0];
+    case "curtain": {
+      const draught = Math.sin(time * 0.45) + Math.sin(time * 0.17 + 1) * 0.5;
+      return [draught > 0.6 ? "in" : draught < -0.6 ? "out" : "still", 0];
+    }
     case "plant": {
       const wind = Math.sin(time * 0.7) + Math.sin(time * 1.9) * 0.4;
       return [wind > 0.7 ? "right" : wind < -0.7 ? "left" : "still", 0];
@@ -184,6 +213,17 @@ function draw(room: Room, { left, top, width, frames }: Actor, frame: string, li
   }
 }
 
+/** Length of the two walls the bulbs run along, and how many units they take to warm up. */
+const STRING_LENGTH = 288;
+const STRING_FADE = 40;
+/** How lit the bulbs are at a point `along` the walls, 0 to 1. */
+const litAlong = (along: number, bulbs: number): number =>
+  Math.min(1, Math.max(0, (bulbs * (STRING_LENGTH + STRING_FADE) - along) / STRING_FADE));
+/** Bulbs alternate between the left wall, which counts down to the corner, and the right one. */
+const bulbAlong = (n: number): number => STRING_LENGTH / 2 + (n % 2 ? 1 : -1) * (5 + Math.floor(n / 2) * 9.6);
+/** Where the painting hangs along the walls. */
+const PAINTING_ALONG = 127;
+
 const PICTURES_FPS = 10;
 
 /** Screens, painting, stars and lights: many pixels that change slowly. */
@@ -197,13 +237,32 @@ function animatePictures(room: Room, time: number, mood: Mood): void {
     room.inks[at] = value;
   };
   for (const [at, monitor, u, v] of room.screens) {
-    set(at, glow(screenAt(monitor, Math.floor((u / 1001) * SCREEN.width), Math.floor((v / 1001) * SCREEN.height), time)));
+    const row = Math.floor((v / 1001) * SCREEN.height);
+    // The picture opens from the middle row outwards, the second monitor a moment later.
+    const opening = (mood.screens * 1.4 - monitor * 0.4) * (SCREEN.height / 2 + 1);
+    const far = Math.abs(row - SCREEN.height / 2);
+    set(at, glow(far < opening ? screenAt(monitor, Math.floor((u / 1001) * SCREEN.width), row, time)
+      : far < opening + 1 && opening > 0 ? "t" : "0"));
   }
   const brush = time * (mood.hover === "painting" ? 3 : 1);
-  for (const [at, u, v] of room.painting) set(at, glow(paintAt(u / 10, v / 10, brush)));
+  const paintingLit = litAlong(PAINTING_ALONG, mood.bulbs) > 0.5;
+  for (const [at, u, v] of room.painting) {
+    const color = paintAt(u / 10, v / 10, brush);
+    set(at, glow(paintingLit ? color : color === "y" || color === "w" ? "2" : "1"));
+  }
   for (const [at, phase] of room.stars) {
     const wave = Math.sin(time * 0.5 + phase);
     set(at, glow(wave > 0.35 ? "t" : wave > -0.5 ? "f" : "F"));
+  }
+  // After the stars, so that a cloud covers them.
+  for (const [at, u, v, clear] of room.sky) {
+    const cloud = cloudAt(u / 10, v / 10, time);
+    if (cloud) set(at, glow(cloud));
+    else if (still.inks[at] === glow("g") || still.inks[at] === glow("q")) set(at, clear);
+  }
+  for (const [at, along, rest] of room.ripple) {
+    const wave = Math.sin(along * 0.03 - time * 1.1);
+    set(at, wave > 0.75 ? rest + 1 : wave < -0.75 ? rest - 1 : rest);
   }
   for (const [at, n] of room.leds) {
     const wave = Math.sin(time * 0.8 + n * 2.1);
@@ -211,11 +270,12 @@ function animatePictures(room: Room, time: number, mood: Mood): void {
   }
   for (const [at, n] of room.bulbs) {
     const wave = Math.sin(time * 0.9 + n * 1.7);
-    set(at, glow(wave > 0.3 ? "t" : wave > -0.6 ? "y" : "w"));
+    const lit = litAlong(bulbAlong(n), mood.bulbs);
+    set(at, glow(lit < 0.3 ? "q" : wave > 0.3 ? "t" : wave > -0.6 ? "y" : "w"));
   }
   for (const [at, degrees] of room.fans) {
     const wave = Math.sin((degrees / 180) * Math.PI + time * 2.2);
-    set(at, glow(wave > 0.5 ? "i" : wave > -0.3 ? "8" : "7"));
+    set(at, glow(mood.screens < 0.5 ? "0" : wave > 0.5 ? "i" : wave > -0.3 ? "8" : "7"));
   }
 }
 
@@ -252,9 +312,11 @@ export function renderRoom(room: Room, out: Uint32Array, light: Light, time: num
   animate(room, time, mood);
   const { inks, wx, wy, wz, normal, lamp, string, cool, lut } = room;
   const { x: lx, y: ly, z: lz } = light;
-  // Soft little bodies look dirty with a dither: they change tone along a clean edge.
-  const penguin = room.things.indexOf("penguin");
+  // Small things look dirty with a dither: they change tone along a clean edge. Only the broad
+  // surfaces, which belong to the first "none", melt from one tone to the next.
   const { thing: owners } = room;
+  const isStarting = mood.bulbs < 1 || mood.screens < 1;
+  const pointerLight = POINTER_LIGHT * mood.bulbs;
 
   for (let py = 0, at = 0; py < ROOM_HEIGHT; py++) {
     const row = (py & 3) * 4;
@@ -264,7 +326,14 @@ export function renderRoom(room: Room, out: Uint32Array, light: Light, time: num
         out[at] = 0;
         continue;
       }
-      let w = Math.max(lamp[at] * mood.lamp, string[at]);
+      let strung = string[at];
+      let c = cool[at];
+      if (isStarting) {
+        strung *= litAlong(STRING_LENGTH / 2 + wx[at] - wy[at], mood.bulbs);
+        // Near the desk the cold light is the monitors'; elsewhere it is the moon's.
+        if (wx[at] > 12) c *= 1 - (1 - mood.screens) * Math.min(1, Math.max(0, (75 - wy[at]) / 30));
+      }
+      let w = Math.max(lamp[at] * mood.lamp, strung);
       const dx = lx - wx[at];
       const dy = ly - wy[at];
       const dz = lz - wz[at];
@@ -274,17 +343,16 @@ export function renderRoom(room: Room, out: Uint32Array, light: Light, time: num
         const facing = (dx * FACING[n] + dy * FACING[n + 1] + dz * FACING[n + 2]) / Math.sqrt(d2 + 1);
         if (facing > -0.1) {
           const near = 1 - d2 / RADIUS_SQUARED;
-          w += near * near * (0.45 + 0.55 * facing) * POINTER_LIGHT;
+          w += near * near * (0.45 + 0.55 * facing) * pointerLight;
         }
       }
-      const c = cool[at];
       const isWarm = w >= c;
       const amount = (isWarm ? w : c) * LEVELS_PER_UNIT;
       let level = 0;
       if (amount > 0) {
         // The dither only acts near each step, so the bands keep a clean middle.
         level = amount | 0;
-        if (owners[at] === penguin ? amount - level > 0.5 : (amount - level - 0.5) * 2.2 + 0.5 > BAYER[row + (px & 3)]) level++;
+        if (owners[at] !== 0 ? amount - level > 0.5 : (amount - level - 0.5) * 2.2 + 0.5 > BAYER[row + (px & 3)]) level++;
         if (level > 3) level = 3;
       }
       out[at] = lut[value * 8 + (isWarm ? 0 : 4) + level];

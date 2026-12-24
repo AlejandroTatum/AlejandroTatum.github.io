@@ -13,19 +13,31 @@ FLOOR = 144
 WALL = 68
 SLAB = 4
 WINDOW = {"y": 58, "half": 19, "sill": 25, "spring": 43}
+#: Pixels per unit of height, as in bake.py.
+RISE = 1.5 * math.sqrt(1.5)
 LAMP_AT = (108, 13)
 LAMP_LIGHT = (101, 21, 37)
 SCREEN_LIGHT = (60, 24, 38)
 DESK_TOP = 23
 
 
-def hang(along):
-    """Height of the cable of bulbs, in shallow arcs."""
-    return WALL - 3.5 - 5 * abs(math.sin(along / 48 * math.pi))
+#: Where the cable of bulbs is nailed: (along the wall, height, how much it sags up to the next nail).
+#: It runs taut above the painting, the curtain rail and the pennant, and loose everywhere else.
+NAILS = {"y": [(0, 66.6, 2.2), (31, 67.2, 0.5), (89, 67.2, 4.6), (144, 66.6, 0)],
+         "x": [(0, 66.6, 4.2), (30, 67.3, 0), (84, 66.4, 3.8), (114, 66.4, 4.4), (144, 66.6, 0)]}
+
+
+def hang(along, wall):
+    """Height of the cable of bulbs."""
+    for (a, high, sag), (b, low, _) in zip(NAILS[wall], NAILS[wall][1:]):
+        if along <= b:
+            t = (along - a) / (b - a)
+            return high + (low - high) * t - sag * 4 * t * (1 - t)
+    return NAILS[wall][-1][1]
 
 
 BULBS = [spot for n in range(15) for along in [5 + n * 9.6]
-         for spot in ((0.9, along, hang(along) - 1.6), (along, 0.9, hang(along) - 1.6))]
+         for spot in ((0.9, along, hang(along, "y") - 1.9), (along, 0.9, hang(along, "x") - 1.9))]
 
 
 def in_window(y, z):
@@ -53,7 +65,10 @@ def planks(p, n):
         return ("wood", 1)
     grain = -1 if hash2(math.floor(x / 6) + row * 31, math.floor(in_row / 1.1)) > 0.88 else 0
     tone = hash2(row, board)
-    return ("wood", (3 if tone > 0.55 else 2) + grain + (1 if in_row < 1.5 and tone > 0.35 else 0))
+    if tone > 0.3 and math.hypot((in_board - 14 - tone * 20) / 2.2, in_row - 3 - tone * 3) < 0.9:
+        return ("wood", 1)  # a knot
+    # The 0.4 lands flat boards on a whole tone: only the light dithers.
+    return ("wood", 0.4 + (3 if tone > 0.55 else 2) + grain + (1 if in_row < 1.5 and tone > 0.35 else 0))
 
 
 def bricks(seed, axis):
@@ -125,27 +140,48 @@ def window():
     k.box(P(-2.4, w["y"] - 0.7, w["sill"]), P(-1.0, w["y"] + 0.7, w["spring"] + w["half"]), flat("metal", 2))
     k.box(P(-2.4, w["y"] - w["half"], w["spring"] - 0.7), P(-1.0, w["y"] + w["half"], w["spring"] + 0.7), flat("metal", 2))
     k.box(P(-4, w["y"] - 23, w["sill"] - 3), P(6, w["y"] + 23, w["sill"] - 0.6), flat("wood", 5), bevel=0.5)
+    k.box(P(0, w["y"] - 21, w["sill"] - 5), P(2.4, w["y"] + 21, w["sill"] - 3), flat("wood", 3))
+    # A small cactus at the end of the sill, clear of the view.
+    x, y, z = 3.6, w["y"] - 19.4, w["sill"] - 0.6
+    pot = Kit("cactus", "window")
+    pot.lathe(P(x, y, z), [(1.5, 0), (2.0, 2.4), (2.2, 2.4), (2.2, 3.2), (0.2, 3.2)], flat("love", 5))
+    pot.ball(P(x, y, z + 5.2), (1.5, 1.5, 2.6), lambda p, n: ("leaf", 6))
+    pot.ball(P(x, y, z + 8.0), 0.7, flat("love", 7))
 
-    # Curtains, gathered at each side of the opening.
-    for side, near in ((-1, w["y"] - 21), (1, w["y"] + 21)):
-        cloth = Kit("curtain")
-        verts, faces, cols, rows = [], [], 24, 14
-        for r in range(rows + 1):
-            t = r / rows
-            waist = 5.2 + 3.4 * abs(t - 0.42) ** 0.8 * 2
-            for c in range(cols + 1):
-                s = c / cols
-                y = near + side * (s * waist - 1.5)
-                verts.append(P(2.4 + 1.1 * math.sin(s * 15), y, 63.5 - t * 41))
-        for r in range(rows):
-            for c in range(cols):
-                i = r * (cols + 1) + c
-                faces.append((i, i + cols + 1, i + cols + 2, i + 1))
-        cloth.poly(verts, faces, lambda p, n: ("iris", 5 if abs(p.z - 46.5) < 1.1 else 3), smooth=True)
     rail = Kit("rail")
-    rail.tube([P(2.6, w["y"] - 31, 64), P(2.6, w["y"] + 31, 64)], 0.8, flat("wood", 6))
+    rail.tube([P(2.6, w["y"] - 31, 64), P(2.6, w["y"] + 31, 64)], 0.8, flat("wood", 4))
     for y in (w["y"] - 31, w["y"] + 31):
-        rail.ball(P(2.6, y, 64), 1.6, flat("gold", 6))
+        rail.ball(P(2.6, y, 64), 1.6, flat("metal", 5))
+    curtain(1)
+
+
+def curtain(side, sway=0.0):
+    """Gathered at one side of the opening; the loose end below the tie moves with the draught."""
+    near, tie, top, drop, folds = WINDOW["y"] + side * 21, 45.0, 63.5, 41, 3
+
+    def waist(z):
+        return 5.2 + 3.4 * abs((top - z) / drop - 0.42) ** 0.8 * 2
+
+    def adrift(z):
+        return sway * max(0.0, tie - z) / 18
+
+    def paint(p, n):
+        if abs(p.z - tie) < 1.2:
+            return ("gold", 5)
+        fold = (side * (-p.y - near - adrift(p.z)) + 1.5) / waist(p.z) * folds % 1
+        return ("iris", 2 if fold < 0.3 else 5 if 0.5 < fold < 0.8 or p.z < 24 else 4)
+
+    verts, faces, cols, rows = [], [], 24, 14
+    for r in range(rows + 1):
+        z = top - r / rows * drop
+        for c in range(cols + 1):
+            s = c / cols
+            verts.append(P(2.6 + 0.4 * math.sin(s * folds * 2 * math.pi), near + side * (s * waist(z) - 1.5) + adrift(z), z))
+    for r in range(rows):
+        for c in range(cols):
+            i = r * (cols + 1) + c
+            faces.append((i, i + cols + 1, i + cols + 2, i + 1))
+    Kit("curtain").poly(verts, faces, paint, smooth=True)
 
 
 # ---- on the walls -------------------------------------------------------------------------------
@@ -184,16 +220,16 @@ def walls():
                   likeness)
 
     # The association's pennant, with a ripple.
-    letters = [".#. .## .#.", "#.# #.. #.#", "### .#. #.#", "#.# ..# #.#", "#.# ##. .#."]
+    letters = [".#. .## ###", "#.# #.. #.#", "### .#. #.#", "#.# ..# #.#", "#.# ##. ###"]
 
     def cloth(p, n):
         u, v = p.x - 34, p.z - 57.4
         if u < 2.6:
             return ("gold", 6)
-        col, row = math.floor((u - 4.6) / 1.9), 2 - round(v / 1.75)
+        col, row = math.floor((u - 4.6) / 1.9), 2 - round(v / 1.4)
         if 0 <= row < 5 and 0 <= col < 11 and letters[row][col] == "#":
             return ("paper", 7)
-        return ("leaf", 4)
+        return ("ripple", u)
 
     verts, faces, cols = [], [], 26
     for c in range(cols + 1):
@@ -206,10 +242,15 @@ def walls():
 
     cable = Kit("cable")
     for wall in ("y", "x"):
-        line = [P(0.8, a, hang(a)) if wall == "y" else P(a, 0.8, hang(a)) for a in range(0, FLOOR + 1, 4)]
-        cable.tube(line, 0.35, flat("night", 0))
+        line = [P(0.8, a, hang(a, wall)) if wall == "y" else P(a, 0.8, hang(a, wall)) for a in range(0, FLOOR + 1, 3)]
+        cable.tube(line, 0.5, flat("metal", 4))
     for n, (x, y, z) in enumerate(BULBS):
+        # Each bulb is drawn on whole pixels, so that all of them have the same shape.
+        across = round(1.5 * (x - y)) / 1.5
+        x, y = (x, x - across) if n % 2 == 0 else (y + across, y)
+        z = (0.75 * (x + y) - round(0.75 * (x + y) - z * RISE)) / RISE
         cable.ball(P(x, y, z), (0.95, 0.95, 1.35), (lambda i: lambda p, n: ("bulb", i, 0))(n))
+        cable.ball(P(x, y, z + 1.5), (0.6, 0.6, 0.5), flat("metal", 2))
 
 
 # ---- bookshelf ----------------------------------------------------------------------------------
@@ -220,7 +261,22 @@ def shelf():
     wood = flat("wood", 4)
     k.box(P(0, y0, 0), P(1.5, y1, height), flat("wood", 1))
     k.box(P(0, y0, 0), P(x1, y0 + 2, height), wood)
-    k.box(P(0, y1 - 2, 0), P(x1, y1, height), flat("wood", 4))
+
+    def side(p, n):
+        """Frame and panels on the side that faces the visitor."""
+        if -n.y < 0.5:
+            return ("wood", 4)
+        x, z = p.x, p.z
+        low = 3 if z < 29 else 31
+        edge = min(x - 3, x1 - 3 - x, z - low - 1.5, low + 23.5 - z)
+        if edge < 0:
+            return ("wood", 4)
+        if edge < 0.9:
+            return ("wood", 1 if x - 3 < 0.9 or low + 23.5 - z < 0.9 else 5)
+        streak = hash2(math.floor(x / 1.4), math.floor(z / 9 + hash2(math.floor(x / 1.4), low) * 5))
+        return ("wood", 2 if streak > 0.72 else 3)
+
+    k.box(P(0, y1 - 2, 0), P(x1, y1, height), side)
     k.box(P(-0.5, y0 - 1, height - 2), P(x1 + 1, y1 + 1, height), flat("wood", 5), bevel=0.4)
     k.box(P(0, y0, 0), P(x1 - 1, y1, 3), flat("wood", 3))
     bays = [3 + n * 13.4 for n in range(4)]
@@ -230,24 +286,32 @@ def shelf():
     rng = random.Random(7)
     ramps = ["love", "iris", "leaf", "gold", "paper", "night", "love", "iris"]
     for bay, floor in enumerate(bays):
-        y = y1 - 3
+        y, last = y1 - 3, ""
         stop = {1: y0 + 21, 2: y0 + 13}.get(bay, y0 + 3)
         while y > stop + 2.4:
             width = rng.uniform(1.9, 3.6)
             tall, deep = rng.uniform(7.2, 10.6), rng.uniform(9.5, 12.5)
-            ramp, shade = rng.choice(ramps), rng.choice([5, 6, 6])
+            ramp, shade = rng.choice([r for r in ramps if r != last]), rng.choice([5, 6, 6])
+            last = ramp
             tilt = turn("X", rng.choice([0, 0, 0, 0, -9]))
             band = rng.uniform(0.6, 0.85)
 
-            def spine(p, n, ramp=ramp, shade=shade, low=floor, tall=tall, band=band):
+            style = hash2(round(y * 10), bay)
+
+            def spine(p, n, ramp=ramp, shade=shade, low=floor, tall=tall, band=band, near=y - width, style=style):
                 t = (p.z - low) / tall
                 if n.z > 0.6:
-                    return ("paper", 5)
-                if abs(t - band) < 0.06 or abs(t - 0.16) < 0.05:
+                    return (ramp, 3)
+                # A dark joint between books, then a plain spine, one with a band or one with a label.
+                if -p.y - near < 0.6:
+                    return (ramp, 1)
+                if style > 0.65 and abs(t - band) < 0.07:
                     return ("gold", 6) if ramp != "gold" else ("love", 4)
+                if style < 0.3 and abs(t - 0.6) < 0.16:
+                    return ("paper", 5) if ramp != "paper" else ("love", 5)
                 return (ramp, shade)
 
-            Kit("shelf", "shelf").box(P(2, y - width, floor), P(2 + deep, y, floor + tall), spine, bevel=0.25, rot=tilt,
+            Kit("shelf:book", "shelf").box(P(2, y - width, floor), P(2 + deep, y, floor + tall), spine, bevel=0.25, rot=tilt,
                                       pivot=P(2, y, floor))
             y -= width + (1.5 if rng.random() > 0.86 else 0.12)
 
@@ -268,7 +332,7 @@ def shelf():
         board.ball(P(10.3, y0 + 18, floor + z), 0.75, (lambda i: lambda p, nn: ("led", i, 0))(n))
     # A small globe and a leaning frame give the shelves some air.
     globe = Kit("globe", "shelf")
-    globe.ball(P(9, y0 + 8, bays[2] + 5.6), 4.2, lambda p, n: ("leaf", 5) if hash2(math.floor(p.x), math.floor(p.z * 0.8)) > 0.55 else ("leaf", 2))
+    globe.ball(P(9, y0 + 8, bays[2] + 5.6), 4.2, lambda p, n: ("gold", 5) if math.sin(p.y * 1.1 + p.z * 0.5) + math.sin(p.z * 1.3) > 0.7 else ("leaf", 5))
     globe.lathe(P(9, y0 + 8, bays[2]), [(2.6, 0), (2.4, 0.7), (0.5, 1.2), (0.5, 2)], flat("gold", 5))
 
 
@@ -339,6 +403,41 @@ def desk():
     notes.box(P(84, 24, DESK_TOP), P(93, 36, DESK_TOP + 1.1), flat("love", 4), bevel=0.2, rot=turn("Z", 12))
     notes.box(P(84.6, 24.6, DESK_TOP + 1.1), P(92.4, 35.4, DESK_TOP + 1.5), flat("paper", 5), rot=turn("Z", 12))
     notes.tube([P(85, 34, DESK_TOP + 2), P(91, 27, DESK_TOP + 2)], 0.45, flat("gold", 6))
+
+
+def desk_life():
+    """What gathers on and around the desk of someone who works here every night."""
+    # Headphones on their stand.
+    x, y, z = 112.5, 31.5, DESK_TOP
+    stand = Kit("stand")
+    stand.lathe(P(x, y, z), [(2.6, 0), (2.6, 0.8), (0.6, 1.0)], flat("wood", 5))
+    stand.tube([P(x, y, z + 0.8), P(x, y, z + 9.4)], 0.6, flat("wood", 6))
+    phones = Kit("headphones")
+    arc = [(-3.3, 4.6), (-3.4, 8.0), (-1.9, 10.6), (0, 11.2), (1.9, 10.6), (3.4, 8.0), (3.3, 4.6)]
+    phones.tube([P(x + a * 0.71, y - a * 0.71, z + up) for a, up in arc], 0.75, flat("metal", 6))
+    for side in (-1, 1):
+        phones.ball(P(x + side * 2.4, y - side * 2.4, z + 4.4), (1.5, 1.5, 2.2), flat("iris", 6))
+
+    # Notes stuck under the first monitor.
+    for left, ramp in ((47.2, "gold"), (52.0, "love")):
+        Kit("notes-" + ramp, "screens").box(P(left, 12.7, DESK_TOP + 3.0), P(left + 3.4, 13.0, DESK_TOP + 6.6), flat(ramp, 6))
+
+    # Loja grows the coffee: a paper bag of it, folded shut, beside the mug.
+    def paper(p, n):
+        up = p.z - DESK_TOP
+        if 6.6 < up < 7.4:
+            return ("gold", 2)
+        if up < 6 and math.hypot((p.x - 15) / 1.3, (up - 3.4) / 1.6) < 1:
+            return ("gold", 1)
+        return ("gold", 5)
+
+    Kit("coffee").box(P(12.6, 13.4, DESK_TOP), P(17.4, 16.8, DESK_TOP + 9), paper)
+
+    # The socket the lamp is plugged into.
+    wall = Kit("socket")
+    wall.box(P(129, 0, 13), P(135, 0.8, 18), flat("paper", 4))
+    wall.box(P(130.4, 0.8, 14.4), P(132.4, 2.0, 16.6), flat("night", 2))
+    Kit("cable").tube([P(131.4, 2.0, 15.4), P(131, 2.6, 7), P(126, 2.4, 5.8), P(119, 2.2, 5.8)], 0.5, flat("metal", 5))
 
 
 def chair():
@@ -421,8 +520,35 @@ def crate():
     cake.ball(P(x + 1.2, y - 0.6, z + 17.4), (1.4, 0.8, 0.4), flat("leaf", 6))
 
 
+def floor_life():
+    """Small things left on the floor."""
+    # The backpack, dropped by the shelf.
+    space = Matrix.Translation(P(41, 129, 0)) @ turn("Z", 38) @ turn("X", 6)
+    bag = Kit("backpack", "none", space)
+
+    def cloth(p, n):
+        if abs(p.x) > 2.2 and abs(p.x) < 3.4 and p.y < -1 and p.z > 8.6:
+            return ("gold", 4)
+        return ("leaf", 2 if abs(p.z - 8.6) < 0.5 and p.y < 0 else 5)
+
+    bag.blob([((x, 0, z), (3.6, 3.4, 3.6)) for x in (-2.9, 2.9) for z in (3.4, 7, 10.4)] + [((0, 0, 12), (4.4, 3.0, 2.8))],
+             cloth, relax=5)
+    pocket = Kit("pocket", "none", space)
+    pocket.blob([((x, -3.4, 4.0), (2.6, 1.6, 2.7)) for x in (-1.6, 0, 1.6)],
+                lambda p, n: ("gold", 5) if abs(p.z - 4.8) < 0.4 else ("leaf", 6), relax=4)
+    Kit("backpack-handle", "none", space).tube([(-1.8, 0.2, 14), (-1.5, 0.2, 17), (1.5, 0.2, 17), (1.8, 0.2, 14)], 0.6, flat("leaf", 6))
+
+    # The cat's things: a ball of yarn with its loose end, and a bowl.
+    yarn = Kit("yarn")
+    yarn.ball(P(50, 107, 3.0), 3.0, lambda p, n: ("iris", 6 if math.sin((p.x * 0.8 + p.z - p.y * 0.4) * 2.6) > -0.2 else 4))
+    Kit("cable").tube([P(51, 109, 0.5), P(56, 114, 0.4), P(49, 119, 0.4), P(52, 125, 0.4), P(58, 123, 0.4)], 0.5, flat("iris", 6))
+    bowl = Kit("bowl")
+    bowl.lathe(P(133, 122, 0), [(5.4, 0), (4.6, 2.6), (3.9, 2.6), (3.7, 1.7)], lambda p, n: ("love", 5 if p.z < 2.0 else 6))
+    bowl.lathe(P(133, 122, 0), [(0.1, 2.3), (3.8, 1.8), (3.8, 1.7), (0.1, 1.7)], flat("wood", 4))
+
+
 def static_scene():
-    for build in (shell, window, walls, shelf, desk, chair, rug, crate):
+    for build in (shell, window, walls, shelf, desk, desk_life, chair, rug, crate, floor_life):
         build()
 
 

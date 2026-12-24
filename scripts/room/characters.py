@@ -82,12 +82,16 @@ def penguin_from_behind(at, yaw=-72, scale=1.0, breath=0.0, look=0.0):
     k = Kit("penguin", "penguin", stand(at, yaw, scale))
     up = 1 + 0.025 * breath
     # One pear-shaped body, as in his pictures.
-    k.blob([((0, 0, 9.2), (9.2, 8.4, 9.2)), ((0, 0.1, 13.5 * up), (8.5, 7.8, 9.0)), ((0, 0.1, 18.5 * up), (7.2, 6.7, 7.4)),
-            ((0, 7.6, 2.8), (2.6, 2.6, 1.5))], lambda p, n: ("down", 1 if p.z < 3 else 2), relax=14)
+    k.blob([((0, 0, 10.2), (9.2, 8.4, 9.0)), ((0, 0.1, 13.9 * up), (8.5, 7.8, 9.0)), ((0, 0.1, 18.5 * up), (7.2, 6.7, 7.4))],
+           flat("down", 3), relax=14)
+    # Flippers, tail and feet are outlined apart, or they drown in the body.
+    tail = Kit("penguin-tail", "penguin", k.space)
+    tail.ball((0, 8.4, 5.6), (2.6, 3.0, 1.7), flat("down", 2), rot=turn("X", -24))
     for side in (-1, 1):
-        k.blob([((side * 7.6, 0.2, 18.8 * up), (2.0, 2.9, 3.4)), ((side * 9.2, 0.2, 14.0), (1.7, 3.0, 4.6)),
-                ((side * 10.4, 0.0, 9.0), (1.4, 2.4, 3.4))], flat("down", 3), relax=5)
-        k.ball((side * 4.0, -2.4, 0.9), (2.9, 4.2, 1.1), flat("night", 2))
+        flipper = Kit("penguin-flipper", "penguin", k.space)
+        flipper.ball((side * 9.3, 0.8, 14.2 * up), (1.8, 3.5, 7.4), flat("down", 2), rot=turn("Y", side * -9))
+        foot = Kit("penguin-foot", "penguin", k.space)
+        foot.ball((side * 5.0, 3.6, 1.2), (3.1, 4.6, 1.4), flat("night", 5))
 
     head = Kit("penguin", "penguin", k.space @ Matrix.Translation((0, -0.6, 26.4 * up)) @ turn("Z", look) @ turn("X", -6))
 
