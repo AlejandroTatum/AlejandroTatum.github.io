@@ -40,7 +40,7 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - T5 S8 profile README regeneration in ../AlejandroTatum — inline — commit: ea1c99f (profile repo)
 - T6 S9 hero type and opening — inline — commit: 0a0a584
 - T7 S10 room details in Blender — worker — commit: bad5470
-- T8 S11 profile README — inline, after T6 and T7 — commit: 382faa8 (profile repo)
+- T8 S11 profile README — inline, after T6 and T7 — commit: db1e4a6, 1141d1d (profile repo)
 
 ## Resume here
 
@@ -75,3 +75,4 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - L22 (decision): the name moves from IosevkaTerm Light to Jersey 25, a pixel face from the same world as the room. The room's lamp, bulbs and monitors can now start from dark (`Mood.lamp`, `bulbs`, `screens` in scene.ts).
 - L23 (evidence, 2026-12-24): T6-T8 done as local commits, not pushed. 243 of 243 browser checks pass, including the opening on first visit, skipped, repeated, without the room file, in English, on a phone and under reduced motion. LibreWolf shows the opening and the hero the same. Room file 270 KB, about 7.5 ms per frame.
 - L24 (user, 2026-12-24): "dale buenisimo sube todo, actualiza, limpia y despliega". Publishing v2 is approved for the portfolio and the profile README. Two portrait and hero images that nothing used were removed.
+- L25 (evidence, 2026-12-24): published. Portfolio c90f1e2 (Pages run 51634537676), profile README 1141d1d with every image loading on GitHub. Live checks: 242 of 243; the failing one timed the network too, and a key ends the opening in under 80 ms on the live site. The check was corrected.
