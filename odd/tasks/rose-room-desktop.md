@@ -32,8 +32,8 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - T1 S4 S5 S6 S7 projects data, ordered featured cards, commands, previews — worker — commit: a0bcc8c
 - T2 S1 S3 S7 original pixel room renderer and component — worker — commit: a923b3a
 - T3 S1 S2 S3 S7 desktop shell: tokens, fonts, bar, tiled workspaces, overview, hero — inline — commit: d7a575c, f0fdc90
-- T4 S7 browser verification (desktop, mobile, reduced motion, keyboard) and PRODUCT.md update — inline — commit: f0fdc90 and the hero height fix after it
-- T5 S8 profile README regeneration in ../AlejandroTatum — commit: pending
+- T4 S7 browser verification (desktop, mobile, reduced motion, keyboard) and PRODUCT.md update — inline — commit: f0fdc90, 07c2903
+- T5 S8 profile README regeneration in ../AlejandroTatum — inline — commit: ea1c99f (profile repo)
 
 ## Log
 
@@ -49,3 +49,4 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - L10 (evidence, 2026-12-24): yololab.streamlit.app crashes on start (ImportError: cv2, Python 3.14). The entry lost its demo link and its "live demo" status; its preview is the benchmark capture published in its own repository.
 - L11 (decision): additions beyond the brief, under L8: objects in the room link to workspaces, a night view behind contact, a Loja clock with the visitor's offset, neofetch as the shell's first output, and a share image.
 - L12 (evidence, 2026-12-24): the hero clipped its text on short screens (1366x768 laptops). Reproduced with a failing check, fixed, 180 of 180 checks pass. LibreWolf renders the page, the overview and the night view the same. Native review assessed: medium risk, not due.
+- L13 (evidence, 2026-12-24): portfolio published at 07c2903 (Pages run 51516717422); 180 of 180 checks pass against the live site. Profile README published; its 7 images load on github.com/AlejandroTatum. Open for the user: the hosted YOLO Lab demo needs a fix in its own repository before its link comes back.
