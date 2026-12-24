@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import {
   aimLight, calm, followLight, loadRoom, renderRoom, restLight, ROOM_HEIGHT, ROOM_WIDTH, thingAt,
   type Point, type Room, type Thing,
@@ -14,18 +14,29 @@ const REACTION_MS = 420;
 export type Spot = { label: string; onSelect?: () => void };
 type Tip = { thing: Thing; x: number; y: number };
 
-type PixelRoomProps = { label: string; className?: string; spots: Partial<Record<Thing, Spot>> };
+/** What is switched on, 0 to 1 each. The opening moves them from dark to lit. */
+export type Lights = Record<"lamp" | "bulbs" | "screens", number>;
+
+type PixelRoomProps = {
+  label: string;
+  className?: string;
+  spots: Partial<Record<Thing, Spot>>;
+  lights: RefObject<Lights>;
+  /** The room has arrived and its first frame is drawn. */
+  onReady: () => void;
+};
 
 /**
  * Alejandro's room at night, relit by the pointer. Its things react to the
  * pointer and lead somewhere; the lamp switches on and off. One still frame
  * under reduced motion, where the things still work.
  */
-export function PixelRoom({ label, className, spots }: PixelRoomProps) {
+export function PixelRoom({ label, className, spots, lights, onReady }: PixelRoomProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [tip, setTip] = useState<Tip | null>(null);
 
   const isSpot = useEffectEvent((thing: Thing) => thing in spots);
+  const ready = useEffectEvent(onReady);
   const select = useEffectEvent((thing: Thing) => spots[thing]?.onSelect?.());
 
   useEffect(() => {
@@ -40,7 +51,9 @@ export function PixelRoom({ label, className, spots }: PixelRoomProps) {
     const mood = calm();
     const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "2-digit", hourCycle: "h23", timeZone: "America/Guayaquil" }).format(new Date()));
     mood.asleep = hour >= 22 || hour < 6;
-    let lampGoal = 1;
+    /** The visitor's switch, on top of what the opening allows. */
+    let lampSwitch = 1;
+    mood.lamp = lights.current.lamp;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     /** Pointer in viewport pixels, so that scrolling keeps it over the right spot. */
@@ -63,6 +76,8 @@ export function PixelRoom({ label, className, spots }: PixelRoomProps) {
 
     const paint = () => {
       if (!room) return;
+      mood.bulbs = lights.current.bulbs;
+      mood.screens = lights.current.screens;
       renderRoom(room, pixels, light, time, mood);
       context.putImageData(image, 0, 0);
     };
@@ -103,9 +118,9 @@ export function PixelRoom({ label, className, spots }: PixelRoomProps) {
       if (!isSpot(thing)) return;
       mood.poked[thing] = time;
       if (thing === "lamp") {
-        lampGoal = 1 - lampGoal;
+        lampSwitch = 1 - lampSwitch;
         if (reducedMotion.matches) {
-          mood.lamp = lampGoal;
+          mood.lamp = lampSwitch;
           paint();
         }
         return;
@@ -122,7 +137,7 @@ export function PixelRoom({ label, className, spots }: PixelRoomProps) {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       time += dt;
-      mood.lamp += (lampGoal - mood.lamp) * (1 - Math.exp(-dt * 12));
+      mood.lamp += (lampSwitch * lights.current.lamp - mood.lamp) * (1 - Math.exp(-dt * 12));
       followLight(light, pointer ? aimLight(room, toRoom(pointer)) : restLight(time), dt);
       const began = performance.now();
       paint();
@@ -180,6 +195,7 @@ export function PixelRoom({ label, className, spots }: PixelRoomProps) {
       paint();
       canvas.dataset.ready = "";
       update();
+      ready();
     }, () => {
       // Offline or blocked: the window stays dark and the rest of the page works.
     });
@@ -191,7 +207,7 @@ export function PixelRoom({ label, className, spots }: PixelRoomProps) {
       observer.disconnect();
       listeners.abort();
     };
-  }, []);
+  }, [lights]);
 
   return (
     <div className={className}>

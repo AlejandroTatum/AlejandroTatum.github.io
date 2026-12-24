@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Abril_Fatface, Atkinson_Hyperlegible_Next, Audiowide, Barlow_Condensed, Instrument_Serif, Press_Start_2P,
+  Abril_Fatface, Atkinson_Hyperlegible_Next, Audiowide, Barlow_Condensed, Instrument_Serif, Jersey_25, Press_Start_2P,
 } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -23,6 +23,9 @@ const atkinson = Atkinson_Hyperlegible_Next({
   display: "swap",
 });
 
+// His name, in a pixel face from the same world as the room beside it.
+const jersey = Jersey_25({ weight: "400", subsets: ["latin"], variable: "--font-jersey", display: "swap" });
+
 const iosevka = localFont({
   src: [
     { path: "./fonts/IosevkaTerm-Light.woff2", weight: "300" },
@@ -39,7 +42,7 @@ const club = Barlow_Condensed({ weight: "800", style: "italic", subsets: ["latin
 const bakery = Abril_Fatface({ weight: "400", subsets: ["latin"], variable: "--font-bakery", preload: false });
 const association = Audiowide({ weight: "400", subsets: ["latin"], variable: "--font-association", preload: false });
 const gallery = Instrument_Serif({ weight: "400", style: "italic", subsets: ["latin"], variable: "--font-gallery", preload: false });
-const FONTS = [pressStart, atkinson, iosevka, club, bakery, association, gallery].map(({ variable }) => variable).join(" ");
+const FONTS = [pressStart, atkinson, jersey, iosevka, club, bakery, association, gallery].map(({ variable }) => variable).join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://alejandrotatum.github.io"),

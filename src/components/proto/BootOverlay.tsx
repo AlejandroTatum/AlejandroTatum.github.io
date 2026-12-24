@@ -1,22 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { projects } from "@/data/projects";
-import { STACK_TREE } from "@/components/proto/sections";
-import { siteConfig } from "@/lib/constants";
+import { uiCopy } from "@/components/proto/sections";
+import { typeInto } from "@/components/proto/terminal";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import type { Locale } from "@/lib/i18n";
 
 const SESSION_ITEM = "portfolio-boot-seen";
-const LINE_SECONDS = 0.09;
 
-/** Live counts, so the session log never drifts from the actual content. */
-const LINES = [
-  `mounted ~/projects · ${projects.length} entries`,
-  `loaded ~/stack · ${STACK_TREE.length} branches`,
-  `linked ${siteConfig.github.replace(/^https?:\/\//, "")}`,
-  "locale es / en",
-  "started workspaces 0-5",
-];
+/** How the desktop comes in: the whole opening, only its windows, or already there. */
+export type Entrance = "opening" | "quick" | "still";
 
 function sessionIsOpen(): boolean {
   try {
@@ -30,49 +23,50 @@ function rememberSession(): void {
   try {
     window.sessionStorage.setItem(SESSION_ITEM, "1");
   } catch {
-    // Storage can be disabled: the session start just plays again.
+    // Storage can be disabled: the opening just plays again.
   }
 }
 
 /**
- * A short session start (under a second) that hands off to the desktop. Any
- * input skips it. Repeat visits and reduced motion go straight to the desktop.
+ * The first beat of the opening: in the dark, one command that turns the lights
+ * on. The hero takes over from there. Any input skips it, repeat visits go
+ * straight to the windows and reduced motion to the finished desktop.
  */
-export function BootOverlay({ onDone }: { onDone: () => void }) {
+export function BootOverlay({ locale, onDone }: { locale: Locale; onDone: (entrance: Entrance) => void }) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  const command = uiCopy[locale].bootCmd;
 
   useGSAP(
     () => {
       const overlay = overlayRef.current;
-      if (!overlay) return;
+      const typed = overlay?.querySelector<HTMLElement>(".boot-cmd");
+      if (!overlay || !typed) return;
 
       let done = false;
-      const finish = () => {
+      const finish = (entrance: Entrance) => {
         if (done) return;
         done = true;
         rememberSession();
-        onDone();
+        onDone(entrance);
       };
 
-      if (prefersReducedMotion() || sessionIsOpen()) {
-        finish();
-        return;
-      }
+      if (prefersReducedMotion()) return finish("still");
+      if (sessionIsOpen()) return finish("quick");
 
-      const lines = gsap.utils.toArray<HTMLElement>(".boot-line", overlay);
-      const tl = gsap.timeline({ onComplete: finish });
-      tl.set(lines, { visibility: "visible", stagger: LINE_SECONDS }, 0.1);
-      tl.to(overlay, { autoAlpha: 0, duration: 0.12, ease: "power1.out" }, "+=0.2");
+      const tl = gsap.timeline({ onComplete: () => finish("opening") });
+      tl.set(typed, { visibility: "visible" }, 0.1);
+      tl.add(typeInto(typed, command, 0.4), 0.1);
+      tl.to(overlay, { autoAlpha: 0, duration: 0.25, ease: "power1.out" }, "+=0.1");
 
       const skip = () => {
         tl.kill();
-        finish();
+        finish("quick");
       };
       const events = ["keydown", "pointerdown", "wheel"] as const;
       events.forEach((name) => window.addEventListener(name, skip, { once: true, passive: true }));
       return () => events.forEach((name) => window.removeEventListener(name, skip));
     },
-    { scope: overlayRef },
+    { scope: overlayRef, dependencies: [command], revertOnUpdate: true },
   );
 
   // Hold the page still while the session starts.
@@ -86,16 +80,10 @@ export function BootOverlay({ onDone }: { onDone: () => void }) {
 
   return (
     <div ref={overlayRef} className="proto-boot" aria-hidden="true">
-      <div className="proto-boot-inner">
-        <p className="proto-boot-title">
-          <span className="arch-glyph">{""}</span> alejandro@portfolio
-        </p>
-        {LINES.map((line) => (
-          <p key={line} className="boot-line">
-            <span className="boot-ok">ok</span> {line}
-          </p>
-        ))}
-      </div>
+      <p>
+        <span className="boot-host">alejandro@portfolio</span> <span className="boot-dollar">$</span>{" "}
+        <span className="boot-cmd">{command}</span>
+      </p>
     </div>
   );
 }

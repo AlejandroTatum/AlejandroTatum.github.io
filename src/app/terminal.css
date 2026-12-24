@@ -508,19 +508,69 @@ html:has(.proto-root) {
   padding: 24px 28px 28px;
 }
 
-.hero-name {
-  font-family: var(--mono);
-  margin-top: auto;
-  padding-top: 24px;
-  font-size: clamp(3.2rem, 15vw, 4.9rem);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.02em;
+/* Each letter carries its own light: --lit follows the pointer, --glint is a
+   slow sweep that passes now and then. */
+@property --lit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
 
+@property --glint {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.hero-name {
+  --ink: var(--text);
+  --side: #574a75;
+  margin-top: auto;
+  padding-top: 24px;
+  container-type: inline-size;
+  font-family: var(--font-jersey), var(--mono);
+  font-weight: 400;
+  line-height: 0.82;
+}
+
+/* Clipped, so the letters climb out of their own line. */
 .hero-name span {
-  display: block;
-  color: var(--iris);
+  display: flex;
+  width: max-content;
+  padding: 0 0.12em 0.1em 0;
+  margin-bottom: -0.03em;
+  font-size: min(27cqi, 8rem);
+  clip-path: inset(-0.12em 0 0 -0.1em);
+}
+
+.hero-name span:last-child {
+  --ink: var(--iris);
+  --side: #403d6b;
+}
+
+.hero-name i {
+  --light: max(var(--lit), var(--glint));
+  color: color-mix(in oklab, var(--ink), var(--gold) calc(var(--light) * 100%));
+  font-style: normal;
+  text-shadow: 0.02em 0.02em 0 var(--side), 0.04em 0.04em 0 var(--side), 0.06em 0.06em 0 var(--side);
+  translate: 0 calc(var(--lit) * -0.05em);
+  transition: --lit 260ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name i {
+    animation: name-glint 11s ease-in-out calc(5s + var(--n) * 90ms) infinite;
+  }
+}
+
+@keyframes name-glint {
+  0%, 9%, 100% {
+    --glint: 0;
+  }
+
+  4% {
+    --glint: 0.85;
+  }
 }
 
 .hero-role {
@@ -578,8 +628,33 @@ html:has(.proto-root) {
   background: var(--foam);
 }
 
+/* The night shows faintly through the window, so the room floats in it. */
 .hero-room {
-  background: #100e18;
+  background: rgba(16, 14, 24, 0.66);
+  transition: none;
+}
+
+[data-opening="tiling"] .hero-room,
+[data-opening="tiling"] .hero-room > .tui-titlebar {
+  transition: border-color 500ms ease-out, background 500ms ease-out, opacity 500ms ease-out;
+}
+
+/* Before it takes its place the room floats in the night, with no window around. */
+[data-opening=""] .hero-room {
+  border-color: transparent;
+  background: transparent;
+}
+
+[data-opening=""] .hero-room > .tui-titlebar {
+  opacity: 0;
+}
+
+[data-opening="waiting"] :is(.bar, .hero-id, .hero-room) {
+  visibility: hidden;
+}
+
+[data-opening] body {
+  overflow: hidden;
 }
 
 .hero-room-scene {
@@ -2270,26 +2345,16 @@ html:has(.proto-root) {
   }
 }
 
-.proto-boot-inner {
-  width: min(28rem, 100%);
-}
-
-.proto-boot-title .arch-glyph {
-  margin-right: 6px;
-}
-
-.proto-boot-title {
-  margin-bottom: 12px;
-  font-size: 18px;
-}
-
-.boot-line {
-  visibility: hidden;
+.boot-host {
   color: var(--muted);
 }
 
-.boot-ok {
-  margin-right: 8px;
+.boot-dollar {
+  color: var(--iris);
+}
+
+.boot-cmd {
+  visibility: hidden;
   color: var(--foam);
 }
 

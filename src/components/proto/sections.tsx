@@ -67,6 +67,7 @@ import { useProtoContext } from "@/components/proto/ProtoContext";
 
 const uiCopy = {
   en: {
+    bootCmd: "./lights-on",
     heroCmd: "whoami --verbose",
     heroHeadline: "From a business problem to a system in production.",
     ctaProjects: "./view-projects",
@@ -117,6 +118,7 @@ const uiCopy = {
     footerNote: "next.js · gsap · lenis · canvas",
   },
   es: {
+    bootCmd: "./encender-luces",
     heroCmd: "whoami --verbose",
     heroHeadline: "De un problema de negocio a un sistema en producción.",
     ctaProjects: "./ver-proyectos",

@@ -23,9 +23,10 @@ Hiring teams and small clients looking for a part-time / contract full-stack or 
 ## Constraints
 
 - Static export (GitHub Pages): no server, self-hosted fonts at build time.
-- Two worlds, one site. `/` is Alejandro's own niri desktop (the "Rosé Room" system: Rosé Pine palette, IosevkaTerm for the terminal and headings, Atkinson Hyperlegible Next for reading). `/pixel` keeps the light pastel pixel-art identity (Press Start 2P accents, hard ink shadows). Neither may leak styles into the other.
+- Two worlds, one site. `/` is Alejandro's own niri desktop (the "Rosé Room" system: Rosé Pine palette, Jersey 25 for his name, IosevkaTerm for the terminal and headings, Atkinson Hyperlegible Next for reading). `/pixel` keeps the light pastel pixel-art identity (Press Start 2P accents, hard ink shadows). Neither may leak styles into the other.
 - On the desktop, sections are workspaces 0-5 made of tiled windows. Rose marks focus and active state only, gold is light, iris is the decorative accent. One window holds the focus ring at a time.
 - The overview (`o`, bar button, palette or shell `overview`) zooms out the real sections, never copies or screenshots of them.
+- The first visit of a session opens in the dark: a command, the room alone in the night, its lights, then the tiling (`opening.ts`). Once per session, any input skips it, and never under reduced motion.
 - The room is modelled in Blender (`scripts/room/`, baked with `pnpm room`) and relit live. Each featured project owns a thing in it: trophy, cheesecake, pennant, painting, voice puck, cat. A new featured project needs one too.
 - The penguin is Alejandro's own terminal mascot (`scripts/room/penguin/`). He watches the night from the room's window, turns round when pointed at, and greets in the shell with the mood of the hour in Loja.
 - The stack lists what his repositories depend on today, and how he works: ODD in Gentle Shell. Each featured project's `uses` ties it to the stack.

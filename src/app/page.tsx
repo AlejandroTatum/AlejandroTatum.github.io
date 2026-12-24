@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AboutSection } from "@/components/proto/AboutSection";
-import { BootOverlay } from "@/components/proto/BootOverlay";
+import { BootOverlay, type Entrance } from "@/components/proto/BootOverlay";
 import { Chrome, PROTO_SECTIONS } from "@/components/proto/Chrome";
 import { CommandPalette } from "@/components/proto/CommandPalette";
 import { ContactSection } from "@/components/proto/ContactSection";
@@ -60,7 +60,8 @@ export default function ProtoPage() {
   // mismatch) while the client snapshot picks up deep links and the stored
   // choice right after mount.
   const locale = useSyncExternalStore(localeStore.subscribe, localeStore.get, localeStore.getServerSnapshot);
-  const [booted, setBooted] = useState(false);
+  const [entrance, setEntrance] = useState<Entrance | null>(null);
+  const booted = entrance !== null;
   const [crtOn, setCrtOn] = useState(false);
   const [overdrive, setOverdrive] = useState(false);
   const [active, setActive] = useState(PROTO_SECTIONS[0].id);
@@ -105,7 +106,7 @@ export default function ProtoPage() {
         activeSection={active}
       >
         <div className={overdrive ? "proto-root is-overdrive" : "proto-root"}>
-          {!booted ? <BootOverlay onDone={() => setBooted(true)} /> : null}
+          {!booted ? <BootOverlay locale={locale} onDone={setEntrance} /> : null}
           <Wallpaper className="wallpaper" />
           <div className={crtOn ? "proto-scanlines" : "proto-scanlines is-off"} aria-hidden="true" />
           <ChromeConnected
@@ -122,7 +123,7 @@ export default function ProtoPage() {
 
           {/* Remounting on locale swap re-arms every ScrollTrigger reveal. */}
           <main className="proto-main" key={locale}>
-            <HeroSection locale={locale} booted={booted} />
+            <HeroSection locale={locale} entrance={entrance} />
             <AboutSection locale={locale} />
             <StackSection locale={locale} />
             <ProjectsSection locale={locale} />
