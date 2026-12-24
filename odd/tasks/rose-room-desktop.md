@@ -26,6 +26,10 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - S6 academic-report-flow is private now; the entry becomes the public academic-report-kit with a working link.
 - S7 Existing behavior survives: EN/ES parity and ?lang=, shell commands, palette, hotkeys 0-5 j/k gg G ? ⌘K, /pixel route, overdrive, reduced motion, static export, no invented claims (PRODUCT.md).
 - S8 Afterwards the GitHub profile README takes the same palette, fonts and project order from its generator script.
+- S9 "mejora el hero, la tpigrafiua del principio no me encanta, mas animaciones, sobre todo la primera impresion, mejora eso": a new display face for the name and a real opening: the room starts dark and lights up, then the desktop tiles itself around it.
+  - One opening per session, skipped by any input; never under reduced motion, without JS, or on a language switch. Lights come on once and never blink.
+- S10 "trabaja un poco mas el dormitorio, la base ya esta bien, pero mejora pequeños detalles": same room, same layout and same things; only small details are refined or added.
+- S11 "y luego actualizas el perfil de git": the GitHub profile README follows the new look of the hero.
 
 ## Tasks
 
@@ -34,6 +38,9 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - T3 S1 S2 S3 S7 desktop shell: tokens, fonts, bar, tiled workspaces, overview, hero — inline — commit: d7a575c, f0fdc90
 - T4 S7 browser verification (desktop, mobile, reduced motion, keyboard) and PRODUCT.md update — inline — commit: f0fdc90, 07c2903
 - T5 S8 profile README regeneration in ../AlejandroTatum — inline — commit: ea1c99f (profile repo)
+- T6 S9 hero type and opening — inline — commit: 0a0a584
+- T7 S10 room details in Blender — worker — commit: bad5470
+- T8 S11 profile README — inline, after T6 and T7 — commit: 382faa8 (profile repo)
 
 ## Resume here (paused 2026-12-24)
 
@@ -67,3 +74,6 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - L18 (user, 2026-12-24): "pon al pinguino viendo por la ventana mejor".
 - L19 (evidence, 2026-12-24): L17 and L18 done on feat/living-room, still a local proposal. 223 checks pass, with real touch swipes, mouse drag, side arrows and the mail the contact form writes.
 - L20 (user, 2026-12-24): "continuamos en otra sesion".
+- L21 (user, 2026-12-24): "continua, mejora el hero, la tpigrafiua del principio no me encanta, mas animaciones, sobre todo la primera impresion, mejora eso, trabaja un poco mas el dormitorio, la base ya esta bien, pero mejora pequeños detalles". Then: "y luego actualizas el perfil de git".
+- L22 (decision): the name moves from IosevkaTerm Light to Jersey 25, a pixel face from the same world as the room. The room's lamp, bulbs and monitors can now start from dark (`Mood.lamp`, `bulbs`, `screens` in scene.ts).
+- L23 (evidence, 2026-12-24): T6-T8 done as local commits, not pushed. 243 of 243 browser checks pass, including the opening on first visit, skipped, repeated, without the room file, in English, on a phone and under reduced motion. LibreWolf shows the opening and the hero the same. Room file 270 KB, about 7.5 ms per frame.
