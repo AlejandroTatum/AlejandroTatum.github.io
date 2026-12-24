@@ -31,25 +31,9 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 
 - T1 S4 S5 S6 S7 projects data, ordered featured cards, commands, previews — worker — commit: a0bcc8c
 - T2 S1 S3 S7 original pixel room renderer and component — worker — commit: a923b3a
-- T3 S1 S2 S3 S7 desktop shell: tokens, fonts, bar, tiled workspaces, overview, hero — commit: pending
-- T4 S7 browser verification (desktop, mobile, reduced motion, keyboard) and PRODUCT.md update — commit: pending
+- T3 S1 S2 S3 S7 desktop shell: tokens, fonts, bar, tiled workspaces, overview, hero — inline — commit: d7a575c, f0fdc90
+- T4 S7 browser verification (desktop, mobile, reduced motion, keyboard) and PRODUCT.md update — inline — commit: f0fdc90 and the hero height fix after it
 - T5 S8 profile README regeneration in ../AlejandroTatum — commit: pending
-
-## Pending work, in this order
-
-Resume at T3. Do not start T4 or T5 before the previous one is verified.
-
-1. **T3 desktop shell** (no code written yet). Surfaces: src/app/{layout,page}.tsx, src/app/terminal.css, src/components/proto/*, SmoothScrollProvider.tsx, public/previews/yololab*.png.
-   - Tokens by role: `--trose` is used decoratively today; move prompts, titles and tags to iris/foam/muted. Replace hardcoded hexes in TSX, the page.tsx body color and themeColor.
-   - Fonts: next/font/local from src/app/fonts (IosevkaTerm 300/400/600/700, includes U+F303 arch and U+F0EC0 penguin) and Atkinson_Hyperlegible_Next from next/font/google. /pixel must look unchanged.
-   - Bar: floating pill islands, 8px margins. Left launcher (palette) and workspaces 0-5, center Loja clock, right overview, en/es, CRT, fullscreen, close. The active pill slides with a short cursor-smear stretch. Drop the bottom status bar.
-   - Tiling: 8px gaps, about 1400px wide, no traffic-light dots, one focused window at a time (pointer or :focus-within), open 0.94 to 1 in about 100ms. The first 1440x900 view shows identity, CTAs and the whole PixelRoom, which is the largest object. The portrait moves to about. Client-live projects are the large tiles.
-   - Overview: real sections zoom out (GSAP FLIP) into a 3x2 grid (2x3 mobile). Entries: `o`, bar button, palette, shell `overview`. Arrows/hjkl, Enter, digits or click choose; Escape or `o` returns. Focus trap, inert content, locked scroll, unrevealed sections shown, no transform left after closing, instant under reduced motion. Typing `o` in the shell input must not open it.
-   - CRT off by default (toggle kept), overdrive kept with AA contrast, boot restyled as a short session start, shortcuts/help document the overview.
-   - Retake the yololab preview without people (it shows a recognizable person) and fix the Van Gogh title that truncates "preview".
-2. **T4 verification**: 1440x900, 1920x1080, 768x1024, 390x844, ES/EN, reduced motion, keyboard. Re-measure PixelRoom frame time on an idle machine (3.3-5.0 ms mean under load, target 3), its one-time build cost on load (100-360 ms under load) and touch light. Best crispness at integer widths (320, 640, 960). Update the stale parts of PRODUCT.md. Then assess the review candidate.
-3. **Show the user the result; publish only with their approval.** Confirm the Van Gogh artist accepts the public link (page is noindex today); otherwise remove the link.
-4. **T5 profile README** in ../AlejandroTatum (scripts/build_readme_assets.py has its own palette copy and reads portfolio images). Preview, approval, push.
 
 ## Log
 
@@ -64,3 +48,4 @@ Resume at T3. Do not start T4 or T5 before the previous one is verified.
 - L9 (evidence, 2026-12-24): T3 verified in Chromium: 152 checks over 8 viewport sizes, ES/EN, both motion settings, keyboard, touch, no-JS, contrast in both palettes and /pixel anchors equal to the live site. The browser here is capped at 30 Hz; the overview holds every frame. PixelRoom costs 3.2 ms per frame with the pointer moving; load LCP 0.2 s locally.
 - L10 (evidence, 2026-12-24): yololab.streamlit.app crashes on start (ImportError: cv2, Python 3.14). The entry lost its demo link and its "live demo" status; its preview is the benchmark capture published in its own repository.
 - L11 (decision): additions beyond the brief, under L8: objects in the room link to workspaces, a night view behind contact, a Loja clock with the visitor's offset, neofetch as the shell's first output, and a share image.
+- L12 (evidence, 2026-12-24): the hero clipped its text on short screens (1366x768 laptops). Reproduced with a failing check, fixed, 180 of 180 checks pass. LibreWolf renders the page, the overview and the night view the same. Native review assessed: medium risk, not due.
