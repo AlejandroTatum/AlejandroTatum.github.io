@@ -14,7 +14,7 @@ const publicDir = path.join(__dirname, "..", "public");
 
 /** Pixel-art portrait: nearest-neighbor keeps hard pixel edges crisp at every size. */
 const PORTRAIT_SRC = path.join(publicDir, "pixel", "alejandro-pixel-portrait.png");
-const PORTRAIT_WIDTHS = [480, 900, 1400];
+const PORTRAIT_WIDTHS = [480, 900];
 
 /** Project preview screenshots: regular photographic downscale (lanczos). */
 const PREVIEWS_DIR = path.join(publicDir, "previews");

@@ -42,14 +42,11 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - T7 S10 room details in Blender — worker — commit: bad5470
 - T8 S11 profile README — inline, after T6 and T7 — commit: 382faa8 (profile repo)
 
-## Resume here (paused 2026-12-24)
+## Resume here
 
-- State: v2 proposal finished on LOCAL branch feat/living-room in this repository and in ../AlejandroTatum. Nothing pushed. The live site is still v1.
-- Next: the user looks at the proposal and says "publish" or asks for changes. Before publishing they should confirm the three offers in ContactSection.tsx and the commit counts in AboutSection.tsx.
-- To publish, once approved: merge feat/living-room into main here and push, wait for the Pages run, run the checks against the live site, then merge and push the profile repository.
+- State: v2 approved and published from main in both repositories (L24).
 - Preview: `pnpm build`, then serve `out/` on port 4180.
 - Checks: `.atl/browser-checks/` (git-ignored, this machine only). `node check.mjs` with the server on 4180, or `BASE=https://alejandrotatum.github.io node check.mjs`. The scripts write to /tmp/pf, so create it first.
-- Native review: assessed medium risk, not due, not started. The user may still ask for one.
 - Open: yololab.streamlit.app crashes on start; its demo link stays out until its repository is fixed.
 
 ## Log
@@ -77,3 +74,4 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - L21 (user, 2026-12-24): "continua, mejora el hero, la tpigrafiua del principio no me encanta, mas animaciones, sobre todo la primera impresion, mejora eso, trabaja un poco mas el dormitorio, la base ya esta bien, pero mejora pequeños detalles". Then: "y luego actualizas el perfil de git".
 - L22 (decision): the name moves from IosevkaTerm Light to Jersey 25, a pixel face from the same world as the room. The room's lamp, bulbs and monitors can now start from dark (`Mood.lamp`, `bulbs`, `screens` in scene.ts).
 - L23 (evidence, 2026-12-24): T6-T8 done as local commits, not pushed. 243 of 243 browser checks pass, including the opening on first visit, skipped, repeated, without the room file, in English, on a phone and under reduced motion. LibreWolf shows the opening and the hero the same. Room file 270 KB, about 7.5 ms per frame.
+- L24 (user, 2026-12-24): "dale buenisimo sube todo, actualiza, limpia y despliega". Publishing v2 is approved for the portfolio and the profile README. Two portrait and hero images that nothing used were removed.
