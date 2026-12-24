@@ -401,10 +401,24 @@ def crate():
     k.box(P(x0 + 1.5, y0 + 1.5, 0), P(x1 - 1.5, y1 - 1.5, 11.2), flat("wood", 0))
     for x, y in ((x1 - 2.4, y1 + 0.1), (x0, y1 + 0.1)):
         k.box(P(x, y - 0.3, 0.2), P(x + 2.4, y + 0.6, 11.2), flat("wood", 6), bevel=0.2)
-    # What a baker needs: flour and a rolling pin.
-    flour = Kit("flour")
-    flour.blob([((116.5, -62, 15.5), (3.4, 3.0, 3.6)), ((116.5, -62, 19), (2.6, 2.2, 1.6))],
-               lambda p, n: ("love", 4) if abs(p.z - 15.6) < 1.3 else ("cream", 5), relax=2)
+    # A cheesecake on its stand, for El Horno del Pingüino.
+    x, y, z = 124, 70, 12.4
+    cake = Kit("cake", "cake")
+    cake.lathe(P(x, y, z), [(4.4, 0), (1.3, 1.4), (1.3, 5.0), (9.6, 6.0), (9.6, 6.9)], flat("paper", 5), segments=36)
+
+    def slice_of(p, n):
+        if p.z < z + 8.6:
+            return ("gold", 3)
+        if p.z > z + 13.2 + 0.7 * math.sin(math.atan2(p.y + y, p.x - x) * 9):
+            return ("love", 5)
+        return ("cream", 5)
+
+    cake.lathe(P(x, y, z + 6.9), [(8.0, 0), (8.0, 7.4), (7.6, 8.0)], slice_of, segments=36)
+    for n in range(8):
+        a = 2 * math.pi * n / 8
+        cake.ball(P(x + 5.4 * math.cos(a), y + 5.4 * math.sin(a), z + 15.6), 1.5, flat("love", 6))
+    cake.ball(P(x, y, z + 15.8), 1.9, flat("love", 6))
+    cake.ball(P(x + 1.2, y - 0.6, z + 17.4), (1.4, 0.8, 0.4), flat("leaf", 6))
 
 
 def static_scene():
@@ -476,16 +490,19 @@ def mug():
     k.torus(P(x - 3.4, y + 0.6, DESK_TOP + 3.2), 1.7, 0.55, flat("paper", 5), rot=turn("X", 90))
 
 
-def paddle():
-    """Leaning on the drawers, for Cata Club."""
-    space = Matrix.Translation(P(121, 26, 0)) @ turn("Z", 58) @ turn("X", -14)
-    k = Kit("paddle", "paddle", space)
-    k.tube([(0, 0, 0.6), (0, 0, 6.5)], [1.25, 1.05], flat("wood", 6))
-    disc = turn("X", 90)
-    k.lathe((0, 0.8, 13.4), [(7.2, 0), (7.4, 0.3), (7.4, 1.3), (7.2, 1.6)], flat("wood", 6), rot=disc, segments=40)
-    k.lathe((0, -1.3, 13.8), [(0.1, 0), (6.9, 0), (6.9, 0.9), (0.1, 0.9)],
-            lambda p, n: ("wood", 5) if p.z < 9.2 else ("love", 5), rot=disc, segments=40)
-
-
-def ball():
-    Kit("ball", "paddle").ball(P(137, 40, 2.0), 2.0, flat("paper", 7))
+def trophy():
+    """Cata Club's cup, a table tennis ball on top, on its own stand."""
+    x, y = 130, 27
+    k = Kit("trophy", "trophy")
+    k.box(P(x - 7, y - 7, 0), P(x + 7, y + 7, 9), lambda p, n: ("wood", 5 if n.z > 0.5 else 4), bevel=0.5)
+    k.box(P(x - 4.6, y - 4.6, 9), P(x + 4.6, y + 4.6, 13.4), lambda p, n: ("night", 4 if n.z > 0.5 else 3), bevel=0.4)
+    k.box(P(x - 2.8, y + 4.5, 10), P(x + 2.8, y + 4.9, 12.4), flat("gold", 6))
+    k.lathe(P(x, y, 13.4), [(3.2, 0), (3.2, 0.8), (1.1, 2.0), (0.9, 5.0), (1.9, 5.8), (4.6, 8.4), (5.9, 12.2), (6.3, 16.2),
+                            (6.8, 16.6), (6.3, 17.2), (5.3, 16.2)],
+            lambda p, n: ("love", 5) if 23.0 < p.z < 24.6 else ("gold", 5))
+    for side in (-1, 1):
+        ear = Vector((side * 0.7071, side * 0.7071, 0))
+        at = P(x, y, 25.2)
+        k.tube([at + ear * 5.4 + Vector((0, 0, 3.0)), at + ear * 9.6 + Vector((0, 0, 3.2)), at + ear * 9.8 + Vector((0, 0, -1.6)),
+                at + ear * 4.4 + Vector((0, 0, -4.2))], 0.85, flat("gold", 6))
+    k.ball(P(x, y, 32.4), 3.3, flat("paper", 6))

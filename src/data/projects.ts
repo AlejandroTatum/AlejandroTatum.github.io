@@ -30,6 +30,8 @@ type ProjectFeature = {
   /** One plain sentence: the project's column opens with it. */
   summary: Record<Locale, string>;
   preview: ProjectPreview;
+  /** Technologies its repositories depend on, named as in STACK_TREE. */
+  uses: string[];
 };
 
 export type Project = {
@@ -55,12 +57,15 @@ export type Project = {
 /** Display order everywhere. */
 export const projects: Project[] = [
   {
-    title: "cataclub",
+    title: "Cata Club",
     category: "client",
     proof: "client-live",
     demoUrl: "https://cataclub.com/",
     featured: {
       slug: "cataclub",
+      uses: [
+        "FastAPI", "Celery", "SQLAlchemy", "Pydantic", "Next.js", "React", "Tailwind CSS", "GSAP + Lenis", "PostgreSQL", "Alembic", "Redis", "Cloudinary", "Playwright", "Vitest", "pytest", "Ruff", "Docker Compose", "Caddy", "GitHub Actions", "Prometheus", "TypeScript", "Python", "SQL",
+      ],
       summary: {
         en: "Runs a table tennis club: members, payments, attendance and ranking.",
         es: "Lleva un club de tenis de mesa: socios, pagos, asistencia y ranking.",
@@ -106,6 +111,9 @@ export const projects: Project[] = [
     demoUrl: "https://elhornodelpinguino.com/",
     featured: {
       slug: "elhornodelpinguino",
+      uses: [
+        "Next.js API", "Astro", "Next.js", "React", "Tailwind CSS", "GSAP + Lenis", "PostgreSQL", "Prisma", "Cloudinary", "Playwright", "Vitest", "Cloudflare", "TypeScript", "SQL",
+      ],
       summary: {
         en: "An artisanal bakery's shop, with a panel the owners run themselves.",
         es: "La tienda de una pastelería artesanal, con un panel que los dueños manejan solos.",
@@ -159,6 +167,9 @@ export const projects: Project[] = [
     },
     featured: {
       slug: "aso",
+      uses: [
+        "Next.js API", "Astro", "Next.js", "React", "Tailwind CSS", "GSAP + Lenis", "PostgreSQL", "Prisma", "Cloudinary", "Playwright", "Vitest", "axe", "Cloudflare", "Sentry", "TypeScript", "SQL",
+      ],
       summary: {
         en: "The Computer Science students' association site, edited by its own board.",
         es: "El sitio de la asociación de estudiantes de Computación, editado por su propia directiva.",
@@ -206,6 +217,9 @@ export const projects: Project[] = [
     demoUrl: "https://van-gogh-gallery.aepadillaespinoza.workers.dev/",
     featured: {
       slug: "vangogh",
+      uses: [
+        "Astro", "GSAP + Lenis", "WebGL2", "Playwright", "Cloudflare", "TypeScript",
+      ],
       summary: {
         en: "One-of-a-kind pieces by an artist from Loja, under a painted sky that moves.",
         es: "Obras únicas de una artista de Loja, bajo un cielo pintado que se mueve.",
@@ -250,6 +264,9 @@ export const projects: Project[] = [
     sourceUrl: "https://github.com/Jaimewww/jarvis-esp32",
     featured: {
       slug: "jarvis",
+      uses: [
+        "Gentle Shell", "ODD", "FastAPI", "WebSocket", "pytest", "GitHub Actions", "Textual", "Python",
+      ],
       summary: {
         en: "A desktop voice assistant, seen from its terminal interface.",
         es: "Un asistente de voz de escritorio, visto desde su interfaz de terminal.",
@@ -295,6 +312,9 @@ export const projects: Project[] = [
     sourceUrl: "https://github.com/AlejandroTatum/yolo-complexity-lab",
     featured: {
       slug: "yololab",
+      uses: [
+        "Ultralytics YOLO", "PyTorch", "OpenCV", "Streamlit", "GitHub Actions", "Python",
+      ],
       summary: {
         en: "Three object detectors, one image, and how long each one takes.",
         es: "Tres detectores de objetos, una imagen y cuánto tarda cada uno.",

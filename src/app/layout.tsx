@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Press_Start_2P } from "next/font/google";
+import {
+  Abril_Fatface, Atkinson_Hyperlegible_Next, Audiowide, Barlow_Condensed, Instrument_Serif, Press_Start_2P,
+} from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./terminal.css";
 
-// Pixel display font of the /pixel route. Not preloaded: the home never uses it.
+// Pixel display font of the /pixel route, and of one project title.
 const pressStart = Press_Start_2P({
   weight: "400",
   subsets: ["latin"],
@@ -31,6 +33,13 @@ const iosevka = localFont({
   variable: "--font-iosevka",
   display: "swap",
 });
+
+// Each project's title speaks in its own brand's voice. One word each, so none is preloaded.
+const club = Barlow_Condensed({ weight: "800", style: "italic", subsets: ["latin"], variable: "--font-club", preload: false });
+const bakery = Abril_Fatface({ weight: "400", subsets: ["latin"], variable: "--font-bakery", preload: false });
+const association = Audiowide({ weight: "400", subsets: ["latin"], variable: "--font-association", preload: false });
+const gallery = Instrument_Serif({ weight: "400", style: "italic", subsets: ["latin"], variable: "--font-gallery", preload: false });
+const FONTS = [pressStart, atkinson, iosevka, club, bakery, association, gallery].map(({ variable }) => variable).join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://alejandrotatum.github.io"),
@@ -75,7 +84,7 @@ export const viewport: Viewport = {
 // default) corrects document.documentElement.lang at runtime.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${pressStart.variable} ${atkinson.variable} ${iosevka.variable}`}>
+    <html lang="es" className={FONTS}>
       <body>{children}</body>
     </html>
   );

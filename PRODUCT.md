@@ -26,8 +26,12 @@ Hiring teams and small clients looking for a part-time / contract full-stack or 
 - Two worlds, one site. `/` is Alejandro's own niri desktop (the "Rosé Room" system: Rosé Pine palette, IosevkaTerm for the terminal and headings, Atkinson Hyperlegible Next for reading). `/pixel` keeps the light pastel pixel-art identity (Press Start 2P accents, hard ink shadows). Neither may leak styles into the other.
 - On the desktop, sections are workspaces 0-5 made of tiled windows. Rose marks focus and active state only, gold is light, iris is the decorative accent. One window holds the focus ring at a time.
 - The overview (`o`, bar button, palette or shell `overview`) zooms out the real sections, never copies or screenshots of them.
-- The room is modelled in Blender (`scripts/room/`, baked with `pnpm room`) and relit live. Each featured project owns a thing in it: paddle, baker penguin, pennant, painting, voice puck, cat. A new featured project needs one too.
-- The night behind the windows is drawn in code and follows the scroll from the sky to the town. The PC wallpaper is third-party art and is never published.
+- The room is modelled in Blender (`scripts/room/`, baked with `pnpm room`) and relit live. Each featured project owns a thing in it: trophy, cheesecake, pennant, painting, voice puck, cat. A new featured project needs one too.
+- The penguin is Alejandro's own terminal mascot (`scripts/room/penguin/`). He watches the night from the room's window, turns round when pointed at, and greets in the shell with the mood of the hour in Loja.
+- The stack lists what his repositories depend on today, and how he works: ODD in Gentle Shell. Each featured project's `uses` ties it to the stack.
+- Commit counts in the about workspace are his own commits, counted on 2026-12-24. Count again before changing them.
+- Contact sells with proof: every offer points to a live project. No testimonials, response times or prices that he has not given.
+- The landscape behind the windows is painted by `scripts/wallpaper/paint.py` and follows the scroll from the sky to Loja's city gate. The PC wallpaper is third-party art and is never published.
 - One thing at a time: projects are columns, the stack opens one branch, long descriptions wait behind "more about it".
 - No preview shows identifiable people or personal data. A project's status says what is true today: a demo that is down is not listed as live.
 - `public/og.png` is a 1200x630 capture of the first workspace. Take it again when the hero changes.

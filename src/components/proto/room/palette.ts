@@ -22,6 +22,7 @@ const RAMPS = {
   metal: ["0nbmsdoq", "0bsdqguu", "0bsd2pFf"],
   paper: ["msdoqgut", "acekwrtt", "sdqgFftt"],
   fur: ["0ddoqgut", "0doegurt", "0doqguft"],
+  down: ["0doqgguu", "0oqggutt", "0oqggutf"],
   leaf: ["0n1122pF", "0112pFFf", "0112pFFf"],
   love: ["0a33445l", "0a3455lr", "0s36778i"],
   iris: ["0m667788", "0a6778ir", "066778if"],

@@ -80,7 +80,7 @@ const shellOutput = {
     whoami:
       "alejandro padilla — full-stack developer · applied ai · open to part-time / contract",
     stack:
-      "gentle-ai at the core + 8 branches: automation-ai / languages / frontend / backend / data / computer-vision / quality / devops  (run `open ~/stack` above)",
+      "gentle shell + ODD at the core, 8 branches: agents / backend / frontend / data / quality / operations / lab / languages  (run `open ~/stack` above)",
     projects: `${projectsSummary("en")} — run \`ls -a ~/projects\` for everything`,
     contact:
       "mail → alejandro.padilla@unl.edu.ec · github → github.com/AlejandroTatum · linkedin → /in/alejandro-emanuel-padilla-espinoza",
@@ -90,7 +90,7 @@ const shellOutput = {
     whoami:
       "alejandro padilla — desarrollador full-stack · ia aplicada · disponible part-time / contrato",
     stack:
-      "gentle-ai en el núcleo + 8 ramas: automation-ai / languages / frontend / backend / data / computer-vision / quality / devops  (ejecuta `open ~/stack` arriba)",
+      "gentle shell + ODD en el núcleo, 8 ramas: agents / backend / frontend / data / quality / operations / lab / languages  (ejecuta `open ~/stack` arriba)",
     projects: `${projectsSummary("es")} — ejecuta \`ls -a ~/proyectos\` para ver todo`,
     contact:
       "mail → alejandro.padilla@unl.edu.ec · github → github.com/AlejandroTatum · linkedin → /in/alejandro-emanuel-padilla-espinoza",

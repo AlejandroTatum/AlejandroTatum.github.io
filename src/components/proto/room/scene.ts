@@ -41,7 +41,7 @@ export function restLight(time: number): Light {
 
 /** Exponential approach: independent of the frame rate and unable to overshoot. */
 export function followLight(light: Light, target: Light, dt: number): void {
-  const k = 1 - Math.exp(-dt * 7);
+  const k = 1 - Math.exp(-dt * 4.5);
   light.x += (target.x - light.x) * k;
   light.y += (target.y - light.y) * k;
   light.z += (target.z - light.z) * k;
@@ -116,8 +116,10 @@ export interface Mood {
   lamp: number;
   /** When each thing was last poked, on the room's clock. */
   poked: Partial<Record<Thing, number>>;
+  /** Late at night in Loja the penguin sleeps, as in Alejandro's own terminal. */
+  asleep: boolean;
 }
-export const calm = (): Mood => ({ hover: "none", lamp: 1, poked: {} });
+export const calm = (): Mood => ({ hover: "none", lamp: 1, poked: {}, asleep: false });
 
 const HOP_SECONDS = 0.8;
 /** Two quick hops after a poke. */
@@ -126,24 +128,18 @@ function hop(mood: Mood, thing: Thing, time: number, height: number): number {
   return since < HOP_SECONDS ? Math.round(Math.abs(Math.sin((since / HOP_SECONDS) * 2 * Math.PI)) * height) : 0;
 }
 
-/** Dropped from table height, the ball bounces lower each time and rests a while. */
-function bounce(time: number, playing: boolean): number {
-  if (playing) return Math.round(4 * 17 * ((time / 0.55) % 1) * (1 - ((time / 0.55) % 1)));
-  let t = time % 6.5;
-  for (const [seconds, height] of [[0.62, 17], [0.48, 10], [0.36, 5], [0.24, 2]]) {
-    if (t < seconds) return Math.round(4 * height * (t / seconds) * (1 - t / seconds));
-    t -= seconds;
-  }
-  return 0;
-}
-
 /** Which drawing a thing shows now, and how many canvas pixels it is off the ground. */
 function pose(name: string, time: number, mood: Mood): [frame: string, lift: number] {
   const busy = mood.hover === name;
   switch (name) {
     case "penguin": {
-      const turns = time * (busy ? 14 : 6);
-      return [time % 3.7 < 0.14 ? "blink" : `stir${Math.floor(turns) % 8}`, hop(mood, "penguin", time, 11)];
+      const lift = hop(mood, "penguin", time, 11);
+      if (busy) return [Math.floor(time * 3) % 2 ? "cheer" : "wave", lift];
+      const breath = Math.sin(time * 1.4) > 0 ? 1 : 0;
+      if (mood.asleep) return [`night${breath}`, lift];
+      const glance = time % 12;
+      if (glance > 10.2) return [glance < 11.1 ? "aside0" : "aside1", lift];
+      return [`watch${breath}`, lift];
     }
     case "cat": {
       if (busy) return ["awake", hop(mood, "cat", time, 5)];
@@ -152,10 +148,8 @@ function pose(name: string, time: number, mood: Mood): [frame: string, lift: num
       if (flick > 7.4) return [flick > 7.7 && flick < 8.4 ? "tail1" : "tail0", 0];
       return [`breath${Math.round((1 + Math.sin(time * 1.6)) * 1.5)}`, 0];
     }
-    case "ball":
-      return ["still", bounce(time, mood.hover === "paddle")];
-    case "paddle":
-      return ["still", hop(mood, "paddle", time, 7)];
+    case "trophy":
+      return ["still", hop(mood, "trophy", time, 7)];
     case "jarvis":
       return [String(Math.floor(time * (busy ? 16 : 5)) % 8), 0];
     case "plant": {
@@ -248,7 +242,9 @@ const MOTES = Array.from({ length: 34 }, (_, n) => ({
 
 // ---- frame -----------------------------------------------------------------------------------
 
-const RADIUS_SQUARED = 66 * 66;
+const RADIUS_SQUARED = 84 * 84;
+/** The pointer's light is a hint beside the lamp, never a spotlight. */
+const POINTER_LIGHT = 0.6;
 const LEVELS_PER_UNIT = 3.6;
 
 /** Composites one frame into `out`, a ROOM_WIDTH x ROOM_HEIGHT RGBA buffer. */
@@ -256,6 +252,9 @@ export function renderRoom(room: Room, out: Uint32Array, light: Light, time: num
   animate(room, time, mood);
   const { inks, wx, wy, wz, normal, lamp, string, cool, lut } = room;
   const { x: lx, y: ly, z: lz } = light;
+  // Soft little bodies look dirty with a dither: they change tone along a clean edge.
+  const penguin = room.things.indexOf("penguin");
+  const { thing: owners } = room;
 
   for (let py = 0, at = 0; py < ROOM_HEIGHT; py++) {
     const row = (py & 3) * 4;
@@ -273,7 +272,10 @@ export function renderRoom(room: Room, out: Uint32Array, light: Light, time: num
       if (d2 < RADIUS_SQUARED) {
         const n = normal[at] * 3;
         const facing = (dx * FACING[n] + dy * FACING[n + 1] + dz * FACING[n + 2]) / Math.sqrt(d2 + 1);
-        if (facing > -0.1) w += (1 - d2 / RADIUS_SQUARED) * (0.45 + 0.55 * facing);
+        if (facing > -0.1) {
+          const near = 1 - d2 / RADIUS_SQUARED;
+          w += near * near * (0.45 + 0.55 * facing) * POINTER_LIGHT;
+        }
       }
       const c = cool[at];
       const isWarm = w >= c;
@@ -282,7 +284,7 @@ export function renderRoom(room: Room, out: Uint32Array, light: Light, time: num
       if (amount > 0) {
         // The dither only acts near each step, so the bands keep a clean middle.
         level = amount | 0;
-        if ((amount - level - 0.5) * 2.2 + 0.5 > BAYER[row + (px & 3)]) level++;
+        if (owners[at] === penguin ? amount - level > 0.5 : (amount - level - 0.5) * 2.2 + 0.5 > BAYER[row + (px & 3)]) level++;
         if (level > 3) level = 3;
       }
       out[at] = lut[value * 8 + (isWarm ? 0 : 4) + level];
@@ -312,6 +314,18 @@ export function renderRoom(room: Room, out: Uint32Array, light: Light, time: num
     const age = (time * 0.3 + n / 9) % 1;
     const px = Math.round(mug.left + mug.width * 0.6 + Math.sin(age * 6 + n * 2) * (0.8 + age * 2.6));
     dab(px, Math.round(mug.top + 2 - age * 20), age < 0.4 ? "u" : age < 0.7 ? "g" : "q");
+  }
+
+  // The cup catches a glint now and then.
+  const cup = spot("trophy");
+  const glint = (time % 4.6) / 0.7;
+  if (glint < 1 || mood.hover === "trophy") {
+    const size = Math.round(Math.sin((glint % 1) * Math.PI) * 3);
+    const [gx, gy] = [Math.round(cup.left + cup.width * 0.36), Math.round(cup.top + cup.height * 0.4)];
+    for (let step = -size; step <= size; step++) {
+      dab(gx + step, gy, "t");
+      dab(gx, gy + step, "t");
+    }
   }
 
   const cat = spot("cat");

@@ -8,12 +8,9 @@ import { TerminalWindow } from "@/components/proto/TerminalWindow";
 import { featuredProjects } from "@/data/projects";
 import type { Locale } from "@/lib/i18n";
 
-/** Opens on the branch with the most client work behind it. */
-const FIRST = Math.max(0, STACK_TREE.findIndex(({ slug }) => slug === "backend"));
-
-/** Featured projects that list one of these technologies among their tags. */
+/** Featured projects that use one of these technologies. */
 function usedIn(items: string[]) {
-  return featuredProjects.filter(({ tags }) => tags.some((tag) => items.some((item) => tag === item || item.includes(tag))));
+  return featuredProjects.filter(({ featured }) => featured.uses.some((used) => items.includes(used)));
 }
 
 /**
@@ -24,7 +21,7 @@ export function StackSection({ locale }: { locale: Locale }) {
   const ui = uiCopy[locale];
   const sectionRef = useSectionReveals(locale);
   const { openProject } = useProtoContext();
-  const [open, setOpen] = useState(FIRST);
+  const [open, setOpen] = useState(0);
   const tabsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const branch = STACK_TREE[open];
   const projects = usedIn(branch.items);
@@ -75,7 +72,7 @@ export function StackSection({ locale }: { locale: Locale }) {
                 {branch.items.map((item, index) => {
                   const Icon = STACK_ICONS[item] ?? FiTerminal;
                   return (
-                    <li key={item} style={{ animationDelay: `${index * 35}ms` }}>
+                    <li key={item} style={{ animationDelay: `${index * 45}ms` }}>
                       <Icon aria-hidden="true" />
                       {item}
                     </li>

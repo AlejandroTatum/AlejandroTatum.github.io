@@ -47,8 +47,9 @@ export function HeroSection({ locale, booted }: { locale: Locale; booted: boolea
 
   // Every project has a thing in the room, and so do the other workspaces.
   const spots: Partial<Record<Thing, Spot>> = {
-    paddle: { label: ui.room.paddle, onSelect: () => openProject("cataclub") },
+    trophy: { label: ui.room.trophy, onSelect: () => openProject("cataclub") },
     penguin: { label: ui.room.penguin, onSelect: () => openProject("elhornodelpinguino") },
+    cake: { label: ui.room.cake, onSelect: () => openProject("elhornodelpinguino") },
     pennant: { label: ui.room.pennant, onSelect: () => openProject("aso") },
     painting: { label: ui.room.painting, onSelect: () => openProject("vangogh") },
     jarvis: { label: ui.room.jarvis, onSelect: () => openProject("jarvis") },

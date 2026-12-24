@@ -20,6 +20,7 @@ from collections import Counter
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -38,8 +39,8 @@ UP = RIGHT.cross(AHEAD)
 FAR = 400.0
 DEPTH_UNIT = 100.0
 
-THINGS = ["none", "shelf", "screens", "window", "painting", "portrait", "pennant", "penguin", "cat", "paddle", "jarvis",
-          "lamp", "plant", "mug"]
+THINGS = ["none", "shelf", "screens", "window", "painting", "portrait", "pennant", "penguin", "cat", "trophy", "jarvis",
+          "lamp", "plant", "mug", "cake"]
 #: Surfaces that take dither instead of clean bands, and that get no outline.
 BROAD = {"floor", "wall-left", "wall-right", "skirting", "rug", "desk", "view", "cable"}
 BAYER = [(n + 0.5) / 16 for n in (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)]
@@ -149,7 +150,7 @@ def lights(point, normal, seed, occ):
 
 
 #: The characters get a soft light from the visitor's side, so their faces always read.
-CAST = {"penguin": 0.62, "cat": 0.5}
+CAST = {"penguin": 0.46, "cat": 0.5}
 
 
 def key_light(thing, normal):
@@ -284,20 +285,14 @@ def _shade(part, normal, open_sky, base, seen, at, width, px, py):
 
 # ---- what moves ---------------------------------------------------------------------------------
 
-CRATE_AT = (125, 71.5, 12.4)
+PENGUIN_AT = (15, 60, 0)
 CAT_AT = (90, 104, 1.0)
 ACTORS = [
     ("plant", {"left": lambda: scene.plant(-1), "still": scene.plant, "right": lambda: scene.plant(1)}),
     ("mug", {"still": scene.mug}),
     ("lamp", {"on": scene.lamp, "off": lambda: scene.lamp(False)}),
     ("jarvis", {str(n): (lambda n: lambda: scene.jarvis(n))(n) for n in range(8)}),
-    ("paddle", {"still": scene.paddle}),
-    ("ball", {"still": scene.ball}),
-    ("penguin", {
-        **{f"stir{n}": (lambda n: lambda: characters.penguin(CRATE_AT, stir=n / 8, lean=1.6 * math.sin(n / 4 * math.pi)))(n)
-           for n in range(8)},
-        "blink": lambda: characters.penguin(CRATE_AT, blink=True),
-    }),
+    ("trophy", {"still": scene.trophy}),
     ("cat", {
         **{f"breath{n}": (lambda n: lambda: characters.cat(CAT_AT, breath=n / 3))(n) for n in range(4)},
         "ear": lambda: characters.cat(CAT_AT, ear=True),
@@ -306,6 +301,98 @@ ACTORS = [
         "awake": lambda: characters.cat(CAT_AT, awake=True),
     }),
 ]
+
+
+# ---- the penguin --------------------------------------------------------------------------------
+
+#: Alejandro's own terminal mascot, one picture per mood, as (file, vertical stretch).
+MOODS = {
+    "coffee0": ("coffee", 1.0), "coffee1": ("coffee", 1.02), "wave": ("wave", 1.0), "cheer": ("morning", 1.0),
+    "night0": ("night", 1.0), "night1": ("night", 1.02),
+}
+PENGUIN_HEIGHT = 78
+#: What he does the rest of the time: watch the night, now and then looking aside.
+WATCHING = {
+    "watch0": {}, "watch1": {"breath": 1.0}, "aside0": {"look": -30}, "aside1": {"look": 26},
+}
+
+
+def picture(name, stretch):
+    """A cut-out picture shrunk to room pixels: colour and coverage, top row first."""
+    image = bpy.data.images.load(str(Path(__file__).parent / "penguin" / f"{name}.png"))
+    w, h = image.size
+    data = np.array(image.pixels[:], dtype=np.float32).reshape(h, w, 4)[::-1]
+    out_h, out_w = round(PENGUIN_HEIGHT * stretch), round(PENGUIN_HEIGHT * w / h)
+    rows = np.linspace(0, h, out_h + 1).astype(int)
+    cols = np.linspace(0, w, out_w + 1).astype(int)
+    small = np.zeros((out_h, out_w, 4), np.float32)
+    for r in range(out_h):
+        for c in range(out_w):
+            cell = data[rows[r]:rows[r + 1], cols[c]:cols[c + 1]].reshape(-1, 4)
+            cover = cell[:, 3].mean()
+            small[r, c, 3] = cover
+            if cover > 0:
+                small[r, c, :3] = (cell[:, :3] * cell[:, 3:]).sum(0) / cell[:, 3].sum()
+    return small
+
+
+def material(red, green, blue, height):
+    """Which palette ramp and tone a colour of the picture belongs to; height is 1 at its top."""
+    light = 0.3 * red + 0.59 * green + 0.11 * blue
+    if red - blue > 0.2 and height < 0.6:
+        return "gold", 1 + 5 * light
+    if red - green > 0.075 and height > 0.62:
+        return "love", 0.6 + 7.6 * light
+    if light < 0.33:
+        return "night", 1 + 8 * light
+    if light > 0.74 and height > 0.5:
+        return "paper", 5.6
+    return "down", 0.2 + 3.7 * light
+
+
+def bake_picture(name, stretch, occ, area):
+    small = picture(name, stretch)
+    rows, cols = small.shape[:2]
+    solid = np.pad(small[:, :, 3] > 0.5, 1)
+    # Inflate the silhouette: how round the body is at each pixel gives its direction.
+    deep = np.zeros(solid.shape, np.float32)
+    left = solid.copy()
+    while left.any():
+        deep += left
+        left = left & np.roll(left, 1, 0) & np.roll(left, -1, 0) & np.roll(left, 1, 1) & np.roll(left, -1, 1)
+    bulge = np.sqrt(1 - (1 - np.minimum(deep / 15, 1)) ** 2) * 15
+    for _ in range(4):
+        bulge = (bulge + np.roll(bulge, 1, 0) + np.roll(bulge, -1, 0) + np.roll(bulge, 1, 1) + np.roll(bulge, -1, 1)) / 5
+    down, across = np.gradient(bulge)
+
+    x0, y0, x1, y1 = area
+    width = x1 - x0
+    planes = {key: bytearray(width * (y1 - y0)) for key in ("ink", "thing", "normal", "near", "far", "lamp", "string", "cool")}
+    base = P(*PENGUIN_AT)
+    foot_x, foot_y = round(OX + base.dot(RIGHT) * SCALE * math.sqrt(2)), round(OY - base.dot(UP) * SCALE * math.sqrt(2))
+    for r in range(rows):
+        for c in range(cols):
+            if not solid[r + 1, c + 1]:
+                continue
+            px, py = foot_x - cols // 2 + c, foot_y + 4 - rows + r
+            ramp, tone = material(*small[r, c, :3], 1 - r / rows)
+            edge = not (solid[r, c + 1] and solid[r + 2, c + 1] and solid[r + 1, c] and solid[r + 1, c + 2])
+            shade = 0 if edge else max(0, min(7, round(tone)))
+            normal = (RIGHT * float(-across[r + 1, c + 1]) + UP * float(down[r + 1, c + 1]) - AHEAD * 0.9).normalized()
+            start = ray_start(px + 0.5, py + 0.5)
+            point = base + RIGHT * ((px - foot_x) / SCALE / math.sqrt(2)) + Vector((0, 0, (foot_y - py) / SCALE / math.sqrt(2) / UP.z))
+            far = (point - start).dot(AHEAD)
+            _, lamp, string, cool = lights(point, normal, px * 31 + py * 17, occ)
+            string = max(string, key_light("penguin", normal))
+            at = (py - y0) * width + px - x0
+            depth = round(far * DEPTH_UNIT)
+            planes["ink"][at], planes["thing"][at] = ink(ramp, shade), THINGS.index("penguin")
+            room_normal = Vector((normal.x, -normal.y, normal.z))
+            planes["normal"][at] = max(range(256), key=lambda i: NORMALS[i].dot(room_normal))
+            planes["near"][at], planes["far"][at] = depth & 255, depth >> 8
+            for key, amount in (("lamp", lamp), ("string", string), ("cool", cool)):
+                planes[key][at] = round(min(1.0, max(0.0, amount)) * 50) * 5
+    return planes
 
 
 def model(build):
@@ -372,6 +459,19 @@ def main():
             chunks.append(bake(Soup(parts), shadows, area, hidden_by=ground)[0])
         actors.append(entry)
         print(f"{name} {entry['width']}x{entry['height']} x{len(found)} {time.time() - began:.0f}s", flush=True)
+
+    base = P(*PENGUIN_AT)
+    middle, foot = OX + base.dot(RIGHT) * SCALE * math.sqrt(2), OY - base.dot(UP) * SCALE * math.sqrt(2)
+    area = (int(middle) - 46, int(foot) - 98, int(middle) + 46, int(foot) + 20)
+    shadows = occluders([])
+    for name, stretch in MOODS.values():
+        chunks.append(bake_picture(name, stretch, shadows, area))
+    for pose in WATCHING.values():
+        parts = model(lambda pose=pose: characters.penguin_from_behind(PENGUIN_AT, **pose))
+        chunks.append(bake(Soup(parts), shadows, area, hidden_by=ground)[0])
+    actors.append({"name": "penguin", "left": area[0], "top": area[1], "width": area[2] - area[0],
+                   "height": area[3] - area[1], "frames": [*MOODS, *WATCHING]})
+    print(f"penguin {time.time() - began:.0f}s", flush=True)
 
     header = json.dumps({
         "width": W, "height": H, "scale": SCALE, "ox": OX, "oy": OY, "far": FAR, "depthUnit": DEPTH_UNIT,

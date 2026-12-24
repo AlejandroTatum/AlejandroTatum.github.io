@@ -2,7 +2,7 @@
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState, type ReactNode } from "react";
 import { copy, type Locale } from "@/lib/i18n";
-import { siteConfig } from "@/lib/constants";
+import { Penguin } from "@/components/proto/Penguin";
 import { prefersReducedMotion } from "@/lib/gsap";
 import {
   COMMANDS,
@@ -40,12 +40,31 @@ const promptCopy = {
   },
 } as const;
 
-// neofetch reuses the same values as sections.tsx's uiCopy — duplicated
-// here (not imported) because sections.tsx imports this component, and
-// importing uiCopy back would create a circular module dependency.
+/** "alejandro" in the ANSI Shadow figlet face. */
+const WORDMARK = [
+  " █████╗ ██╗     ███████╗     ██╗ █████╗ ███╗   ██╗██████╗ ██████╗  ██████╗ ",
+  "██╔══██╗██║     ██╔════╝     ██║██╔══██╗████╗  ██║██╔══██╗██╔══██╗██╔═══██╗",
+  "███████║██║     █████╗       ██║███████║██╔██╗ ██║██║  ██║██████╔╝██║   ██║",
+  "██╔══██║██║     ██╔══╝  ██   ██║██╔══██║██║╚██╗██║██║  ██║██╔══██╗██║   ██║",
+  "██║  ██║███████╗███████╗╚█████╔╝██║  ██║██║ ╚████║██████╔╝██║  ██║╚██████╔╝",
+  "╚═╝  ╚═╝╚══════╝╚══════╝ ╚════╝ ╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ",
+].join("\n");
+
 const NEOFETCH_INFO = {
-  en: { stack: "FastAPI · Next.js · PostgreSQL · Docker", ai: "LLM · agents · YOLO", base: "Ecuador · remote · US hours" },
-  es: { stack: "FastAPI · Next.js · PostgreSQL · Docker", ai: "LLM · agentes · YOLO", base: "Ecuador · remoto · horario EE. UU." },
+  en: [
+    ["os", "Arch Linux · niri"],
+    ["shell", "fish · ghostty · nvim"],
+    ["agent", "Gentle Shell · ODD"],
+    ["stack", "FastAPI · Next.js · PostgreSQL"],
+    ["base", "Ecuador · remote · US hours"],
+  ],
+  es: [
+    ["os", "Arch Linux · niri"],
+    ["shell", "fish · ghostty · nvim"],
+    ["agente", "Gentle Shell · ODD"],
+    ["stack", "FastAPI · Next.js · PostgreSQL"],
+    ["base", "Ecuador · remoto · horario EE. UU."],
+  ],
 } as const;
 
 const MATRIX_GLYPHS = "アイウエオカキクケコサシスセソ0123456789ABCDEF";
@@ -86,39 +105,35 @@ function MatrixRain() {
   );
 }
 
-/** `neofetch`: pixel portrait + the same profile facts shown in the hero. */
+/** `neofetch`: his machine's greeting, with the penguin that says it. */
 function Neofetch({ locale }: { locale: Locale }) {
   const hero = copy[locale].hero;
-  const info = NEOFETCH_INFO[locale];
-  const rows: Array<[string, string]> = [
-    ["name", siteConfig.name],
-    ["role", hero.role],
-    ["stack", info.stack],
-    ["ai", info.ai],
-    ["base", info.base],
-    ["status", hero.status],
-    ["lang", locale.toUpperCase()],
-  ];
+  const rows = [[locale === "en" ? "role" : "rol", hero.role], ...NEOFETCH_INFO[locale], [locale === "en" ? "status" : "estado", hero.status]];
 
   return (
-    <div className="proto-neofetch">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/pixel/alejandro-pixel-portrait-480.png"
-        width={96}
-        height={72}
-        alt=""
-        aria-hidden="true"
-        className="proto-neofetch-portrait"
-      />
-      <dl className="proto-neofetch-facts">
-        {rows.map(([key, value]) => (
-          <div key={key} className="proto-neofetch-row">
-            <dt>{key}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className="fetch">
+      <Penguin locale={locale} className="fetch-penguin" />
+      <div className="fetch-facts">
+        <pre className="fetch-wordmark" role="img" aria-label="alejandro">
+          {WORDMARK}
+        </pre>
+        <p className="fetch-host">
+          alejandro<span>@</span>loja
+        </p>
+        <dl>
+          {rows.map(([key, value]) => (
+            <div key={key}>
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="fetch-palette" aria-hidden="true">
+          {["love", "gold", "accent", "pine", "foam", "iris"].map((color) => (
+            <i key={color} style={{ background: `var(--${color})` }} />
+          ))}
+        </p>
+      </div>
     </div>
   );
 }
@@ -146,9 +161,10 @@ export function ContactPrompt({ locale }: { locale: Locale }) {
   // scrollable output pinned there whenever a command appends new lines.
   useEffect(() => {
     const el = outputRef.current;
-    if (!el) return;
+    // The greeting is read from its top.
+    if (!el || history.length === 0) return;
     el.scrollTop = el.scrollHeight;
-  }, [lines]);
+  }, [lines, history.length]);
 
   const run = (raw: string) => {
     const cmd = raw.trim();
@@ -284,14 +300,18 @@ export function ContactPrompt({ locale }: { locale: Locale }) {
       <div className="proto-term-out" ref={outputRef} aria-live="polite" aria-label={t.outputLabel}>
         {lines.map((line, index) => (
           <div key={`${index}-${line.text}`} className={`term-line is-${line.kind}`}>
-            {line.kind === "in" ? <span className="cmd-prompt">❯</span> : null}
+            {line.kind === "in" ? (
+              <span className="shell-prompt" aria-hidden="true">
+                <b>~</b>❯
+              </span>
+            ) : null}
             {line.node ?? line.text}
           </div>
         ))}
       </div>
       <form className="proto-term-input-row" onSubmit={onSubmit}>
-        <span className="cmd-prompt proto-term-host" aria-hidden="true">
-          visitor@alejandro:~$
+        <span className="shell-prompt" aria-hidden="true">
+          <b>{locale === "en" ? "visitor" : "visitante"}</b>❯
         </span>
         <input
           className="proto-term-input"
@@ -305,7 +325,7 @@ export function ContactPrompt({ locale }: { locale: Locale }) {
           maxLength={80}
         />
         <button type="submit" className="btn">
-          {t.run} ⏎
+          <span>{t.run}</span> ⏎
         </button>
       </form>
     </div>

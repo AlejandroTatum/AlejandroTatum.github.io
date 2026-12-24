@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { AboutSection } from "@/components/proto/AboutSection";
 import { BootOverlay } from "@/components/proto/BootOverlay";
 import { Chrome, PROTO_SECTIONS } from "@/components/proto/Chrome";
 import { CommandPalette } from "@/components/proto/CommandPalette";
+import { ContactSection } from "@/components/proto/ContactSection";
 import { HeroSection } from "@/components/proto/HeroSection";
 import { ProjectsSection } from "@/components/proto/ProjectsSection";
 import { StackSection } from "@/components/proto/StackSection";
@@ -12,8 +14,6 @@ import { Overview } from "@/components/proto/Overview";
 import { ProtoProvider, useProtoContext } from "@/components/proto/ProtoContext";
 import { ShortcutsOverlay } from "@/components/proto/ShortcutsOverlay";
 import {
-  AboutSection,
-  ContactSection,
   TerminalSection,
   uiCopy,
 } from "@/components/proto/sections";

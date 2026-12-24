@@ -38,6 +38,8 @@ export function PixelRoom({ label, className, spots }: PixelRoomProps) {
     const pixels = new Uint32Array(image.data.buffer);
     const light = restLight(0);
     const mood = calm();
+    const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "2-digit", hourCycle: "h23", timeZone: "America/Guayaquil" }).format(new Date()));
+    mood.asleep = hour >= 22 || hour < 6;
     let lampGoal = 1;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 

@@ -42,6 +42,8 @@ surface direction, the depth and the permanent light. `src/components/proto/room
 pnpm room   # needs Blender 4.5+; add a path ending in .blend after the output to save the scene too
 ```
 
+The landscape behind the windows comes from `python3 scripts/wallpaper/paint.py public/wallpaper` (numpy and Pillow).
+
 ## Status
 
 Actively maintained personal portfolio deployed through GitHub Pages.

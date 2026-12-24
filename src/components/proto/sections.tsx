@@ -1,59 +1,64 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { FaGitAlt, FaGithub, FaHtml5, FaJava, FaLinux } from "react-icons/fa6";
+import { useRef } from "react";
+import { FaJava } from "react-icons/fa6";
 import {
+  FiActivity,
+  FiArchive,
+  FiBookOpen,
+  FiBox,
   FiCheckSquare,
-  FiCloud,
   FiCpu,
   FiDatabase,
-  FiFilePlus,
-  FiFileText,
-  FiGlobe,
+  FiEye,
+  FiGitBranch,
   FiLayers,
-  FiMail,
   FiPlay,
-  FiServer,
+  FiRadio,
+  FiShare2,
+  FiTerminal,
   FiTrendingUp,
   FiZap,
 } from "react-icons/fi";
 import {
+  SiArchlinux,
   SiAstro,
   SiCaddy,
   SiCelery,
-  SiDjango,
+  SiCloudflare,
+  SiCloudinary,
+  SiCplusplus,
   SiDocker,
-  SiElixir,
+  SiEspressif,
+  SiExpo,
   SiFastapi,
   SiGithubactions,
+  SiGo,
   SiNextdotjs,
   SiOpencv,
-  SiPlotly,
   SiPostgresql,
   SiPrisma,
+  SiPrometheus,
+  SiPydantic,
   SiPytest,
   SiPython,
   SiPytorch,
   SiReact,
   SiRedis,
+  SiRuff,
+  SiSentry,
   SiStreamlit,
   SiTailwindcss,
   SiTypescript,
+  SiVitest,
 } from "react-icons/si";
 import type { IconType } from "react-icons";
 import { prefersReducedMotion, useGSAP } from "@/lib/gsap";
-import { copy, type Locale } from "@/lib/i18n";
-import {
-  projects,
-  proofSummary,
-} from "@/data/projects";
-import { siteConfig } from "@/lib/constants";
+import type { Locale } from "@/lib/i18n";
 import { bindTerminalReveals, typeInto } from "@/components/proto/terminal";
 import { TerminalWindow } from "@/components/proto/TerminalWindow";
 import { ContactPrompt } from "@/components/proto/ContactPrompt";
 import { SHELL_HELP_ROWS } from "@/components/proto/commands";
-import { LojaClock } from "@/components/proto/LojaClock";
-import { GithubSignal } from "@/components/proto/GithubSignal";
 import { useProtoContext } from "@/components/proto/ProtoContext";
 
 /* ------------------------------------------------------------------ */
@@ -66,14 +71,14 @@ const uiCopy = {
     heroHeadline: "From a business problem to a system in production.",
     ctaProjects: "./view-projects",
     ctaContact: "./contact",
-    portraitTitle: "alejandro.png — pixel viewer",
     flagLabel: "Flag of Ecuador (pixel art)",
     roomTitle: "room.blend — lit live, touch things",
     roomLabel:
       "Pixel-art room at night: a desk with two monitors, an arched window with the moon and a cat asleep on a round rug. The light follows the pointer.",
     room: {
-      paddle: "Cata Club →",
+      trophy: "Cata Club →",
       penguin: "El Horno del Pingüino →",
+      cake: "El Horno del Pingüino →",
       pennant: "ASO Computación →",
       painting: "Van Gogh Gallery →",
       jarvis: "Jarvis ESP32 →",
@@ -85,24 +90,18 @@ const uiCopy = {
       lamp: "on / off",
     },
     aboutCmd: "cat about.md",
-    aboutComment: "# trajectory",
     aboutTitle: "about.md — read-only",
-    clockTitle: "clock",
-    statsTitle: "trajectory",
-    statsCmd: "wc -l ~/trajectory/*",
-    aboutLede: "Computer Science student at Universidad Nacional de Loja (Ecuador).",
-    aboutChips: ["es native · en b1"],
     stackCmd: "open ~/stack",
     stackComment: "# visual mode",
-    stackTitle: "stack — capability explorer",
-    gentleName: "gentle-ai",
-    gentleComment: "spec-driven dev workflow I use daily",
     projectsCmd: "ls ~/featured",
     openShort: "open site",
     moreLabel: "more about it",
     previousProject: "previous project",
     nextProject: "next project",
     stackUsedIn: "in use at",
+    stackTitle: "stack branches",
+    gentleName: "ODD + Gentle Shell",
+    gentleComment: "how I build every day: agents do, evidence proves, I decide",
     liveTag: "— live",
     previewTag: "— preview",
     demoTag: "— demo",
@@ -110,13 +109,11 @@ const uiCopy = {
     archiveHint: (count: number) => `${count} more projects, for the curious.`,
     archiveDir: ".archive/",
     contactCmd: "contact --interactive",
-    contactComment: "# write me",
     contactTitle: "visitor@alejandro:~ — live prompt",
     terminalCmd: "ssh guest@alejandro",
     terminalComment: "# interactive",
     terminalTitle: "guest@alejandro — live shell",
     guideTitle: "commands — cheat sheet",
-    guideHint: "type them in the shell →",
     footerNote: "next.js · gsap · lenis · canvas",
   },
   es: {
@@ -124,14 +121,14 @@ const uiCopy = {
     heroHeadline: "De un problema de negocio a un sistema en producción.",
     ctaProjects: "./ver-proyectos",
     ctaContact: "./contacto",
-    portraitTitle: "alejandro.png — visor de píxeles",
     flagLabel: "Bandera del Ecuador (pixel art)",
     roomTitle: "cuarto.blend — luz en vivo, toca las cosas",
     roomLabel:
       "Cuarto en pixel art de noche: un escritorio con dos monitores, una ventana en arco con la luna y un gato dormido sobre una alfombra redonda. La luz sigue al puntero.",
     room: {
-      paddle: "Cata Club →",
+      trophy: "Cata Club →",
       penguin: "El Horno del Pingüino →",
+      cake: "El Horno del Pingüino →",
       pennant: "ASO Computación →",
       painting: "Van Gogh Gallery →",
       jarvis: "Jarvis ESP32 →",
@@ -143,24 +140,18 @@ const uiCopy = {
       lamp: "prender / apagar",
     },
     aboutCmd: "cat sobre-mi.md",
-    aboutComment: "# trayectoria",
     aboutTitle: "sobre-mi.md — solo lectura",
-    clockTitle: "reloj",
-    statsTitle: "trayectoria",
-    statsCmd: "wc -l ~/trayectoria/*",
-    aboutLede: "Estudiante de Computación en la Universidad Nacional de Loja (Ecuador).",
-    aboutChips: ["es nativo · en b1"],
     stackCmd: "open ~/stack",
     stackComment: "# modo visual",
-    stackTitle: "stack — explorador de capacidades",
-    gentleName: "gentle-ai",
-    gentleComment: "flujo spec-driven que uso a diario",
     projectsCmd: "ls ~/destacados",
     openShort: "abrir sitio",
     moreLabel: "más detalles",
     previousProject: "proyecto anterior",
     nextProject: "proyecto siguiente",
     stackUsedIn: "en uso en",
+    stackTitle: "ramas del stack",
+    gentleName: "ODD + Gentle Shell",
+    gentleComment: "así construyo cada día: los agentes hacen, la evidencia prueba, yo decido",
     liveTag: "— en vivo",
     previewTag: "— vista previa",
     demoTag: "— demo",
@@ -168,13 +159,11 @@ const uiCopy = {
     archiveHint: (count: number) => `${count} proyectos más, para los curiosos.`,
     archiveDir: ".archive/",
     contactCmd: "contacto --interactivo",
-    contactComment: "# escríbeme",
     contactTitle: "visitante@alejandro:~ — prompt en vivo",
     terminalCmd: "ssh guest@alejandro",
     terminalComment: "# interactiva",
     terminalTitle: "guest@alejandro — shell en vivo",
     guideTitle: "comandos — guía rápida",
-    guideHint: "escríbelos en la shell →",
     footerNote: "next.js · gsap · lenis · canvas",
   },
 } as const;
@@ -286,211 +275,109 @@ function useSectionReveals(locale: Locale) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 1 · cat about.md — the portrait beside the trajectory               */
-/* ------------------------------------------------------------------ */
-
-const GLOG_ROWS: Array<{ icon: IconType; color: string }> = [
-  { icon: FiServer, color: "var(--iris)" },
-  { icon: FiCpu, color: "var(--foam)" },
-  { icon: FiMail, color: "var(--text)" },
-];
-
-function AboutSection({ locale }: { locale: Locale }) {
-  const t = copy[locale].about;
-  const ui = uiCopy[locale];
-  const sectionRef = useSectionReveals(locale);
-
-  const stats = [
-    `${projects.length} ${locale === "en" ? "projects" : "proyectos"}`,
-    `${STACK_TREE[1].items.length} ${locale === "en" ? "languages" : "lenguajes"}`,
-    ...proofSummary(locale),
-  ];
-
-  return (
-    <section ref={sectionRef} id="about" data-proto-section tabIndex={-1} className="workspace ws-about">
-      <TerminalWindow
-        animated
-        className="about-portrait"
-        title={
-          <>
-            {ui.portraitTitle}
-            <EcuadorFlag className="proto-flag" label={ui.flagLabel} />
-          </>
-        }
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/pixel/alejandro-pixel-portrait-900.png"
-          srcSet="/pixel/alejandro-pixel-portrait-480.png 480w, /pixel/alejandro-pixel-portrait-900.png 900w, /pixel/alejandro-pixel-portrait-1400.png 1400w"
-          sizes="(max-width: 999px) 92vw, 560px"
-          width={900}
-          height={672}
-          loading="lazy"
-          decoding="async"
-          alt={copy[locale].hero.heroImageAlt}
-        />
-      </TerminalWindow>
-      <TerminalWindow title={ui.aboutTitle} animated>
-        <div className="tui-body about-body">
-          <CommandLine cmd={ui.aboutCmd} comment={ui.aboutComment} heading />
-          <p className="proto-about-lede">{ui.aboutLede}</p>
-          <div className="proto-glog">
-            {t.timeline.map((item, index) => {
-              const meta = GLOG_ROWS[index % GLOG_ROWS.length];
-              const NodeIcon = meta.icon;
-              return (
-                <div key={item.title} className="glog-row">
-                  <span className="glog-rail" aria-hidden="true">
-                    <span className="glog-node" style={{ "--node": meta.color } as CSSProperties}>
-                      <NodeIcon />
-                    </span>
-                    {index < t.timeline.length - 1 ? <span className="glog-line" /> : null}
-                  </span>
-                  <div>
-                    <span className="glog-title">{item.title}</span>
-                    <span className="glog-detail">{item.detail}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="proto-proj-tags">
-            {ui.aboutChips.map((chip) => (
-              <span key={chip} className="proto-tag">
-                {chip}
-              </span>
-            ))}
-          </div>
-        </div>
-      </TerminalWindow>
-      <TerminalWindow title={ui.clockTitle} animated>
-        <LojaClock locale={locale} />
-      </TerminalWindow>
-      <TerminalWindow title={ui.statsTitle} animated>
-        <div className="tui-body about-stats">
-          <p className="about-stats-cmd">{ui.statsCmd}</p>
-          <ul>
-            {stats.map((stat) => {
-              const [count, ...words] = stat.split(" ");
-              return (
-                <li key={stat}>
-                  <span>{count}</span> {words.join(" ")}
-                </li>
-              );
-            })}
-          </ul>
-          <GithubSignal locale={locale} />
-        </div>
-      </TerminalWindow>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* 2 · open ~/stack — visual capability explorer                       */
 /* ------------------------------------------------------------------ */
 
 const STACK_ICONS: Record<string, IconType> = {
-  // automation-ai
-  "AI Agents": FiCpu,
-  "Report Automation": FiFileText,
-  "Document Generation": FiFilePlus,
-  "Validation Workflows": FiCheckSquare,
-  // languages
-  Python: SiPython,
+  "Gentle Shell": FiTerminal,
+  ODD: FiCheckSquare,
+  Engram: FiArchive,
+  Subagents: FiGitBranch,
+  "Agent Skills": FiBookOpen,
+  MCP: FiShare2,
   TypeScript: SiTypescript,
-  JavaScript: FiFileText,
-  Elixir: SiElixir,
-  Java: FaJava,
+  Python: SiPython,
   SQL: FiDatabase,
-  // frontend
+  Go: SiGo,
+  "C++": SiCplusplus,
+  Java: FaJava,
   "Next.js": SiNextdotjs,
   React: SiReact,
   Astro: SiAstro,
   "Tailwind CSS": SiTailwindcss,
   "GSAP + Lenis": FiZap,
-  "HTML + CSS": FaHtml5,
-  // backend
+  WebGL2: FiBox,
+  "React Native": SiExpo,
   FastAPI: SiFastapi,
-  Django: SiDjango,
-  DRF: FiLayers,
-  Phoenix: FiCloud,
-  LiveView: FiZap,
   Celery: SiCelery,
-  // data
-  PostgreSQL: SiPostgresql,
   SQLAlchemy: FiLayers,
-  Alembic: FiTrendingUp,
+  Pydantic: SiPydantic,
+  WebSocket: FiRadio,
+  "Next.js API": SiNextdotjs,
+  PostgreSQL: SiPostgresql,
   Prisma: SiPrisma,
-  Ecto: FiDatabase,
+  Alembic: FiTrendingUp,
   Redis: SiRedis,
-  // computer vision
-  PyTorch: SiPytorch,
+  Cloudinary: SiCloudinary,
   "Ultralytics YOLO": FiCpu,
+  PyTorch: SiPytorch,
   OpenCV: SiOpencv,
   Streamlit: SiStreamlit,
-  Plotly: SiPlotly,
-  // quality
+  ESP32: SiEspressif,
+  Textual: FiTerminal,
+  SimPy: FiActivity,
   Playwright: FiPlay,
-  Vitest: FiCheckSquare,
+  Vitest: SiVitest,
   pytest: SiPytest,
-  // devops
-  Git: FaGitAlt,
-  GitHub: FaGithub,
-  Docker: SiDocker,
-  "Docker Compose": FiLayers,
+  axe: FiEye,
+  Ruff: SiRuff,
+  "Docker Compose": SiDocker,
   Caddy: SiCaddy,
   "GitHub Actions": SiGithubactions,
-  "GitHub Pages": FiGlobe,
-  Linux: FaLinux,
+  Cloudflare: SiCloudflare,
+  Sentry: SiSentry,
+  Prometheus: SiPrometheus,
+  "Arch Linux": SiArchlinux,
 };
 
 /**
- * Capability tree derived from the actual apps in ~/devwork/apps — every tile
- * is backed by real code (cata_club, horno, siged, app-inventario, yolo-lab,
- * academic-report-flow, this portfolio). Design-phase experiments stay
- * out on purpose.
+ * What his repositories depend on today (read from their manifests and compose
+ * files on 2026-12-24), plus the way he works with agents. The `uses` list of
+ * each featured project in projects.ts ties an item to the work it is in.
  */
 const STACK_TREE: Array<{ slug: string; subtitle: Record<Locale, string>; items: string[] }> = [
   {
-    slug: "automation-ai",
-    subtitle: { en: "workflows, agents and document systems", es: "flujos, agentes y sistemas documentales" },
-    items: ["AI Agents", "Report Automation", "Document Generation", "Validation Workflows"],
-  },
-  {
-    slug: "languages",
-    subtitle: { en: "typed, scripted and functional", es: "tipados, scripting y funcional" },
-    items: ["Python", "TypeScript", "JavaScript", "Elixir", "Java", "SQL"],
-  },
-  {
-    slug: "frontend",
-    subtitle: { en: "interfaces and full-stack apps", es: "interfaces y apps full-stack" },
-    items: ["Next.js", "React", "Astro", "Tailwind CSS", "GSAP + Lenis", "HTML + CSS"],
+    slug: "agents",
+    subtitle: {
+      en: "Organic Driven Development in Gentle Shell: agents explore, build and verify with evidence. I decide.",
+      es: "Organic Driven Development en Gentle Shell: los agentes exploran, construyen y verifican con evidencia. Yo decido.",
+    },
+    items: ["Gentle Shell", "ODD", "Engram", "Subagents", "Agent Skills", "MCP"],
   },
   {
     slug: "backend",
-    subtitle: { en: "APIs, async jobs and services", es: "APIs, tareas asíncronas y servicios" },
-    items: ["FastAPI", "Django", "DRF", "Phoenix", "LiveView", "Celery"],
+    subtitle: { en: "APIs, background jobs and live connections", es: "APIs, tareas en segundo plano y conexiones en vivo" },
+    items: ["FastAPI", "Celery", "SQLAlchemy", "Pydantic", "Next.js API", "WebSocket"],
+  },
+  {
+    slug: "frontend",
+    subtitle: { en: "Sites, panels and apps people enjoy using", es: "Sitios, paneles y apps que da gusto usar" },
+    items: ["Next.js", "React", "Astro", "Tailwind CSS", "GSAP + Lenis", "WebGL2", "React Native"],
   },
   {
     slug: "data",
-    subtitle: { en: "persistence, migrations and queues", es: "persistencia, migraciones y colas" },
-    items: ["PostgreSQL", "SQLAlchemy", "Alembic", "Prisma", "Ecto", "Redis"],
-  },
-  {
-    slug: "computer-vision",
-    subtitle: { en: "detection, benchmarking and visual apps", es: "detección, benchmarking y apps visuales" },
-    items: ["PyTorch", "Ultralytics YOLO", "OpenCV", "Streamlit", "Plotly"],
+    subtitle: { en: "Models, migrations, queues and files", es: "Modelos, migraciones, colas y archivos" },
+    items: ["PostgreSQL", "Prisma", "Alembic", "Redis", "Cloudinary"],
   },
   {
     slug: "quality",
-    subtitle: { en: "e2e, unit and integration tests", es: "tests e2e, unitarios y de integración" },
-    items: ["Playwright", "Vitest", "pytest"],
+    subtitle: { en: "What works today keeps working tomorrow", es: "Lo que hoy funciona sigue funcionando mañana" },
+    items: ["Playwright", "Vitest", "pytest", "axe", "Ruff"],
   },
   {
-    slug: "devops",
-    subtitle: { en: "ship, serve and deploy", es: "desplegar, servir y publicar" },
-    items: ["Git", "GitHub", "Docker", "Docker Compose", "Caddy", "GitHub Actions", "GitHub Pages", "Linux"],
+    slug: "operations",
+    subtitle: { en: "Shipping it, watching it and keeping it up", es: "Publicarlo, vigilarlo y mantenerlo en pie" },
+    items: ["Docker Compose", "Caddy", "GitHub Actions", "Cloudflare", "Sentry", "Prometheus", "Arch Linux"],
+  },
+  {
+    slug: "lab",
+    subtitle: { en: "Vision, hardware, terminals and simulation", es: "Visión, hardware, terminales y simulación" },
+    items: ["Ultralytics YOLO", "PyTorch", "OpenCV", "Streamlit", "ESP32", "Textual", "SimPy"],
+  },
+  {
+    slug: "languages",
+    subtitle: { en: "The ones these projects are written in", es: "Con los que están escritos estos proyectos" },
+    items: ["TypeScript", "Python", "SQL", "Go", "Java", "C++"],
   },
 ];
 
@@ -510,115 +397,34 @@ function TerminalSection({ locale }: { locale: Locale }) {
 
   return (
     <section ref={sectionRef} id="terminal" data-proto-section tabIndex={-1} className="workspace ws-terminal">
-      <TerminalWindow title={ui.guideTitle} animated>
-        <div className="tui-body">
+      <TerminalWindow title={ui.terminalTitle} animated className="shell-window">
+        <div className="tui-body proto-term-body">
           <CommandLine cmd={ui.terminalCmd} comment={ui.terminalComment} heading />
-          <div className="proto-guide-list">
+          <ContactPrompt locale={locale} />
+          <div className="shell-keys" role="group" aria-label={ui.guideTitle}>
             {GUIDE_COMMANDS.map((command) => (
               <button
                 key={command.id}
                 type="button"
-                className="proto-guide-row"
-                onClick={() => runShellCommand?.(command.label[locale])}
+                title={command.hint[locale]}
+                onClick={() => runShellCommand?.(command.id === "help-open-project" ? "open cataclub" : command.label[locale])}
               >
-                <span className="proto-guide-cmd">{command.label[locale]}</span>
-                <span className="proto-guide-desc">{command.hint[locale]}</span>
+                {command.id === "help-open-project" ? "open cataclub" : command.label[locale]}
               </button>
             ))}
           </div>
-          <p className="ws-strip-note"># {ui.guideHint}</p>
-        </div>
-      </TerminalWindow>
-      <TerminalWindow title={ui.terminalTitle} animated className="shell-window">
-        <div className="tui-body proto-term-body">
-          <ContactPrompt locale={locale} />
         </div>
       </TerminalWindow>
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* 5 · contact --interactive                                           */
-/* ------------------------------------------------------------------ */
-
-function ContactSection({ locale }: { locale: Locale }) {
-  const t = copy[locale].contact;
-  const ui = uiCopy[locale];
-  const sectionRef = useSectionReveals(locale);
-  const [copied, setCopied] = useState(false);
-  const copiedTimerRef = useRef<number | null>(null);
-
-  // Clear the pending "copied ✓" reset when the section unmounts (locale
-  // swap remounts the tree).
-  useEffect(
-    () => () => {
-      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
-    },
-    [],
-  );
-
-  const copyEmail = () => {
-    navigator.clipboard
-      ?.writeText(siteConfig.email)
-      .then(() => {
-        setCopied(true);
-        if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
-        copiedTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
-      })
-      .catch(() => {
-        // Clipboard can be unavailable (permissions, insecure context) —
-        // the mailto link beside it stays the primary contact path.
-      });
-  };
-
-  return (
-    <section ref={sectionRef} id="contact" data-proto-section tabIndex={-1} className="workspace ws-contact">
-      <TerminalWindow title={ui.contactTitle} animated>
-        <div className="tui-body">
-          <CommandLine cmd={ui.contactCmd} comment={ui.contactComment} heading />
-          <p className="contact-desc">{t.description}</p>
-          <div className="proto-contact-rows">
-            {/* Same row visual as the other contacts, but the email itself is the
-                mailto link and a copy chip sits beside it — clipboard writes must
-                not be nested inside the anchor. */}
-            <div className="proto-contact-row">
-              <span className="cmd-name">mail</span>
-              <a className="cmd-value" href={siteConfig.emailHref}>
-                {siteConfig.email}
-              </a>
-              <button
-                type="button"
-                className="proto-chip-btn"
-                onClick={copyEmail}
-              >
-                {copied ? t.actions.copied : t.actions.copyEmail}
-              </button>
-            </div>
-            <a className="proto-contact-row" href={siteConfig.github} target="_blank" rel="noreferrer">
-              <span className="cmd-name">github</span>
-              <span className="cmd-value">github.com/AlejandroTatum</span>
-            </a>
-            <a className="proto-contact-row" href={siteConfig.linkedin} target="_blank" rel="noreferrer">
-              <span className="cmd-name">linkedin</span>
-              <span className="cmd-value">in/alejandro-emanuel-padilla-espinoza</span>
-            </a>
-          </div>
-        </div>
-      </TerminalWindow>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 
 export {
   CommandLine,
+  EcuadorFlag,
   useSectionReveals,
   STACK_ICONS,
-  AboutSection,
   TerminalSection,
-  ContactSection,
   uiCopy,
   STACK_TREE,
 };

@@ -2,46 +2,31 @@
 
 import { useEffect, useRef } from "react";
 import { bayer, hash } from "./noise";
-import { pack, type ColorKey } from "./palette";
+import { pack } from "./palette";
 
-/** CSS pixels per drawn pixel. */
-const PIXEL = 4;
+/** CSS pixels per drawn pixel, more only where the painting would not reach across. */
+const PIXEL = 3;
 const FRAME_MS = 1000 / 30;
-/** With nothing moving, only the stars change, and slowly. */
+/** With nothing moving, only stars, windows and clouds change, and slowly. */
 const IDLE_FRAME_MS = 1000 / 8;
-/** Extra drawing on each side, for layers to slide without showing an end. */
+/** Spare width for layers to slide without showing an end. */
 const MARGIN = 14;
 
 const SKY = (["0", "n", "b", "1", "2", "p"] as const).map(pack);
 const STAR = ["#639fad", "#9ccfd8", "#e0def4"];
-const LIGHTS = (["k", "w", "y", "y"] as const).map(pack);
 
-type Ridge = {
-  body: ColorKey; moonlit: ColorKey; mist: ColorKey;
-  crest: number; rise: number; width: number; seed: number;
-  /** Sideways travel with the pointer, and how far below it starts on the first workspace. */
-  drift: number; sink: number;
-};
+/** The painted layers (scripts/wallpaper/paint.py) are this wide; the city gate stands here. */
+const PAINTED_WIDTH = 1280;
+const GATE = 0.63;
 
-/** Far to near: closer mountains are darker, lower and move more. */
-const RIDGES: readonly Ridge[] = [
-  { body: "d", moonlit: "7", mist: "2", crest: 0.62, rise: 0.34, width: 74, seed: 11, drift: 2, sink: 0.2 },
-  { body: "h", moonlit: "o", mist: "6", crest: 0.77, rise: 0.25, width: 52, seed: 23, drift: 5, sink: 0.34 },
-  { body: "0", moonlit: "s", mist: "n", crest: 0.9, rise: 0.13, width: 38, seed: 37, drift: 10, sink: 0.5 },
-];
-
-/** Jagged 0..1 profile: straight slopes between random peaks, with smaller ones on top. */
-function profile(x: number, width: number, seed: number): number {
-  const slope = (size: number, salt: number) => {
-    const cell = Math.floor(x / size);
-    const t = x / size - cell;
-    return hash(cell, salt) * (1 - t) + hash(cell + 1, salt) * t;
-  };
-  return slope(width, seed) * 0.7 + slope(width / 4, seed + 1) * 0.22 + slope(width / 13, seed + 2) * 0.08;
-}
-
-const crestAt = (ridge: Ridge, x: number, height: number) =>
-  Math.round((ridge.crest - profile(x, ridge.width, ridge.seed) * ridge.rise) * height);
+/** Far to near. `lift` is the height of a layer's foot on the last workspace, `sink` how much
+    lower it starts on the first one (as a share of the screen), `drift` its travel with the pointer. */
+const LAYERS = [
+  { name: "far", lift: 0.2, sink: 0.16, drift: 2 },
+  { name: "mid", lift: 0.115, sink: 0.24, drift: 4 },
+  { name: "town", lift: -0.02, sink: 0.36, drift: 7 },
+  { name: "near", lift: -0.12, sink: 0.34, drift: 12 },
+] as const;
 
 /** Runs `draw` over a fresh canvas of raw pixels. */
 function layer(width: number, height: number, draw: (out: Uint32Array) => void): HTMLCanvasElement {
@@ -54,63 +39,74 @@ function layer(width: number, height: number, draw: (out: Uint32Array) => void):
   return canvas;
 }
 
-type Scene = {
-  sky: HTMLCanvasElement;
-  ridges: HTMLCanvasElement[];
-  stars: { x: number; y: number; phase: number }[];
-};
+type Painting = { layers: HTMLImageElement[]; clouds: HTMLImageElement; lights: [number, number][] };
 
-/** Paints the night once, one canvas per depth: sky and moon, then each ridge. */
-function createScene(width: number, height: number): Scene {
-  const horizon = height * 0.8;
+async function loadPainting(): Promise<Painting> {
+  const picture = async (name: string) => {
+    const image = new Image();
+    image.src = `/wallpaper/${name}.png`;
+    await image.decode();
+    return image;
+  };
+  const [clouds, lights, ...layers] = await Promise.all([
+    picture("clouds"),
+    fetch("/wallpaper/lights.json").then((response) => response.json() as Promise<[number, number][]>),
+    ...LAYERS.map(({ name }) => picture(name)),
+  ]);
+  return { layers, clouds, lights };
+}
+
+type Sky = { canvas: HTMLCanvasElement; stars: { x: number; y: number; phase: number; big: boolean }[] };
+
+/** Paints the sky once per size: a dithered dusk, the Milky Way and a cratered moon. */
+function createSky(width: number, height: number): Sky {
+  const horizon = height * 0.86;
   const moonX = Math.round(width * 0.8);
   const moonY = Math.round(height * (width < height ? 0.15 : 0.2));
-  const moonR = Math.max(7, Math.round(height * 0.05));
+  const moonR = Math.max(9, Math.round(Math.min(width, height) * 0.05));
+  /** Distance to the middle of the Milky Way, which leans across the sky. */
+  const river = (x: number, y: number) => Math.abs((x - width * 0.34) * 0.5 + (y - height * 0.3)) / (height * 0.2);
+  const cloudy = (x: number, y: number) => {
+    const at = (size: number, salt: number) => {
+      const [cx, cy] = [Math.floor(x / size), Math.floor(y / size)];
+      const smooth = (t: number) => t * t * (3 - 2 * t);
+      const [tx, ty] = [smooth(x / size - cx), smooth(y / size - cy)];
+      const corner = (dx: number, dy: number) => hash(cx + dx + salt, cy + dy);
+      return (corner(0, 0) * (1 - tx) + corner(1, 0) * tx) * (1 - ty) + (corner(0, 1) * (1 - tx) + corner(1, 1) * tx) * ty;
+    };
+    return at(46, 5) * 0.55 + at(19, 90) * 0.3 + at(8, 170) * 0.15;
+  };
 
-  const sky = layer(width, height, (out) => {
+  const canvas = layer(width, height, (out) => {
     for (let y = 0, at = 0; y < height; y++) {
-      const depth = Math.min(y / horizon, 1) ** 1.6 * (SKY.length - 1.2);
+      const depth = Math.min(y / horizon, 1) ** 1.9 * (SKY.length - 1.1);
       for (let x = 0; x < width; x++, at++) {
         const dx = x - moonX;
         const dy = y - moonY;
         const far = Math.hypot(dx, dy);
-        const level = Math.min(depth + Math.max(0, 1 - far / (moonR * 5)) * 1.5, SKY.length - 1);
+        const milk = Math.max(0, 1 - river(x, y)) * (cloudy(x, y) * 3.4 - 0.7);
+        const halo = Math.max(0, 1 - far / (moonR * 6)) ** 2 * 2.2;
+        const level = Math.min(depth + halo + Math.max(0, milk), SKY.length - 1);
         out[at] = SKY[Math.min(SKY.length - 1, Math.floor(level + bayer(x, y)))];
-        if (far < moonR && Math.hypot(dx - moonR * 0.45, dy + moonR * 0.25) > moonR * 0.86) out[at] = pack("t");
+        if (far < moonR) {
+          // A gibbous moon: lit from the right, seas and craters on its face.
+          const lit = dx * 0.86 - dy * 0.34 + moonR * 0.62;
+          const sea = cloudy(dx * 2.6 + 400, dy * 2.6 + 400);
+          const tone = lit / moonR + bayer(x, y) * 0.35 - (sea > 0.56 ? 0.5 : 0);
+          out[at] = pack(tone > 0.75 ? "t" : tone > 0.3 ? "u" : tone > 0 ? "g" : "d");
+        }
       }
     }
   });
 
-  const wide = width + MARGIN * 2;
-  const ridges = RIDGES.map((ridge, depth) =>
-    layer(wide, height, (out) => {
-      const [body, moonlit, mist] = [ridge.body, ridge.moonlit, ridge.mist].map(pack);
-      for (let x = 0; x < wide; x++) {
-        const crest = crestAt(ridge, x, height);
-        // Slopes that fall towards the moon catch its light, fading downhill.
-        const reach = Math.max(0, crestAt(ridge, x + 3, height) - crestAt(ridge, x - 3, height) + 1.5) * 4;
-        for (let y = Math.max(0, crest); y < height; y++) {
-          const dither = bayer(x, y);
-          const haze = (y / height - ridge.crest) * 7;
-          out[y * wide + x] = 1 - (y - crest) / reach > dither ? moonlit : haze > dither ? mist : body;
-        }
-      }
-      if (depth !== 1) return;
-      // The town sleeps in the valley, on the middle ridge.
-      for (let n = 0; n < wide * 1.6; n++) {
-        const x = Math.floor(((hash(n, 91) + hash(n, 92)) / 2) * wide);
-        const y = Math.floor(height * (0.785 + hash(n, 93) ** 0.7 * 0.12));
-        if (y >= crestAt(ridge, x, height) + 2) out[y * wide + x] = LIGHTS[Math.floor(hash(n, 94) * LIGHTS.length)];
-      }
-    }));
-
-  const stars = Array.from({ length: Math.round((width * horizon) / 260) }, (_, n) => ({
+  const stars = Array.from({ length: Math.round((width * horizon) / 210) }, (_, n) => ({
     x: Math.floor(hash(n, 71) * width),
-    y: Math.floor(hash(n, 72) ** 1.3 * horizon),
+    y: Math.floor(hash(n, 72) ** 1.25 * horizon),
     phase: hash(n, 73) * 6.28,
-  })).filter(({ x, y }) => Math.hypot(x - moonX, y - moonY) > moonR * 1.6);
+    big: hash(n, 74) > 0.965,
+  })).filter(({ x, y }, n) => Math.hypot(x - moonX, y - moonY) > moonR * 1.7 && hash(n, 75) < 0.62 + 0.6 * Math.max(0, 1 - river(x, y)));
 
-  return { sky, ridges, stars };
+  return { canvas, stars };
 }
 
 /** A shooting star crosses every so often: how far along it is, or null. */
@@ -122,9 +118,10 @@ function meteorAt(time: number): { n: number; along: number } | null {
 }
 
 /**
- * The night behind every window. Scrolling through the workspaces lowers the
- * gaze from the open sky to the town, each ridge at its own pace, and the
- * pointer shifts them sideways. One still frame per scroll under reduced motion.
+ * The night over Loja behind every window. Scrolling through the workspaces
+ * lowers the gaze from the open sky to the city gate, each range at its own
+ * pace, and the pointer shifts them sideways. One still frame per scroll under
+ * reduced motion.
  */
 export function Wallpaper({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -135,7 +132,8 @@ export function Wallpaper({ className }: { className?: string }) {
     if (!canvas || !context) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let scene: Scene | null = null;
+    let sky: Sky | null = null;
+    let painting: Painting | null = null;
     let request = 0;
     let last = 0;
     let time = 0;
@@ -150,13 +148,18 @@ export function Wallpaper({ className }: { className?: string }) {
     };
 
     const paint = () => {
-      if (!scene) return;
+      if (!sky) return;
       const { width, height } = canvas;
-      context.drawImage(scene.sky, 0, 0);
-      for (const { x, y, phase } of scene.stars) {
+      context.drawImage(sky.canvas, 0, 0);
+      for (const { x, y, phase, big } of sky.stars) {
         const wave = Math.sin(time * 0.6 + phase);
         context.fillStyle = STAR[wave > 0.5 ? 2 : wave > -0.4 ? 1 : 0];
-        context.fillRect((x - Math.round(look) + width) % width, y, 1, 1);
+        const at = (x - Math.round(look) + width) % width;
+        context.fillRect(at, y, 1, 1);
+        if (big && wave > -0.2) {
+          context.fillRect(at - 1, y, 3, 1);
+          context.fillRect(at, y - 1, 1, 3);
+        }
       }
       const meteor = reducedMotion.matches ? null : meteorAt(time);
       if (meteor) {
@@ -169,9 +172,26 @@ export function Wallpaper({ className }: { className?: string }) {
           context.fillRect(Math.round(x0 + step), Math.round(y0 + step * 0.45), 1, 1);
         }
       }
-      RIDGES.forEach((ridge, depth) => {
-        const down = Math.round((1 - gaze) * ridge.sink * height);
-        context.drawImage(scene!.ridges[depth], -MARGIN - Math.round(look * ridge.drift), down);
+      if (!painting) return;
+      const { layers, clouds, lights } = painting;
+      const slide = Math.round(time * 0.9) % PAINTED_WIDTH;
+      const cloudsY = Math.round(height * (0.36 + (1 - gaze) * 0.1));
+      for (const x of [-slide, PAINTED_WIDTH - slide]) context.drawImage(clouds, x, cloudsY);
+
+      // Narrow screens keep the city gate in view.
+      const left = Math.min(Math.max(PAINTED_WIDTH * GATE - width * GATE, MARGIN), PAINTED_WIDTH - width - MARGIN);
+      LAYERS.forEach(({ name, lift, sink, drift }, depth) => {
+        const image = layers[depth];
+        const x = -Math.round(left + look * drift);
+        const foot = Math.round(height * (1 - lift + (1 - gaze) * sink));
+        const y = foot - image.height;
+        context.drawImage(image, x, y);
+        if (name !== "town") return;
+        lights.forEach(([lx, ly], n) => {
+          if (Math.sin(time * 0.5 + n * 2.4) < 0.72) return;
+          context.fillStyle = "#6b4748";
+          context.fillRect(x + lx, y + ly, 2, 2);
+        });
       });
     };
 
@@ -201,9 +221,10 @@ export function Wallpaper({ className }: { className?: string }) {
     };
 
     const resizer = new ResizeObserver(() => {
-      canvas.width = Math.max(1, Math.ceil(canvas.clientWidth / PIXEL));
-      canvas.height = Math.max(1, Math.ceil(canvas.clientHeight / PIXEL));
-      scene = createScene(canvas.width, canvas.height);
+      const pixel = Math.max(PIXEL, Math.ceil(canvas.clientWidth / (PAINTED_WIDTH - MARGIN * 2)));
+      canvas.width = Math.max(1, Math.ceil(canvas.clientWidth / pixel));
+      canvas.height = Math.max(1, Math.ceil(canvas.clientHeight / pixel));
+      sky = createSky(canvas.width, canvas.height);
       paint();
     });
     const listeners = new AbortController();
@@ -217,10 +238,19 @@ export function Wallpaper({ className }: { className?: string }) {
     document.addEventListener("visibilitychange", update, passive);
     reducedMotion.addEventListener("change", update, passive);
     resizer.observe(canvas);
+    let mounted = true;
+    loadPainting().then((loaded) => {
+      if (!mounted) return;
+      painting = loaded;
+      paint();
+    }, () => {
+      // The sky alone is a complete background.
+    });
     gaze = progress();
     update();
 
     return () => {
+      mounted = false;
       cancelAnimationFrame(request);
       resizer.disconnect();
       listeners.abort();

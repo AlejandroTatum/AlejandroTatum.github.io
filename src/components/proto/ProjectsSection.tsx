@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { centerColumn, COLUMN_EVENT } from "@/components/proto/columns";
 import { CommandLine, uiCopy, useSectionReveals } from "@/components/proto/sections";
 import { focusWindow } from "@/components/proto/useWindowFocus";
@@ -18,7 +18,9 @@ const PROOF_TAG = {
   "open-source": null,
 } as const satisfies Record<ProjectProof, string | null>;
 
-function ProjectColumn({ project, locale }: { project: FeaturedProject; locale: Locale }) {
+type ProjectColumnProps = { project: FeaturedProject; index: number; away: boolean; locale: Locale };
+
+function ProjectColumn({ project, index, away, locale }: ProjectColumnProps) {
   const ui = uiCopy[locale];
   const { slug, preview, summary } = project.featured;
   const host = project.demoUrl ? new URL(project.demoUrl).host : project.title;
@@ -26,7 +28,7 @@ function ProjectColumn({ project, locale }: { project: FeaturedProject; locale: 
   const isLive = tagKey === "liveTag";
 
   return (
-    <article id={`project-${slug}`} className="column">
+    <article id={`project-${slug}`} className={`column brand-${slug}`} data-away={away ? "" : undefined}>
       <TerminalWindow
         title={
           <>
@@ -50,7 +52,21 @@ function ProjectColumn({ project, locale }: { project: FeaturedProject; locale: 
             />
           </div>
           <div className="column-text">
-            <h3>{project.title}</h3>
+            <p className="column-count" aria-hidden="true">
+              {index + 1}
+              <span>/{featuredProjects.length}</span>
+            </p>
+            <h3 className="wordmark" aria-label={project.title}>
+              {project.title.split(" ").map((word, at) => (
+                <span key={at} aria-hidden="true">
+                  {Array.from(word, (letter, n) => (
+                    <i key={n} style={{ "--n": at * 4 + n } as CSSProperties}>
+                      {letter}
+                    </i>
+                  ))}
+                </span>
+              ))}
+            </h3>
             <p className="column-summary">{summary[locale]}</p>
             <p className={isLive ? "proto-proj-status is-live" : "proto-proj-status"}>
               {isLive ? <span className="proto-live-dot" aria-hidden="true" /> : null}
@@ -85,10 +101,10 @@ function ProjectColumn({ project, locale }: { project: FeaturedProject; locale: 
   );
 }
 
-function ArchiveColumn({ locale }: { locale: Locale }) {
+function ArchiveColumn({ away, locale }: { away: boolean; locale: Locale }) {
   const ui = uiCopy[locale];
   return (
-    <article id="project-archive" className="column">
+    <article id="project-archive" className="column" data-away={away ? "" : undefined}>
       <TerminalWindow title={`~/projects/${ui.archiveDir}`}>
         <div className="tui-body">
           <p className="column-summary">{ui.archiveHint(archivedProjects.length)}</p>
@@ -162,6 +178,49 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
     if (list && tab) list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
   }, [current, sectionRef]);
 
+  // A mouse can drag the strip too; fingers already swipe it.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    let from: { x: number; left: number } | null = null;
+    let moved = false;
+    const press = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || event.button !== 0 || (event.target as Element).closest("a, button, summary, p, h3")) return;
+      from = { x: event.clientX, left: strip.scrollLeft };
+      moved = false;
+    };
+    const drag = (event: PointerEvent) => {
+      if (!from) return;
+      if (Math.abs(event.clientX - from.x) > 6) moved = true;
+      if (!moved) return;
+      strip.dataset.dragging = "";
+      strip.scrollLeft = from.left + from.x - event.clientX;
+    };
+    const drop = (event: PointerEvent) => {
+      if (!from) return;
+      const travelled = from.x - event.clientX;
+      from = null;
+      if (!moved) return;
+      const middle = strip.scrollLeft + strip.clientWidth / 2 + Math.sign(travelled) * strip.clientWidth * 0.3;
+      const columns = Array.from(strip.children) as HTMLElement[];
+      const nearest = columns.reduce((best, column) =>
+        Math.abs(column.offsetLeft + column.offsetWidth / 2 - middle) < Math.abs(best.offsetLeft + best.offsetWidth / 2 - middle) ? column : best);
+      centerColumn(nearest);
+      window.setTimeout(() => delete strip.dataset.dragging, 500);
+    };
+    const still = (event: Event) => event.preventDefault();
+    strip.addEventListener("pointerdown", press);
+    window.addEventListener("pointermove", drag);
+    window.addEventListener("pointerup", drop);
+    strip.addEventListener("dragstart", still);
+    return () => {
+      strip.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointermove", drag);
+      window.removeEventListener("pointerup", drop);
+      strip.removeEventListener("dragstart", still);
+    };
+  }, []);
+
   const go = (index: number) => {
     const column = stripRef.current?.children[Math.min(Math.max(index, 0), tabs.length - 1)];
     if (column) centerColumn(column as HTMLElement);
@@ -177,40 +236,51 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
     <section ref={sectionRef} id="projects" data-proto-section tabIndex={-1} className="workspace ws-projects">
       <div className="columns-head" data-window>
         <CommandLine cmd={ui.projectsCmd} heading />
-        <div className="columns-nav">
-          <button type="button" className="bar-btn" onClick={() => go(current - 1)} disabled={current === 0} aria-label={ui.previousProject}>
-            <FiArrowLeft aria-hidden="true" />
-          </button>
-          <div ref={tabsRef} className="columns-tabs">
-            {tabs.map((title, index) => (
-              <button
-                key={title}
-                type="button"
-                className="ws-item"
-                aria-current={index === current ? "true" : undefined}
-                onClick={() => go(index)}
-              >
-                {title}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="bar-btn"
-            onClick={() => go(current + 1)}
-            disabled={current === tabs.length - 1}
-            aria-label={ui.nextProject}
-          >
-            <FiArrowRight aria-hidden="true" />
-          </button>
+        <div ref={tabsRef} className="columns-tabs">
+          {tabs.map((title, index) => (
+            <button
+              key={title}
+              type="button"
+              className="ws-item"
+              aria-current={index === current ? "true" : undefined}
+              onClick={() => go(index)}
+            >
+              {title}
+            </button>
+          ))}
         </div>
       </div>
-      <div ref={stripRef} className="columns" data-window data-current={current}>
-        {featuredProjects.map((project) => (
-          <ProjectColumn key={project.featured.slug} project={project} locale={locale} />
+      <div className="columns-stage">
+        <button
+          type="button"
+          className="columns-arrow is-left"
+          onClick={() => go(current - 1)}
+          disabled={current === 0}
+          aria-label={ui.previousProject}
+        >
+          <FiChevronLeft aria-hidden="true" />
+        </button>
+        <div ref={stripRef} className="columns" data-window>
+        {featuredProjects.map((project, index) => (
+          <ProjectColumn key={project.featured.slug} project={project} index={index} away={index !== current} locale={locale} />
         ))}
-        <ArchiveColumn locale={locale} />
+        <ArchiveColumn away={current !== tabs.length - 1} locale={locale} />
+        </div>
+        <button
+          type="button"
+          className="columns-arrow is-right"
+          onClick={() => go(current + 1)}
+          disabled={current === tabs.length - 1}
+          aria-label={ui.nextProject}
+        >
+          <FiChevronRight aria-hidden="true" />
+        </button>
       </div>
+      <p className="columns-dots" aria-hidden="true">
+        {tabs.map((title, index) => (
+          <i key={title} data-on={index === current ? "" : undefined} />
+        ))}
+      </p>
     </section>
   );
 }

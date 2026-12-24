@@ -2,8 +2,8 @@ import { buildLut, glow, ink, type ColorKey, type Material } from "./palette";
 
 /** Things the pointer can find; "none" is everything else. */
 export type Thing =
-  | "none" | "shelf" | "screens" | "window" | "painting" | "portrait" | "pennant" | "penguin" | "cat" | "paddle"
-  | "jarvis" | "lamp" | "plant" | "mug";
+  | "none" | "shelf" | "screens" | "window" | "painting" | "portrait" | "pennant" | "penguin" | "cat" | "trophy"
+  | "jarvis" | "lamp" | "plant" | "mug" | "cake";
 
 /** Everything known about each pixel of a drawing. */
 export interface Surface {
