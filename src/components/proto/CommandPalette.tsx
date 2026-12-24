@@ -221,11 +221,11 @@ export function CommandPalette() {
             />
             <button
               type="button"
-              className="bracket-btn is-ghost proto-cmdk-close"
+              className="proto-chip-btn proto-cmdk-close"
               onClick={closePalette}
               aria-label={t.close}
             >
-              <span className="bracket">[</span> esc <span className="bracket">]</span>
+              esc
             </button>
           </div>
 

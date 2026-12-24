@@ -1,23 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Press_Start_2P } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Press_Start_2P } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./terminal.css";
 
-// Pixel display font, used only for kickers, group labels, buttons and small
-// accents (not body text). Self-hosted at build time, so it is safe for the
-// static GitHub Pages export.
+// Pixel display font of the /pixel route. Not preloaded: the home never uses it.
 const pressStart = Press_Start_2P({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-press-start",
   display: "swap",
+  preload: false,
 });
 
-// Workhorse mono face of the dev-mode home. Also self-hosted at build time.
-const jetbrainsMono = JetBrains_Mono({
-  weight: ["400", "500", "600", "700"],
+// The desktop's two voices: Atkinson for reading, IosevkaTerm for the terminal,
+// the clock and headings. Both self-hosted at build time for the static export.
+const atkinson = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
+  variable: "--font-atkinson",
+  display: "swap",
+});
+
+const iosevka = localFont({
+  src: [
+    { path: "./fonts/IosevkaTerm-Light.woff2", weight: "300" },
+    { path: "./fonts/IosevkaTerm-Regular.woff2", weight: "400" },
+    { path: "./fonts/IosevkaTerm-SemiBold.woff2", weight: "600" },
+    { path: "./fonts/IosevkaTerm-Bold.woff2", weight: "700" },
+  ],
+  variable: "--font-iosevka",
   display: "swap",
 });
 
@@ -46,7 +57,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#131017",
+  themeColor: "#191724",
 };
 
 // Static export serves one HTML for both routes; Spanish is the root
@@ -54,7 +65,7 @@ export const viewport: Viewport = {
 // default) corrects document.documentElement.lang at runtime.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${pressStart.variable} ${jetbrainsMono.variable}`}>
+    <html lang="es" className={`${pressStart.variable} ${atkinson.variable} ${iosevka.variable}`}>
       <body>{children}</body>
     </html>
   );

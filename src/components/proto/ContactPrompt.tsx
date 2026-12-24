@@ -131,7 +131,11 @@ function Neofetch({ locale }: { locale: Locale }) {
 export function ContactPrompt({ locale }: { locale: Locale }) {
   const ctx = useProtoContext();
   const t = promptCopy[locale];
-  const [lines, setLines] = useState<Array<Line>>([{ kind: "out", text: t.initial }]);
+  const [lines, setLines] = useState<Array<Line>>([
+    { kind: "in", text: "neofetch" },
+    { kind: "out", text: "", node: <Neofetch locale={locale} /> },
+    { kind: "out", text: t.initial },
+  ]);
   const [value, setValue] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const historyIndexRef = useRef<number | null>(null);
@@ -300,7 +304,7 @@ export function ContactPrompt({ locale }: { locale: Locale }) {
           spellCheck={false}
           maxLength={80}
         />
-        <button type="submit" className="proto-run-btn">
+        <button type="submit" className="btn">
           {t.run} ⏎
         </button>
       </form>

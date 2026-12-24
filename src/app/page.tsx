@@ -4,18 +4,20 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { BootOverlay } from "@/components/proto/BootOverlay";
 import { Chrome, PROTO_SECTIONS } from "@/components/proto/Chrome";
 import { CommandPalette } from "@/components/proto/CommandPalette";
+import { HeroSection } from "@/components/proto/HeroSection";
+import { Overview } from "@/components/proto/Overview";
 import { ProtoProvider, useProtoContext } from "@/components/proto/ProtoContext";
 import { ShortcutsOverlay } from "@/components/proto/ShortcutsOverlay";
 import {
   AboutSection,
   ContactSection,
-  HeroSection,
   ProjectsSection,
   StackSection,
   TerminalSection,
   uiCopy,
 } from "@/components/proto/sections";
 import { useProtoHotkeys } from "@/components/proto/useProtoHotkeys";
+import { useWindowFocus } from "@/components/proto/useWindowFocus";
 import { useKonami } from "@/components/proto/useKonami";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import {
@@ -42,10 +44,10 @@ type ChromeConnectedProps = {
   onActiveChange: (id: string) => void;
 };
 
-/** Wires the shared context's `openPalette`/`overdrive` into Chrome. */
+/** Wires the shared context's palette, overview and overdrive into Chrome. */
 function ChromeConnected(props: ChromeConnectedProps) {
-  const { openPalette, overdrive } = useProtoContext();
-  return <Chrome {...props} onOpenPalette={openPalette} overdrive={overdrive} />;
+  const { openPalette, openOverview, overdrive } = useProtoContext();
+  return <Chrome {...props} onOpenPalette={openPalette} onOpenOverview={openOverview} overdrive={overdrive} />;
 }
 
 export default function ProtoPage() {
@@ -55,10 +57,11 @@ export default function ProtoPage() {
   // choice right after mount.
   const locale = useSyncExternalStore(localeStore.subscribe, localeStore.get, localeStore.getServerSnapshot);
   const [booted, setBooted] = useState(false);
-  const [crtOn, setCrtOn] = useState(true);
+  const [crtOn, setCrtOn] = useState(false);
   const [overdrive, setOverdrive] = useState(false);
   const [active, setActive] = useState(PROTO_SECTIONS[0].id);
   const ui = uiCopy[locale];
+  useWindowFocus(active, locale);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -73,15 +76,6 @@ export default function ProtoPage() {
       localeStore.set(next);
       persistLocale(next);
     }
-  }, []);
-
-  // Keep overscroll behind the TUI dark (body is light for the pixel site).
-  useEffect(() => {
-    const previous = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = "#131017";
-    return () => {
-      document.body.style.backgroundColor = previous;
-    };
   }, []);
 
   const toggleLocale = () => {
@@ -119,6 +113,7 @@ export default function ProtoPage() {
           />
           <ProtoHotkeysAndOverlay booted={booted} locale={locale} />
           <CommandPalette />
+          <Overview />
 
           {/* Remounting on locale swap re-arms every ScrollTrigger reveal. */}
           <main className="proto-main" key={locale}>

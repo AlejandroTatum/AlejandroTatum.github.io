@@ -98,11 +98,11 @@ const shellOutput = {
   },
 } as const;
 
-/** `lang` and `crt` are "toggle"-kind (so the palette groups them with
+/** `overview`, `lang` and `crt` are "toggle"-kind (so the palette groups them with
     fullscreen) but they are still typed in the guest shell like any other
     command, so the cheat sheet and `help` document them too — fullscreen
     stays palette/hotkey-only since it needs a direct user gesture. */
-const EXTRA_SHELL_HELP_IDS = new Set(["toggle-lang", "toggle-crt"]);
+const EXTRA_SHELL_HELP_IDS = new Set(["toggle-overview", "toggle-lang", "toggle-crt"]);
 
 export function isShellHelpCommand(command: ProtoCommand): boolean {
   return command.kind === "shell" || EXTRA_SHELL_HELP_IDS.has(command.id);
@@ -236,6 +236,18 @@ const shellCommands: ProtoCommand[] = [
 
 const toggleCommands: ProtoCommand[] = [
   {
+    id: "toggle-overview",
+    kind: "toggle",
+    label: { en: "overview", es: "overview" },
+    hint: { en: "zoom out to every workspace", es: "aleja y muestra todos los workspaces" },
+    keywords: ["overview", "vista general", "workspaces"],
+    shortcut: "o",
+    run: (ctx) => {
+      ctx.openOverview();
+      return "→ overview";
+    },
+  },
+  {
     id: "toggle-lang",
     kind: "toggle",
     label: { en: "lang", es: "lang" },
@@ -350,7 +362,7 @@ export const COMMANDS: ProtoCommand[] = [
   ...hiddenCommands,
 ];
 
-/** Row shape shared by the curated `help` overview and the cheat-sheet
+/** Row shape shared by the curated `help` list and the cheat-sheet
     card — a subset of ProtoCommand's fields, since the synthetic "open
     <project>" row below isn't a runnable registry entry. */
 type HelpRow = Pick<ProtoCommand, "id" | "label" | "hint">;
@@ -365,7 +377,7 @@ const OPEN_SLUGS = featuredProjects.map((project) => project.featured.slug).join
 
 /** Placeholder row documenting every `open <slug>` command as a single
     line — the commands stay individually typable and listed in the palette
-    and `help --all`; only the curated overview below collapses them into
+    and `help --all`; only the curated list below collapses them into
     one row. */
 const HELP_OPEN_ROW: HelpRow = {
   id: "help-open-project",
@@ -373,7 +385,7 @@ const HELP_OPEN_ROW: HelpRow = {
   hint: { en: OPEN_SLUGS, es: OPEN_SLUGS },
 };
 
-/** The curated 8-row overview shown by plain `help` and the cheat-sheet
+/** The curated 9-row list shown by plain `help` and the cheat-sheet
     card, in this exact order — resolved once here so both consumers can
     never drift. Every other typable command (stack, ls, cat about.md, lang,
     crt) stays out of this list but still works in the palette and
@@ -383,6 +395,7 @@ export const SHELL_HELP_ROWS: HelpRow[] = [
   commandById("shell-whoami"),
   commandById("shell-projects"),
   HELP_OPEN_ROW,
+  commandById("toggle-overview"),
   commandById("shell-contact"),
   commandById("shell-sudo-hire-me"),
   commandById("shell-neofetch"),

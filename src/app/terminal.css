@@ -1,479 +1,86 @@
 /* ============================================================
-   /proto — "dev mode" TUI skin (prototype, inspired by
-   gentlemanprogramming.com/dev). Scoped under .proto-root so it
-   never touches the incumbent pixel-art site.
+   The home: Alejandro's niri desktop ("Rosé Room"). Tokens hang from
+   html:has(.proto-root) so nothing here reaches the /pixel route.
+
+   Colour roles: accent is focus and active state only, iris is the
+   decorative accent, foam is information and success, gold is light and
+   warnings, love is danger. pine never carries text.
    ============================================================ */
 
-.proto-root {
-  --tbg: #131017;
-  --tpanel: #191420;
-  --tpanel-2: #201828;
-  --tbar: #16111d;
-  --tborder: #382e45;
-  --tborder-bright: #584872;
-  --ttext: #eae3f0;
-  --tdim: #a99dbb;
-  --tfaint: #8b7fa6;
-  --trose: #ff9ec7;
-  --trose-soft: #ffc4dc;
-  --tcyan: #7ce8d8;
-  --tgreen: #9fe8a8;
-  --tpeach: #ffd6a5;
-  --tpurple: #c4b5fd;
-  --tmono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --tpixel: var(--font-press-start), var(--font-jetbrains), monospace;
+html:has(.proto-root) {
+  --base: #191724;
+  --mantle: #1f1d2e;
+  --surface: #26233a;
+  --overlay: #403d52;
+  --text: #e0def4;
+  --muted: #908caa;
+  --accent: #ebbcba;
+  --iris: #c4a7e7;
+  --foam: #9ccfd8;
+  --gold: #f6c177;
+  --love: #eb6f92;
+  --pine: #31748f;
 
-  position: relative;
-  min-height: 100dvh;
-  background: var(--tbg);
-  color: var(--ttext);
-  font-family: var(--tmono);
-  font-size: 16px;
-  line-height: 1.65;
-}
+  --mono: var(--font-iosevka), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: var(--font-atkinson), system-ui, sans-serif;
 
-/* Konami easter egg: amber phosphor palette, session-only (no persistence).
-   Overrides the same custom properties every other rule reads from, so the
-   whole page recolors without touching component CSS. Every override keeps
-   ≥4.5:1 contrast against --tbg. */
-.proto-root.is-overdrive {
-  --ttext: #ffcf8a;
-  --tdim: #cc9a5c;
-  --tfaint: #b8814a;
-  --trose: #ffb454;
-  --trose-soft: #ffd9a0;
-  --tcyan: #ff8c42;
-  --tgreen: #ffcc66;
-  --tpeach: #ffa500;
-  --tpurple: #ff7f50;
-}
+  --gap: 8px;
+  --radius: 8px;
+  --bar: 36px;
+  --hairline: 1px solid var(--overlay);
+  --move: 100ms cubic-bezier(0.215, 0.61, 0.355, 1);
 
-/* A11y + language meta rows: these rows scroll away with content. */
-.proto-root ::selection {
-  background: var(--trose);
-  color: var(--tbg);
-}
-
-.proto-root :focus-visible {
-  outline: 2px solid var(--tcyan);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-/* Thin dark scrollbar so the page chrome stays in-world. */
-.proto-scrollroot {
-  scrollbar-color: var(--tborder-bright) var(--tbg);
+  background: var(--base);
+  scroll-behavior: auto;
+  scrollbar-color: var(--overlay) var(--base);
   scrollbar-width: thin;
 }
 
-.proto-scrollroot::-webkit-scrollbar {
-  width: 10px;
-}
-
-.proto-scrollroot::-webkit-scrollbar-track {
-  background: var(--tbg);
-}
-
-.proto-scrollroot::-webkit-scrollbar-thumb {
-  background: var(--tborder-bright);
-  border: 2px solid var(--tbg);
-  border-radius: 6px;
-}
-
-/* CRT scanlines + vignette. Purely decorative, static (no flicker) outside
-   overdrive. Strength lives in custom properties so overdrive can turn them
-   up without duplicating the gradients. */
-.proto-scanlines {
-  --scan-vignette: 0.42;
-  --scan-line: 0.16;
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  background:
-    radial-gradient(ellipse at center, transparent 58%, rgba(6, 4, 10, var(--scan-vignette)) 100%),
-    repeating-linear-gradient(0deg, rgba(4, 2, 8, var(--scan-line)) 0 1px, transparent 1px 3px);
-}
-
-@media (max-width: 640px) {
-  .proto-scanlines {
-    --scan-vignette: 0.3;
-    --scan-line: 0.1;
-  }
-}
-
-/* Overdrive forces scanlines on (even if the visitor turned CRT off) and
-   turns them up. */
-.proto-root.is-overdrive .proto-scanlines {
-  --scan-vignette: 0.6;
-  --scan-line: 0.26;
-  opacity: 0.97;
-}
-
-.proto-root.is-overdrive .proto-scanlines.is-off {
-  display: block;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .proto-root.is-overdrive .proto-scanlines {
-    animation: proto-overdrive-flicker 6s ease-in-out infinite;
-  }
-}
-
-/* ±3% around the 0.97 baseline set above. */
-@keyframes proto-overdrive-flicker {
-  0%,
-  100% {
-    opacity: 0.97;
-  }
-
-  40% {
-    opacity: 1;
-  }
-
-  70% {
-    opacity: 0.94;
-  }
-}
-
-/* ---------------- fixed chrome: terminal-window title bar ---------------- */
-
-.proto-topbar {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 80;
-  display: flex;
-  align-items: stretch;
-  gap: 0.9rem;
-  height: 3.1rem;
-  border-bottom: 1px solid var(--tborder);
-  background: rgba(19, 16, 23, 0.92);
-  backdrop-filter: blur(6px);
-  padding: 0 1rem;
-}
-
-.proto-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.05rem;
-  flex: none;
-  color: var(--trose);
-  font-weight: 700;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-.proto-brand .proto-brand-path {
-  color: var(--tcyan);
-}
-
-.proto-brand-cursor {
-  width: 0.45em;
-  height: 1em;
-  margin-left: 0.4em;
-}
-
-/* Attached terminal tabs: the active one merges into the bar. */
-.proto-tabs {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.3rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  min-width: 0;
-  max-width: 60%;
-}
-
-.proto-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.proto-tab {
+.proto-root {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.42rem;
-  flex: none;
-  margin-bottom: -1px;
-  border: 1px solid transparent;
-  border-bottom: none;
-  border-radius: 9px 9px 0 0;
-  padding: 0.42rem 0.8rem 0.62rem;
-  color: var(--tdim);
-  font-size: 0.78rem;
-  white-space: nowrap;
-  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+  min-height: 100dvh;
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
 }
 
-/* Keycap styling — the tab numbers double as the 0-5 keyboard shortcuts. */
-.proto-tab-index {
-  color: var(--tfaint);
-  font-size: 0.68rem;
-  line-height: 1.4;
-  border: 1px solid var(--tborder);
-  border-radius: 3px;
-  padding: 0 0.32em;
-  box-shadow: 1px 1px 0 var(--tborder);
-  transition: color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+/* Overdrive: amber phosphor, session only. Every value keeps at least 4.5:1
+   on the base colour. */
+.proto-root.is-overdrive {
+  --text: #ffd9a0;
+  --muted: #c9985f;
+  --accent: #ffb454;
+  --iris: #ff9d5c;
+  --foam: #ffcc66;
+  --gold: #ffa500;
+  --overlay: #5a4330;
 }
 
-.proto-tab-icon {
-  font-size: 0.82rem;
-  flex: none;
+.proto-root ::selection {
+  background: var(--overlay);
+  color: var(--text);
 }
 
-.proto-tab:hover {
-  color: var(--ttext);
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.06);
+.proto-root :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
 }
 
-.proto-tab.is-active {
-  background: var(--tpanel);
-  border-color: var(--tborder);
-  box-shadow:
-    inset 0 2px 0 var(--tab-accent),
-    0 -4px 22px color-mix(in srgb, var(--tab-accent) 16%, transparent);
-  color: var(--ttext);
-}
-
-.proto-tab.is-active .proto-tab-index,
-.proto-tab.is-active .proto-tab-icon {
-  color: var(--tab-accent);
-}
-
-.proto-tab.is-active .proto-tab-index {
-  border-color: color-mix(in srgb, var(--tab-accent) 55%, var(--tborder));
-  box-shadow: 1px 1px 0 var(--tab-accent);
-}
-
-.proto-tab.is-active .proto-tab-label {
-  text-shadow: 0 0 14px color-mix(in srgb, var(--tab-accent) 55%, transparent);
-}
-
-.proto-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-  flex: none;
-}
-
-/* Mobile-only sections toggle — revealed in the ≤720px block below. */
-.proto-mobile-nav-btn {
-  display: none;
-  flex: none;
-}
-
-.proto-chip-btn {
-  border: 1px solid var(--tborder);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--tdim);
-  font-family: var(--tmono);
-  font-size: 0.72rem;
-  padding: 0.24rem 0.5rem;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
-}
-
-.proto-chip-btn:hover {
-  color: var(--ttext);
-  border-color: var(--tborder-bright);
-}
-
-.proto-lang-active {
-  color: var(--trose);
-  font-weight: 700;
-}
-
-.proto-lang-sep {
-  color: var(--tfaint);
-  margin: 0 0.15rem;
-}
-
-/* Window controls — every one does something real. */
-.proto-winctl {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--tborder);
-}
-
-.proto-winctl button,
-.proto-winctl .proto-winctl-close {
-  display: grid;
-  place-items: center;
-  width: 1.7rem;
-  height: 1.7rem;
-  border: 1px solid var(--tborder);
-  border-radius: 5px;
-  background: transparent;
-  color: var(--tdim);
-  font-size: 0.78rem;
-  cursor: pointer;
-  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
-}
-
-.proto-winctl button:hover,
-.proto-winctl .proto-winctl-close:hover {
-  color: var(--ttext);
-  border-color: var(--tborder-bright);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.proto-winctl button.is-on {
-  color: var(--tcyan);
-  border-color: color-mix(in srgb, var(--tcyan) 45%, var(--tborder));
-}
-
-.proto-winctl .proto-winctl-close:hover {
-  background: var(--trose);
-  border-color: var(--trose);
-  color: var(--tbg);
-}
-
-.proto-statusbar {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  border-top: 1px solid var(--tborder);
-  background: var(--tbar);
-  padding: 0.4rem 1rem;
-  font-size: 0.75rem;
-  color: var(--tdim);
-}
-
-.proto-cwd {
-  color: var(--tcyan);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.proto-branch {
-  color: var(--trose);
-  white-space: nowrap;
-}
-
-.proto-status-right {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  white-space: nowrap;
-}
-
-.proto-progress {
-  color: var(--tfaint);
-  font-variant-numeric: tabular-nums;
-}
-
-.proto-progress .proto-progress-bar {
-  color: var(--trose);
-}
-
-.proto-scroll-hint {
-  color: var(--tfaint);
-}
-
-/* Amber badge shown in the status bar while overdrive is on. Uses the same
-   --trose/--tbg pair as the rest of the chrome, so it recolors for free. */
-.proto-overdrive-badge {
-  color: var(--tbg);
-  background: var(--trose);
-  border-radius: 3px;
-  padding: 0.05rem 0.4rem;
-  font-size: 0.72em;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-
-.proto-keys-hint {
-  color: var(--tfaint);
-}
-
-.proto-keys-hint-narrow {
-  display: none;
-}
-
-.proto-scanlines.is-off {
-  display: none;
-}
-
-/* ---------------- main column ---------------- */
-
-.proto-main {
-  margin: 0 auto;
-  max-width: 66rem;
-  padding: 6.5rem 1.25rem 7rem;
-  display: grid;
-  gap: 6.5rem;
-}
-
-/* Grid blowout guard: pre-formatted tree lines and long tokens must not
-   inflate the track's min-content past the viewport. */
-.proto-main > *,
-.proto-hero-grid > *,
-.proto-contact-grid > * {
-  min-width: 0;
-}
-
-.proto-section {
-  scroll-margin-top: 5.5rem;
-}
-
-@media (max-width: 640px) {
-  .proto-main {
-    gap: 4.75rem;
-    padding-top: 5.5rem;
-  }
-}
-
-/* ---------------- command line ---------------- */
-
-.cmd-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.55rem;
-  font-size: clamp(0.85rem, 1.6vw, 0.98rem);
-  margin-bottom: 1.1rem;
-}
-
-.cmd-prompt {
-  color: var(--trose);
-  font-weight: 700;
-  flex: none;
-}
-
-.cmd-path {
-  color: var(--tfaint);
-}
-
-.cmd-text {
-  color: var(--tcyan);
-  min-height: 1.3em;
-  word-break: break-word;
-}
-
-.cmd-comment {
-  color: var(--tfaint);
-  font-size: 0.8em;
+.arch-glyph {
+  font-family: var(--mono);
+  color: var(--iris);
 }
 
 .cursor-block {
   display: inline-block;
   width: 0.55em;
   height: 1.05em;
-  margin-left: 0.15em;
+  margin-left: 0.3em;
   vertical-align: text-bottom;
-  background: var(--trose);
+  background: var(--accent);
   animation: proto-blink 1.05s steps(2, jump-none) infinite;
 }
 
@@ -489,1345 +96,1129 @@
   }
 }
 
-/* ---------------- TUI window ---------------- */
+/* CRT scanlines, off by default. */
+.proto-scanlines {
+  --scan-vignette: 0.35;
+  --scan-line: 0.16;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background:
+    radial-gradient(ellipse at center, transparent 58%, rgba(16, 14, 24, var(--scan-vignette)) 100%),
+    repeating-linear-gradient(0deg, rgba(16, 14, 24, var(--scan-line)) 0 1px, transparent 1px 3px);
+}
+
+.proto-scanlines.is-off {
+  display: none;
+}
+
+/* Overdrive turns them up, even if the visitor had them off. */
+.proto-root.is-overdrive .proto-scanlines {
+  --scan-vignette: 0.55;
+  --scan-line: 0.24;
+  display: block;
+}
+
+/* ---------------- bar ---------------- */
+
+.bar {
+  position: fixed;
+  inset: var(--gap) var(--gap) auto;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--gap);
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.bar-island {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  height: var(--bar);
+  padding: 0 4px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--base) 88%, transparent);
+  backdrop-filter: blur(16px);
+  pointer-events: auto;
+}
+
+.bar-controls {
+  justify-self: end;
+}
+
+.bar-clock {
+  padding: 0 16px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar-clock:empty {
+  visibility: hidden;
+}
+
+.bar-clock-date {
+  color: var(--muted);
+}
+
+.bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--move), background var(--move);
+}
+
+.bar-btn:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.bar-btn[aria-pressed="true"] {
+  color: var(--foam);
+}
+
+.bar-btn.is-close:hover {
+  color: var(--love);
+}
+
+.bar-btn .arch-glyph {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.bar-lang {
+  gap: 6px;
+}
+
+.bar-lang [data-on] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.proto-overdrive-badge {
+  padding: 0 8px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Workspaces. The pill's edges are registered lengths, so each one can move
+   at its own speed. */
+@property --pill-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --pill-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 999px;
+}
+
+.ws {
+  position: relative;
+  display: flex;
+}
+
+.ws-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  color: var(--muted);
+  transition: color var(--move);
+}
+
+.ws-item:hover {
+  color: var(--text);
+}
+
+.ws-label {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .ws-label {
+    display: inline;
+  }
+}
+
+.ws-pill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  background: var(--accent);
+  clip-path: inset(0 var(--pill-right) 0 var(--pill-left) round 14px);
+  transition:
+    --pill-left 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    --pill-right 110ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ws-pill[data-toward="left"] {
+  transition:
+    --pill-left 110ms cubic-bezier(0.16, 1, 0.3, 1),
+    --pill-right 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ws-pill .ws-item {
+  color: var(--base);
+}
+
+/* ---------------- workspaces and windows ---------------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  min-height: 100dvh;
+  padding: calc(var(--bar) + var(--gap) * 2) max(var(--gap), calc((100% - 1424px) / 2)) var(--gap);
+  background: var(--base);
+}
+
+.workspace:focus {
+  outline: none;
+}
+
+.workspace > * {
+  grid-column: span 12;
+  min-width: 0;
+}
 
 .tui-window {
-  border: 1px solid var(--tborder);
-  border-radius: 10px;
-  background: var(--tpanel);
-  box-shadow: 0 18px 44px rgba(4, 2, 8, 0.5);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 2px solid var(--overlay);
+  border-radius: var(--radius);
+  background: var(--base);
   overflow: hidden;
+  transition: border-color var(--move);
+}
+
+.tui-window[data-focused] {
+  border-color: var(--accent);
 }
 
 .tui-titlebar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  border-bottom: 1px solid var(--tborder);
-  background: var(--tpanel-2);
-  padding: 0.5rem 0.85rem;
-}
-
-.tui-dots {
-  display: flex;
-  gap: 0.35rem;
   flex: none;
+  min-height: 30px;
+  padding: 0 12px;
+  background: var(--mantle);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
 }
 
-.tui-dots span {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--trose);
-}
-
-.tui-dots span:nth-child(2) {
-  background: var(--tcyan);
-}
-
-.tui-dots span:nth-child(3) {
-  background: var(--tpurple);
+.tui-window[data-focused] > .tui-titlebar {
+  color: var(--text);
 }
 
 .tui-title {
-  color: var(--tfaint);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.proto-titlebar-flag {
-  width: 20px;
-  height: 13px;
 }
 
 .tui-body {
-  padding: 1.15rem 1.25rem;
+  flex: 1;
+  padding: 16px 20px 20px;
 }
 
-@media (max-width: 640px) {
-  .tui-body {
-    padding: 0.95rem;
-  }
+.tui-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* ---------------- hero ---------------- */
-
-.proto-hero-grid {
-  display: grid;
-  gap: 2.5rem;
+.ws-strip-body {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-block: 12px;
 }
 
-@media (min-width: 900px) {
-  .proto-hero-grid {
-    grid-template-columns: 1.15fr 0.85fr;
-  }
+.ws-strip-body .cmd-line {
+  margin: 0;
 }
 
-.proto-hero-name {
-  position: relative;
-  font-family: var(--tpixel);
+.ws-strip-note {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.cmd-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 9px;
+  margin-bottom: 16px;
+  font-family: var(--mono);
+  font-size: 16px;
   font-weight: 400;
-  font-size: clamp(1.35rem, 4.4vw, 2.6rem);
-  line-height: 1.35;
-  letter-spacing: 0.01em;
-  color: var(--ttext);
-  margin: 0.35rem 0 0;
-  /* Parked "unpainted" until the power-on sequence raster-reveals it. Text
-     stays in the DOM and readable by assistive tech the whole time — only
-     the paint is clipped. */
-  clip-path: inset(0 0 100% 0);
 }
 
-.proto-hero-name.is-decoded {
-  clip-path: inset(0 0 0% 0);
-}
-
-.proto-hero-name .accent {
-  color: var(--trose);
-}
-
-/* CRT scanline that sweeps down with the name's raster reveal. */
-.proto-hero-name-scan {
-  position: absolute;
-  left: -4px;
-  right: -4px;
-  top: 0;
-  height: 2px;
-  background: var(--trose-soft);
-  box-shadow: 0 0 6px 2px var(--trose-soft);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.proto-hero-role {
-  margin-top: 1.1rem;
-  color: var(--tcyan);
-  font-size: clamp(1rem, 2.2vw, 1.25rem);
-  font-weight: 600;
-}
-
-.proto-hero-headline {
-  font-family: var(--tmono);
-  margin-top: 0.9rem;
-  margin-bottom: 0.4rem;
-  max-width: 34rem;
-  color: var(--ttext);
-  font-size: clamp(1.05rem, 3.2vw, 1.45rem);
-  line-height: 1.3;
+.cmd-prompt {
+  flex: none;
+  color: var(--iris);
   font-weight: 700;
 }
 
-.proto-hero-desc {
-  margin-top: 1rem;
-  max-width: 34rem;
-  color: var(--tdim);
-}
-
-/* neofetch-style quick facts */
-.proto-sysinfo {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 1.6rem;
-  font-size: 0.85rem;
-}
-
-.sysinfo-row {
-  display: grid;
-  grid-template-columns: 6.2rem 1fr;
-  gap: 0.9rem;
-  align-items: baseline;
-}
-
-.sysinfo-key {
-  color: var(--trose);
-  font-weight: 600;
-}
-
-.sysinfo-key::before {
-  content: "▪ ";
-  color: var(--tfaint);
-}
-
-.sysinfo-val {
-  color: var(--tdim);
-}
-
-.proto-flag {
-  display: inline-block;
-  width: 24px;
-  height: 16px;
-  border-radius: 2px;
-  outline: 1px solid var(--tborder-bright);
-  outline-offset: 0;
-  flex: none;
-}
-
-.proto-cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  margin-top: 1.8rem;
-}
-
-.bracket-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--tborder-bright);
-  border-radius: 6px;
-  background: var(--tpanel-2);
-  color: var(--tcyan);
-  font-family: var(--tmono);
-  font-size: 0.88rem;
-  font-weight: 600;
-  padding: 0.6rem 0.95rem;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms ease;
-}
-
-.bracket-btn .bracket {
-  color: var(--tfaint);
-  transition: color 140ms ease;
-}
-
-.bracket-btn:hover {
-  background: var(--trose);
-  border-color: var(--trose);
-  color: var(--tbg);
-  transform: translateY(-1px);
-}
-
-.bracket-btn:hover .bracket {
-  color: var(--tbg);
-}
-
-.bracket-btn.is-ghost {
-  color: var(--trose-soft);
-}
-
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border: 1px solid var(--tborder-bright);
-  border-radius: 6px;
-  background: var(--tpanel-2);
-  color: var(--tdim);
-  font-size: 1.05rem;
-  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
-}
-
-.icon-btn:hover {
-  color: var(--trose);
-  border-color: var(--trose);
-  background: rgba(255, 158, 199, 0.08);
-}
-
-/* live status line — tmux-style bar under the CTAs, left group and right
-   group instead of one run of text, so a separator can never start a
-   wrapped line. */
-.proto-hero-status {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 1rem;
-  row-gap: 0.2rem;
-  margin-top: 1rem;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--tborder);
-  border-radius: 4px;
-  background: var(--tpanel);
-  color: var(--tdim);
-  font-family: var(--tmono);
-  font-size: 0.78rem;
-}
-
-.proto-hero-status-group {
-  display: inline-flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* Both the commit and proof summary must wrap inside the bar at text zoom. */
-.proto-hero-status-group:last-child {
-  display: inline;
-}
-
-
-.proto-hero-status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--tgreen);
-  flex: none;
-  align-self: center;
-  animation: proto-blink 1.2s steps(2, jump-none) infinite;
-}
-
-.proto-hero-status-segment {
+.cmd-text {
+  min-height: 1.55em;
+  color: var(--foam);
   overflow-wrap: anywhere;
 }
 
-.proto-hero-status-sep {
-  color: var(--tfaint);
+.cmd-comment {
+  color: var(--muted);
+  font-size: 14px;
 }
 
-/* portrait window */
+/* ---------------- controls ---------------- */
 
-.proto-portrait-frame {
-  position: relative;
-  border-bottom: 1px solid var(--tborder);
-  background: #0d0a11;
-  overflow: hidden;
-}
-
-.proto-portrait-img {
-  display: block;
-  width: 100%;
-  height: clamp(15rem, 34vw, 21rem);
-  object-fit: cover;
-  object-position: center 30%;
-  image-rendering: pixelated;
-  background: #0d0a11;
-  /* Parked "undecoded" until the tile overlay fades and reveals it. */
-  filter: blur(6px) saturate(0) contrast(1.3);
-}
-
-.proto-portrait-frame.is-decoded .proto-portrait-img {
-  filter: none;
-}
-
-/* 12×12 color-tile overlay standing in for the portrait until it decodes. */
-.proto-portrait-tiles {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(12, 1fr);
-  pointer-events: none;
-}
-
-.proto-portrait-frame.is-decoded .proto-portrait-tiles {
-  display: none;
-}
-
-/* Viewfinder corners: the pixel viewer is "live". */
-.proto-scan-corners span {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--tcyan);
-  opacity: 0.85;
-}
-
-.proto-scan-corners span:nth-child(1) {
-  top: 8px;
-  left: 8px;
-  border-right: none;
-  border-bottom: none;
-}
-
-.proto-scan-corners span:nth-child(2) {
-  top: 8px;
-  right: 8px;
-  border-left: none;
-  border-bottom: none;
-}
-
-.proto-scan-corners span:nth-child(3) {
-  bottom: 8px;
-  left: 8px;
-  border-right: none;
-  border-top: none;
-}
-
-.proto-scan-corners span:nth-child(4) {
-  bottom: 8px;
-  right: 8px;
-  border-left: none;
-  border-top: none;
-}
-
-/* Slow CRT sweep across the portrait. */
-.proto-portrait-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 34%;
-  background: linear-gradient(180deg, transparent, rgba(124, 232, 216, 0.06) 55%, rgba(124, 232, 216, 0.14));
-  animation: proto-sweep 5.6s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes proto-sweep {
-  0% {
-    transform: translateY(-110%);
-  }
-
-  100% {
-    transform: translateY(320%);
-  }
-}
-
-/* ---------------- about ---------------- */
-
-.proto-prose {
-  display: grid;
-  gap: 1rem;
-  color: var(--tdim);
-  max-width: 46rem;
-}
-
-.proto-prose strong {
-  color: var(--ttext);
-}
-
-.proto-log {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1.4rem;
-}
-
-.proto-log-line {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.8rem;
-  align-items: baseline;
-  border: 1px solid var(--tborder);
-  border-radius: 8px;
-  background: var(--tpanel-2);
-  padding: 0.7rem 0.9rem;
-}
-
-.proto-log-badge {
-  color: var(--tgreen);
-  font-weight: 700;
-  flex: none;
-}
-
-.proto-log-title {
-  color: var(--ttext);
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background var(--move), border-color var(--move), color var(--move);
 }
 
-.proto-log-detail {
+.btn:hover {
+  background: var(--overlay);
+}
+
+.btn.is-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--base);
+}
+
+.btn.is-primary:hover {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+.btn.is-icon {
+  width: 38px;
+  padding: 0;
+  font-size: 17px;
+}
+
+.proto-chip-btn {
+  padding: 1px 10px;
+  border: var(--hairline);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--move), background var(--move);
+}
+
+.proto-chip-btn:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.text-link {
+  color: var(--iris);
+  font-family: var(--mono);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--overlay);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--move);
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------------- 0 · whoami ---------------- */
+
+.hero-id-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-name {
+  font-family: var(--mono);
+  font-size: clamp(2.6rem, 11vw, 3.75rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.hero-name span {
   display: block;
-  margin-top: 0.2rem;
-  color: var(--tfaint);
-  font-size: 0.85rem;
+  color: var(--iris);
 }
 
-/* ---------------- stack tree ---------------- */
-
-.proto-tree {
-  font-size: clamp(0.82rem, 1.7vw, 0.92rem);
-  line-height: 1.75;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
+.hero-role {
+  margin-top: 16px;
+  color: var(--foam);
+  font-family: var(--mono);
+  font-size: 16px;
 }
 
-.tree-line {
-  white-space: pre;
+.hero-headline {
+  margin-top: 20px;
+  font-size: clamp(1.2rem, 5vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
-.tree-branch {
-  color: var(--tborder-bright);
+.hero-desc {
+  margin-top: 8px;
+  max-width: 34rem;
 }
 
-.tree-dir {
-  color: var(--trose);
-  font-weight: 700;
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  margin-top: 20px;
 }
 
-.tree-dir-comment {
-  color: var(--tfaint);
-  font-size: 0.85em;
-  margin-left: 0.6rem;
+.hero-facts {
+  display: grid;
+  gap: 6px;
+  margin: 24px 0 0;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.4;
 }
 
-.tree-file {
-  color: var(--ttext);
+.hero-facts > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 12px;
 }
 
-.tree-file:hover {
-  color: var(--tcyan);
+.hero-facts dt {
+  color: var(--iris);
 }
 
-/* ---------------- about: git-log trajectory ---------------- */
+.hero-facts dd {
+  margin: 0;
+}
 
-/* bright scanline that flashes while the panel powers on */
-.proto-flash {
+.proto-hero-status {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: var(--hairline);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.proto-hero-status-group {
+  display: block;
+}
+
+.proto-hero-status-dot,
+.proto-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: var(--foam);
+}
+
+.hero-room {
+  background: #100e18;
+}
+
+.hero-room-scene {
+  position: relative;
+}
+
+/* Things in the room that lead somewhere, placed over the drawing. */
+.room-spot {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(
-    180deg,
-    transparent 46%,
-    rgba(124, 232, 216, 0.35) 50%,
-    transparent 54%
-  );
+  border-radius: var(--radius);
+}
+
+.room-spot span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 3px 11px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  white-space: nowrap;
   opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity var(--move), transform var(--move);
   pointer-events: none;
+}
+
+@media (hover: hover) {
+  .room-spot:hover span {
+    opacity: 1;
+    transform: translate(-50%, -4px);
+  }
+}
+
+.room-spot.is-shelf {
+  inset: 29% 74% 32% 8%;
+}
+
+.room-spot.is-screens {
+  inset: 18% 21% 55% 52%;
+}
+
+.room-spot.is-poster {
+  inset: 10% 52% 73% 40.5%;
+}
+
+.room-spot.is-window {
+  inset: 17% 61% 59% 26%;
+}
+
+.room-spot.is-penguin {
+  inset: 65% 25% 19% 62%;
+}
+
+.room-spot.is-cat {
+  inset: 69% 47% 22% 41%;
+}
+
+.hero-room-foot {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 10px 16px;
+  border-top: var(--hairline);
+  background: var(--base);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.hero-room-keys {
+  display: none;
+  gap: 16px;
+}
+
+@media (hover: hover) {
+  .hero-room-keys {
+    display: flex;
+  }
+}
+
+.hero-room-keys kbd {
+  padding: 1px 7px;
+  border: var(--hairline);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: inherit;
+}
+
+/* Stacked, the room goes first: it is the opening shot on a phone too. */
+@media (max-width: 999px) {
+  .hero-room {
+    order: -1;
+  }
+}
+
+@media (min-width: 1000px) {
+  /* The room keeps whole multiples of its 320 px, so every pixel stays square. */
+  .ws-hero {
+    --room: 640px;
+    grid-template-columns: minmax(0, 1fr) calc(var(--room) + 4px);
+    grid-template-rows: minmax(auto, min(56rem, 100dvh - var(--bar) - var(--gap) * 3));
+    align-content: center;
+  }
+
+  .ws-hero > * {
+    grid-column: auto;
+  }
+
+  .hero-facts {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+}
+
+@media (min-width: 1400px) and (min-height: 840px) {
+  .ws-hero {
+    --room: 960px;
+  }
+}
+
+/* The bar already shows the clock on wide screens. */
+@media (min-width: 720px) {
+  .proto-hero-status .proto-hero-status-segment:has(time) {
+    display: none;
+  }
+
+  .proto-hero-status .proto-hero-status-segment:has(time) + .proto-hero-status-segment .proto-hero-status-sep {
+    display: none;
+  }
+}
+
+/* ---------------- 1 · about ---------------- */
+
+.proto-flag {
+  width: 21px;
+  height: 14px;
+  margin-left: auto;
+  border-radius: 2px;
+}
+
+.about-portrait img {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  object-fit: cover;
+  object-position: 50% 30%;
+  image-rendering: pixelated;
+}
+
+.about-body {
+  display: flex;
+  flex-direction: column;
 }
 
 .proto-about-lede {
-  color: var(--ttext);
-  font-size: 0.95rem;
+  max-width: 40rem;
+  font-size: clamp(1.45rem, 6vw, 2rem);
   font-weight: 600;
-  max-width: 42rem;
-  border-left: 2px solid var(--trose);
-  padding-left: 0.8rem;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .proto-glog {
-  display: grid;
-  margin-top: 1.5rem;
+  margin-top: 28px;
 }
 
 .glog-row {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: 32px minmax(0, 40rem);
+  gap: 16px;
 }
 
 .glog-rail {
-  position: relative;
   display: flex;
-  justify-content: center;
-  width: 30px;
-  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
 }
 
 .glog-node {
-  width: 28px;
-  height: 28px;
-  margin-top: 0.2rem;
-  flex: none;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--node) 55%, var(--tborder));
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--node) 10%, var(--tpanel-2));
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--node);
-  font-size: 0.82rem;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--node) 25%, transparent);
-  transition: box-shadow 160ms ease, transform 160ms ease;
-}
-
-.glog-row:hover .glog-node {
-  transform: translateY(-1px);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--node) 45%, transparent);
 }
 
 .glog-line {
-  position: absolute;
-  top: 2rem;
-  bottom: -0.4rem;
-  width: 2px;
-  background: linear-gradient(180deg, var(--tborder-bright), var(--tborder));
+  flex: 1;
+  width: 1px;
+  background: var(--overlay);
 }
 
 .glog-title {
   display: block;
-  margin-top: 0.3rem;
-  color: var(--ttext);
-  font-weight: 700;
+  padding-top: 3px;
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .glog-detail {
   display: block;
-  margin-top: 0.15rem;
-  padding-bottom: 1.1rem;
-  color: var(--tfaint);
-  font-size: 0.84rem;
+  margin-top: 4px;
+  padding-bottom: 28px;
+  font-size: 17px;
 }
 
-.glog-row:last-child .glog-detail {
-  padding-bottom: 0;
+.loja-clock,
+.about-stats {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 15px;
 }
 
-.proto-about-chips {
+.loja-clock {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  padding-top: 1.2rem;
-  border-top: 1px dashed var(--tborder);
+  flex-direction: column;
+  justify-content: center;
 }
 
-/* closing wc -l line: real counts, terminal voice */
-.proto-about-stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.9rem;
-  margin-top: 1.3rem;
-  font-size: 0.82rem;
+.loja-clock-time {
+  margin-bottom: 12px;
+  color: var(--iris);
+  font-size: clamp(4rem, 20vw, 6.5rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
-.proto-about-stats-cmd::before {
+.loja-clock-yours {
+  color: var(--text);
+}
+
+.about-stats-cmd {
+  color: var(--foam);
+}
+
+.about-stats-cmd::before {
   content: "$ ";
-  color: var(--trose);
-  font-weight: 700;
+  color: var(--iris);
 }
 
-.proto-about-stats-cmd {
-  color: var(--tcyan);
+.about-stats ul {
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
 }
 
-.proto-about-stats-out {
-  color: var(--tfaint);
-}
-
-/* Client-only GitHub signal line, appended under the stats row once (if) it
-   resolves — min-height reserves its space so nothing jumps on arrival. */
-.proto-about-github {
-  min-height: 1.1em;
-  margin-top: 0.3rem;
-  font-size: 0.82rem;
-}
-
-.proto-about-github-out {
-  color: var(--tfaint);
-}
-
-/* ---------------- stack: gentle-ai callout ---------------- */
-
-.proto-stack-featured {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--trose) 45%, var(--tborder));
-  border-radius: 8px;
-  background:
-    linear-gradient(90deg, rgba(255, 158, 199, 0.1), rgba(255, 158, 199, 0.02) 55%, transparent),
-    var(--tpanel-2);
-  padding: 0.85rem 1rem;
-  margin-bottom: 1.6rem;
-  overflow: hidden;
-}
-
-.proto-stack-featured-icon {
-  flex: none;
-  color: var(--trose);
-  font-size: 1.3rem;
-  filter: drop-shadow(0 0 8px rgba(255, 158, 199, 0.5));
-}
-
-.proto-stack-featured-name {
-  display: block;
-  color: var(--trose);
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.proto-stack-featured-pulse {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--trose), transparent);
-  animation: proto-pulse-slide 3.2s ease-in-out infinite;
-}
-
-@keyframes proto-pulse-slide {
-  0%,
-  100% {
-    transform: translateX(-40%);
-    opacity: 0.4;
-  }
-
-  50% {
-    transform: translateX(40%);
-    opacity: 1;
-  }
-}
-
-/* ---------------- stack: visual tiles ---------------- */
-
-.proto-stack-group {
-  margin-bottom: 1.5rem;
-}
-
-.proto-stack-group:last-child {
-  margin-bottom: 0;
-}
-
-.proto-stack-dir {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-  margin-bottom: 0.7rem;
-  white-space: pre;
-}
-
-.proto-stack-tiles {
+.about-stats li {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.6rem;
-  margin-left: 1.7rem;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  gap: 1.5ch;
 }
 
-/* Hovering the directory line reads as "focused" — color-only for every
-   hover-capable device, plus a blinking cursor once motion is allowed. */
-@media (hover: hover) {
-  .proto-stack-group:hover .tree-dir {
-    color: var(--tcyan);
+.about-stats li span {
+  color: var(--iris);
+  text-align: right;
+}
+
+/* Holds the line's place until GitHub answers. */
+.proto-about-github {
+  min-height: 1.55em;
+}
+
+@media (min-width: 1000px) {
+  .ws-about {
+    grid-template-rows: 1fr auto;
+  }
+
+  .ws-about > .about-portrait {
+    grid-column: span 5;
+    grid-row: span 2;
+  }
+
+  .ws-about > :nth-child(2) {
+    grid-column: span 7;
+  }
+
+  .ws-about > :nth-child(3) {
+    grid-column: span 3;
+  }
+
+  .ws-about > :nth-child(4) {
+    grid-column: span 4;
+  }
+
+  .about-portrait img {
+    height: 0;
   }
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .proto-stack-group:hover .tree-dir::after {
-    content: "";
-    display: inline-block;
-    width: 0.5em;
-    height: 0.95em;
-    margin-left: 0.15em;
-    vertical-align: text-bottom;
-    background: var(--tcyan);
-    animation: proto-blink 1.05s steps(2, jump-none) infinite;
-  }
+/* ---------------- 2 · stack ---------------- */
+
+.stack-core {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 9px;
+  font-family: var(--mono);
+  font-size: 15px;
 }
 
-.stack-tile {
+.stack-core svg {
+  color: var(--gold);
+}
+
+.stack-core span {
+  color: var(--muted);
+}
+
+.tree-dir {
+  color: var(--iris);
+  font-weight: 600;
+}
+
+.stack-toggle {
+  margin-left: auto;
+}
+
+.stack-subtitle {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.stack-items {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 16px;
+}
+
+.stack-items li {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  border: 1px solid var(--tborder);
-  border-radius: 6px;
-  background: var(--tpanel-2);
-  padding: 0.55rem 0.7rem;
-  font-size: 0.8rem;
-  color: var(--ttext);
+  gap: 11px;
+  margin-inline: -8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background var(--move);
 }
 
-/* Color-only feedback for hover-capable devices, motion or not. */
-@media (hover: hover) {
-  .stack-tile:hover {
-    border-color: var(--tcyan);
-  }
+.stack-items li:hover {
+  background: var(--surface);
 }
 
-/* Full hover life once motion is allowed: lift + hard pixel shadow. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .stack-tile {
-    transition: border-color 120ms ease, background 120ms ease, transform 120ms ease, box-shadow 120ms ease;
-  }
-
-  .stack-tile:hover {
-    background: color-mix(in srgb, var(--tcyan) 10%, var(--tpanel-2));
-    transform: translateY(-1px);
-    box-shadow: 2px 2px 0 var(--tcyan);
-  }
-}
-
-.stack-tile-icon {
+.stack-items svg {
   flex: none;
-  font-size: 1.05rem;
   color: var(--grp);
 }
 
-/* Per-group collapse toggle on small viewports — same voice as the archive
-   `ls -a` toggle, just pinned to the end of the directory line. */
-.proto-stack-toggle {
-  margin-left: auto;
-  padding: 0.2rem 0.55rem;
-  font-size: 0.7rem;
-}
-
-@media (max-width: 480px) {
-  .proto-stack-tiles {
-    grid-template-columns: repeat(2, 1fr);
+@media (min-width: 768px) {
+  .stack-toggle {
+    display: none;
   }
 
-  .stack-tile span {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    word-break: break-word;
+  .ws-stack > * {
+    grid-column: span 6;
+  }
+
+  .ws-stack > .ws-strip {
+    grid-column: span 12;
   }
 }
 
-/* ---------------- projects ---------------- */
+@media (min-width: 1000px) {
+  .ws-stack {
+    grid-template-rows: auto 1fr 1fr;
+  }
 
-.proto-proj-dir {
+  .ws-stack > * {
+    grid-column: span 3;
+  }
+
+  .ws-stack > .stack-quality {
+    grid-column: span 2;
+  }
+
+  .ws-stack > .stack-devops {
+    grid-column: span 4;
+  }
+
+  .stack-devops .stack-items {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------------- 3 · projects ---------------- */
+
+.ws-projects {
+  align-content: start;
+}
+
+.proj-tile {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.6rem;
-  row-gap: 0.15rem;
-  margin: 1.6rem 0 0.9rem;
-  color: var(--trose);
-  font-weight: 700;
+  scroll-margin-top: calc(var(--bar) + var(--gap) * 2);
 }
 
-.proto-proj-dir:first-child {
-  margin-top: 0;
+.proj-tile > .tui-window {
+  flex: 1;
 }
 
-.proto-proj-dir .perm {
-  color: var(--tfaint);
-  font-weight: 400;
-  font-size: 0.78rem;
-  white-space: nowrap;
+.proj-preview {
+  overflow: hidden;
+  border-bottom: var(--hairline);
 }
 
-.proto-proj-dir .count {
-  color: var(--tfaint);
-  font-weight: 400;
-  font-size: 0.78rem;
+.proj-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.proto-proj {
-  border: 1px solid var(--tborder);
-  border-radius: 8px;
-  background: var(--tpanel-2);
-  padding: 0.95rem 1.05rem;
-}
-
-.proto-proj + .proto-proj {
-  margin-top: 0.8rem;
-}
-
-/* Color-only feedback for hover-capable devices, motion or not. */
-@media (hover: hover) {
-  .proto-proj:hover {
-    border-color: var(--tcyan);
-  }
-}
-
-/* Full hover life once motion is allowed: nudge the card, zoom the preview. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .proto-proj {
-    transition: border-color 140ms ease, transform 140ms ease;
+  .proj-tile:hover .proj-preview img {
+    transform: scale(1.025);
   }
+}
 
-  .proto-proj:hover {
-    transform: translateX(3px);
-  }
+/* A project with nothing honest to photograph shows its parts instead. */
+.proj-panel {
+  display: grid;
+  align-content: space-evenly;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: var(--hairline);
+  background: var(--mantle);
+  font-size: 14px;
+  line-height: 1.3;
+}
 
-  .proto-featured-img {
-    transition: transform 180ms ease;
-  }
+.proj-panel dt {
+  color: var(--foam);
+  font-family: var(--mono);
+  font-weight: 600;
+}
 
-  .proto-proj:hover .proto-featured-img {
-    transform: scale(1.02);
-  }
+.proj-panel dd {
+  margin: 0;
+}
+
+.proj-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .proto-proj-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3rem 0.7rem;
+  gap: 0 12px;
 }
 
 .proto-proj-name {
-  color: var(--tcyan);
-  font-weight: 700;
-  font-size: 1rem;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.proj-tile.is-large .proto-proj-name {
+  font-size: 24px;
 }
 
 .proto-proj-ctx {
-  color: var(--tfaint);
-  font-size: 0.75rem;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .proto-proj-desc {
-  margin-top: 0.5rem;
-  color: var(--tdim);
-  font-size: 0.92rem;
-  max-width: 52rem;
+  max-width: 42rem;
+  font-size: 15px;
 }
 
 .proto-proj-status {
-  display: block;
-  margin-top: 0.5rem;
-  color: var(--tpeach);
-  font-size: 0.78rem;
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
-.proto-proj-status::before {
-  content: "# ";
-  color: var(--tfaint);
+.proto-proj-status.is-live {
+  color: var(--foam);
 }
 
 .proto-proj-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.75rem;
+  gap: 6px;
 }
 
 .proto-tag {
-  border: 1px solid var(--tborder);
-  border-radius: 4px;
-  padding: 0.1rem 0.45rem;
-  color: var(--tdim);
-  font-size: 0.74rem;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.proto-tag.is-open {
+  color: var(--foam);
+}
+
+.proj-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.archive-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.archive-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: 28px 40px;
+  margin-top: 24px;
+}
+
+.archive-list .proto-proj {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.archive-list .proto-proj-status {
+  color: var(--muted);
 }
 
 .proto-proj-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.85rem;
+  gap: 16px;
 }
 
-.text-link {
-  color: var(--trose);
-  font-weight: 600;
-  font-size: 0.85rem;
-  text-decoration: none;
-  border-bottom: 1px dashed rgba(255, 158, 199, 0.45);
-  padding-bottom: 1px;
-}
-
-.text-link:hover {
-  color: var(--trose-soft);
-  border-bottom-color: var(--trose-soft);
-}
-
-/* Growing underline for hover-capable devices: the dashed static underline
-   above stays for touch, this replaces it with an animated fill on hover. */
-@media (hover: hover) {
-  .proto-proj-links .text-link {
-    border-bottom-color: transparent;
-    background-image: linear-gradient(currentColor, currentColor);
-    background-repeat: no-repeat;
-    background-position: left bottom;
-    background-size: 0% 1px;
-    padding-bottom: 2px;
-  }
-
-  .proto-proj-links .text-link:hover {
-    background-size: 100% 1px;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .proto-proj-links .text-link {
-    transition: background-size 150ms ease;
-  }
-}
-
-/* draft badge for entries still being curated */
-.proto-draft-badge {
-  flex: none;
-  border: 1px solid var(--tpeach);
-  border-radius: 4px;
-  color: var(--tpeach);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.08rem 0.4rem;
-}
-
-/* university-work badge on archive entries */
 .proto-uni-badge {
-  flex: none;
-  border: 1px solid var(--tpurple);
-  border-radius: 4px;
-  color: var(--tpurple);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 0.08rem 0.4rem;
+  color: var(--iris);
+  font-family: var(--mono);
+  font-size: 13px;
 }
 
-.proto-tag.is-open {
-  color: var(--tgreen);
-  border-color: color-mix(in srgb, var(--tgreen) 55%, var(--tborder));
+/* `open <project>` lands on a card and lights its ring for a moment. */
+.proj-tile.is-flash > .tui-window {
+  animation: ring-glow 900ms ease-out;
 }
 
-/* hidden .archive: dimmed entries behind the ls -a toggle */
-.proto-archive-toggle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 1rem;
-  margin-top: 1.4rem;
-  padding-top: 1.2rem;
-  border-top: 1px dashed var(--tborder);
-}
-
-.proto-archive-btn {
-  font-size: 0.8rem;
-  padding: 0.45rem 0.75rem;
-}
-
-.proto-archive-hint {
-  color: var(--tfaint);
-  font-size: 0.8rem;
-}
-
-.proto-archive {
-  margin-top: 1rem;
-  animation: proto-rise-in 0.45s steps(6) both;
-}
-
-@keyframes proto-rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes ring-glow {
+  0%,
+  40% {
+    border-color: var(--gold);
   }
 }
 
-.proto-archive-dir {
-  margin-top: 0;
-  color: var(--tfaint);
+@media (min-width: 700px) {
+  .ws-projects > .proj-tile {
+    grid-column: span 6;
+  }
 }
 
-.proto-proj.is-dim {
-  background: transparent;
-  border-style: dashed;
+@media (min-width: 700px) and (max-width: 999px) {
+  .ws-projects > .proj-tile.is-large {
+    grid-column: span 12;
+  }
 }
 
-.proto-proj.is-dim .proto-proj-name {
-  color: var(--tdim);
+@media (min-width: 1200px) {
+  .ws-projects > .proj-tile:not(.is-large) {
+    grid-column: span 3;
+  }
 }
 
-.proto-proj.is-dim .proto-proj-desc,
-.proto-proj.is-dim .proto-tag {
-  color: var(--tfaint);
-}
+/* ---------------- 4 · terminal ---------------- */
 
-.proto-proj.is-dim:hover {
-  transform: none;
-}
-
-/* dim featured card (YOLO in .archive): same two-column structure as the
-   top 3, with the dashed/archive treatment */
-.proto-proj.is-featured.is-dim .proto-featured-img {
-  opacity: 0.85;
-}
-
-.proto-proj.is-featured.is-dim:hover .proto-featured-img {
-  opacity: 1;
-}
-
-.proto-proj.is-featured.is-dim .tui-window {
-  border-style: dashed;
-}
-
-/* featured cards: info + preview side by side */
-.proto-top3 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-bottom: 1.6rem;
-  padding-bottom: 1.2rem;
-  border-bottom: 1px dashed var(--tborder);
-}
-
-.proto-top3-label {
-  font-family: var(--tpixel);
-  font-size: clamp(1rem, 2.6vw, 1.45rem);
-  color: var(--trose);
-  letter-spacing: 0.02em;
-  text-shadow: 0 0 18px rgba(255, 158, 199, 0.35);
-  white-space: nowrap;
-}
-
-.proto-top3-line {
-  flex: 1;
-  min-width: 3rem;
-  height: 2px;
-  background: repeating-linear-gradient(90deg, var(--tborder-bright) 0 6px, transparent 6px 12px);
-}
-
-.proto-top3-sub {
-  flex-basis: 100%;
-  color: var(--tfaint);
-  font-size: 0.82rem;
-}
-
-.proto-rank {
-  display: inline-grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: none;
-  border: 1px solid color-mix(in srgb, var(--rank) 55%, var(--tborder));
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--rank) 8%, var(--tpanel-2));
-  color: var(--rank);
-  font-family: var(--tpixel);
-  font-size: 0.78rem;
-  text-shadow: 0 0 12px color-mix(in srgb, var(--rank) 50%, transparent);
-}
-
-.proto-proj.is-featured .proto-proj-head {
-  align-items: center;
-}
-
-.proto-site-btn {
-  margin-top: 1.1rem;
-  width: 100%;
-  justify-content: center;
-  font-size: 0.82rem;
-  overflow-wrap: anywhere;
-}
-
-.proto-proj.is-featured {
+.proto-guide-list {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 1.1rem;
-  align-items: start;
+  margin: 0 -8px 16px;
 }
 
-.proto-featured-info {
-  min-width: 0;
-}
-
-.proto-featured-preview {
-  min-width: 0;
-  border-radius: 8px;
-}
-
-.proto-featured-preview .tui-window {
-  box-shadow: none;
-}
-
-.proto-featured-frame {
-  overflow: hidden;
-}
-
-.proto-featured-img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top center;
-  background: #0d0a11;
-}
-
-/* text-only panel for a featured project with no honest screenshot */
-.proto-featured-panel {
+.proto-guide-row {
   display: grid;
-  align-content: space-evenly;
-  min-height: 15rem;
-  margin: 0;
-  padding: 0.9rem 1.1rem;
-  background: #0d0a11;
-}
-
-.proto-featured-panel dt {
-  color: var(--tcyan);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.proto-featured-panel dd {
-  margin: 0;
-  padding-left: 0.9rem;
-  border-left: 1px solid var(--tborder-bright);
-  color: var(--tdim);
-  font-size: 0.78rem;
-}
-
-@media (max-width: 880px) {
-  .proto-proj.is-featured {
-    grid-template-columns: 1fr;
-  }
-
-  .proto-featured-preview {
-    order: -1;
-  }
-}
-
-.proto-live-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 0.2rem;
-  border-radius: 2px;
-  background: var(--tgreen);
-  animation: proto-blink 1.4s steps(2, jump-none) infinite;
-}
-
-/* animated document-build demo */
-.doc-preview {
-  background: #0d0a11;
-  color: var(--tdim);
-  font-size: 0.72rem;
-  line-height: 1.9;
-  padding: 0.8rem 0.9rem;
-  min-height: 11.2rem;
-}
-
-.doc-line {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.doc-line.is-cmd {
-  color: var(--tcyan);
-}
-
-.doc-line.is-cmd::first-letter {
-  color: var(--trose);
-}
-
-.doc-line.is-ok {
-  color: var(--tgreen);
-}
-
-.doc-bar {
-  color: var(--tpeach);
-  white-space: pre;
-}
-
-/* ---------------- contact ---------------- */
-
-.proto-contact-grid {
-  display: grid;
-  gap: 1.4rem;
-}
-
-@media (min-width: 900px) {
-  .proto-contact-grid {
-    grid-template-columns: 0.85fr 1.15fr;
-    /* Stretch so the terminal card matches the cheat-sheet card's height
-       instead of growing past it — the shell scrolls internally instead. */
-    align-items: stretch;
-  }
-
-  .proto-guide-card {
-    display: flex;
-  }
-
-  .proto-guide-card .tui-window {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-height: 0;
-  }
-
-  /* The terminal card must contribute nothing to the grid row's auto
-     height, or its own output would still drive the row taller (stretch
-     alone isn't enough — the row track is sized by the max-content of
-     BOTH cells). Taking the .tui-window out of flow with `position:
-     absolute; inset: 0` inside a `position: relative; min-height: 0`
-     card makes the cheat-sheet card the sole height source; the stretched
-     card then gives the absolutely positioned window its exact box. */
-  .proto-term-card {
-    position: relative;
-    min-height: 0;
-  }
-
-  .proto-term-card .tui-window {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .proto-term-body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .proto-term-body .proto-term-shell {
-    flex: 1;
-    min-height: 0;
-  }
-}
-
-.proto-contact-desc {
-  color: var(--tdim);
-  max-width: none;
-}
-
-.proto-contact-rows {
-  display: grid;
-  gap: 0.6rem;
-  margin-top: 1.2rem;
-}
-
-.proto-contact-row {
-  display: flex;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 12px;
   align-items: baseline;
-  gap: 0.7rem;
-  border: 1px solid var(--tborder);
-  border-radius: 8px;
-  background: var(--tpanel-2);
-  padding: 0.65rem 0.9rem;
-  color: var(--tdim);
-  font-size: 0.88rem;
-  transition: border-color 140ms ease;
+  padding: 9px 8px;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--move);
 }
 
-.proto-contact-row:hover {
-  border-color: var(--tborder-bright);
+.proto-guide-row:hover {
+  background: var(--surface);
 }
 
-.proto-contact-row .cmd-name {
-  color: var(--trose);
-  font-weight: 700;
-  flex: none;
+.proto-guide-cmd {
+  color: var(--foam);
+  font-family: var(--mono);
 }
 
-.proto-contact-row .cmd-value {
-  color: var(--tcyan);
-  overflow-wrap: anywhere;
+.proto-guide-desc {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.4;
 }
 
-/* interactive prompt */
-
+.proto-term-body,
 .proto-term-shell {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-height: 0;
+  font-family: var(--mono);
+  font-size: 15px;
 }
 
-/* Scrolls internally, newest line at the bottom, capped so the card never
-   grows past the sibling cheat-sheet card on the desktop two-column layout
-   (see .proto-term-body above) — the floor keeps it usable when that card
-   is short. */
 .proto-term-out {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-height: 14rem;
-  font-size: 0.86rem;
-  overflow-y: auto;
   flex: 1;
-}
-
-@media (max-width: 899px) {
-  .proto-term-out {
-    flex: none;
-    max-height: 50dvh;
-  }
+  min-height: 14rem;
+  max-height: 50dvh;
+  overflow-y: auto;
 }
 
 .term-line {
@@ -1835,149 +1226,325 @@
   overflow-wrap: anywhere;
 }
 
-.term-line.is-in {
-  color: var(--ttext);
-}
-
-.term-line.is-in .cmd-prompt {
-  margin-right: 0.5rem;
-}
-
-.term-line.is-out {
-  color: var(--tdim);
+.term-line .cmd-prompt {
+  margin-right: 8px;
 }
 
 .term-line.is-ok {
-  color: var(--tgreen);
+  color: var(--foam);
 }
 
 .term-line.is-err {
-  color: var(--tpeach);
+  color: var(--love);
 }
 
 .proto-term-input-row {
   display: flex;
   flex: none;
-  align-items: baseline;
-  gap: 0.55rem;
-  margin-top: 0.9rem;
-  border-top: 1px dashed var(--tborder);
-  padding-top: 0.9rem;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: var(--hairline);
 }
 
 .proto-term-input {
   flex: 1;
   min-width: 0;
-  border: 0;
   background: transparent;
-  color: var(--tcyan);
-  caret-color: var(--trose);
-  font-family: var(--tmono);
-  font-size: 0.9rem;
+  color: var(--text);
+  caret-color: var(--accent);
+  font: inherit;
 }
 
-.proto-term-input:focus {
+/* The ring of its window already says where the keyboard is. */
+.proto-root .proto-term-input:focus,
+.proto-root .proto-cmdk-input:focus {
   outline: none;
 }
 
-.proto-term-input::placeholder {
-  color: var(--tfaint);
+.proto-term-input::placeholder,
+.proto-cmdk-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
-.proto-run-btn {
-  flex: none;
-  border: 1px solid var(--tborder-bright);
-  border-radius: 4px;
-  background: var(--tpanel-2);
-  color: var(--tcyan);
-  font-family: var(--tmono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.28rem 0.6rem;
-  cursor: pointer;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-
-.proto-run-btn:hover {
-  background: var(--trose);
-  border-color: var(--trose);
-  color: var(--tbg);
-}
-
-/* Small screens: the long host label starves the input — swap for a bare $. */
 @media (max-width: 560px) {
   .proto-term-host {
     display: none;
   }
 
-  .proto-term-input-row::before {
-    content: "$";
-    color: var(--trose);
-    font-weight: 700;
+  /* iOS zooms the page into any field under 16px. */
+  .proto-term-input {
+    font-size: 16px;
   }
 }
 
-/* guest shell section: cheat sheet + live shell */
-.proto-guide-list {
-  display: grid;
-  gap: 0.55rem;
+@media (min-width: 1000px) {
+  .ws-terminal > :first-child {
+    grid-column: span 5;
+  }
+
+  .ws-terminal > :last-child {
+    grid-column: span 7;
+  }
+
+  /* The window sets the height; the output scrolls inside it. */
+  .proto-term-out {
+    max-height: none;
+    contain: size;
+  }
 }
 
-.proto-guide-row {
-  display: grid;
-  grid-template-columns: minmax(7.5rem, auto) 1fr;
-  gap: 0.9rem;
-  align-items: baseline;
-  width: 100%;
-  border: 1px solid var(--tborder);
-  border-radius: 6px;
-  background: var(--tpanel-2);
-  padding: 0.55rem 0.8rem;
-  font: inherit;
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease;
-}
-
-/* Cheat-sheet rows are buttons now: click one to run it in the shell. */
-.proto-guide-row:hover,
-.proto-guide-row:focus-visible {
-  border-color: var(--tborder-bright);
-  background: color-mix(in srgb, var(--tcyan) 8%, var(--tpanel-2));
-}
-
-.proto-guide-cmd {
-  color: var(--tcyan);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.proto-guide-desc {
-  color: var(--tdim);
-  font-size: 0.84rem;
-}
-
-.proto-guide-hint {
-  margin-top: 0.9rem;
-  color: var(--tfaint);
-  font-size: 0.8rem;
-}
-
-/* ---------------- footer ---------------- */
-
-.proto-footer {
-  border-top: 1px dashed var(--tborder);
-  padding-top: 1.6rem;
-  color: var(--tfaint);
-  font-size: 0.8rem;
+.proto-neofetch {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.4rem;
-  align-items: baseline;
+  gap: 16px;
+  padding: 6px 0;
 }
 
-/* ---------------- boot overlay ---------------- */
+.proto-neofetch-portrait {
+  width: 144px;
+  height: auto;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.proto-neofetch-facts {
+  margin: 0;
+}
+
+.proto-neofetch-row {
+  display: flex;
+  gap: 12px;
+}
+
+.proto-neofetch-row dt {
+  flex: none;
+  width: 4rem;
+  color: var(--iris);
+}
+
+.proto-neofetch-row dd {
+  margin: 0;
+}
+
+.proto-matrix {
+  color: var(--foam);
+  line-height: 1.4;
+  white-space: pre;
+}
+
+/* ---------------- 5 · contact ---------------- */
+
+/* A floating window over the night outside the room. */
+.ws-contact {
+  position: relative;
+  align-content: center;
+}
+
+.ws-contact > * {
+  justify-self: center;
+  width: min(100%, 48rem);
+}
+
+.ws-contact > .tui-window {
+  position: relative;
+}
+
+.ws-contact > .night-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.ws-contact .tui-body {
+  padding: 24px clamp(16px, 5vw, 40px) 40px;
+}
+
+.contact-desc {
+  max-width: 38rem;
+  font-size: clamp(1.15rem, 4.5vw, 1.45rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.proto-contact-rows {
+  display: grid;
+  margin: 24px -12px 0;
+  font-family: var(--mono);
+}
+
+.proto-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  transition: background var(--move);
+}
+
+.proto-contact-row:hover {
+  background: var(--surface);
+}
+
+.proto-contact-row .cmd-name {
+  width: 5rem;
+  color: var(--iris);
+}
+
+.proto-contact-row .cmd-value {
+  overflow-wrap: anywhere;
+}
+
+.proto-contact-row .proto-chip-btn {
+  margin-left: auto;
+}
+
+.proto-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  /* Sits on the last workspace, so that one stays a full screen too. */
+  position: relative;
+  height: 4rem;
+  margin-top: -4rem;
+  padding: 0 24px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+/* ---------------- overview ---------------- */
+
+.proto-root:has([data-overview]) {
+  background: var(--mantle);
+}
+
+[data-overview] .workspace {
+  will-change: transform, clip-path;
+}
+
+[data-overview] .proto-footer {
+  visibility: hidden;
+}
+
+.overview {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: calc(var(--bar) + 28px) 24px 20px;
+  touch-action: none;
+}
+
+/* Cells keep the screen's proportions; the zoom reads their boxes. */
+.overview-grid {
+  --label: 34px;
+  --cell: min((100vw - 96px) / 3, ((100dvh - 180px) / 2 - var(--label)) * var(--screen, 1.6));
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell));
+  gap: 16px 24px;
+}
+
+.overview-cell {
+  position: relative;
+  aspect-ratio: var(--screen, 1.6);
+  margin-bottom: var(--label);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 2px var(--overlay);
+  cursor: pointer;
+  transition: box-shadow var(--move);
+}
+
+.overview-cell[data-selected] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.proto-root .overview-cell:focus-visible {
+  outline: none;
+}
+
+.overview-label {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 15px;
+  text-align: center;
+}
+
+.overview-cell[data-selected] .overview-label {
+  color: var(--text);
+}
+
+.overview-index {
+  margin-right: 8px;
+  color: var(--iris);
+}
+
+.overview-hint {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.overview-cell,
+.overview-label,
+.overview-hint {
+  animation: overview-in 160ms ease-out 120ms backwards;
+}
+
+.overview[data-leaving] .overview-cell,
+.overview[data-leaving] .overview-hint {
+  opacity: 0;
+}
+
+@keyframes overview-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-aspect-ratio: 1) {
+  .overview {
+    padding-inline: 12px;
+  }
+
+  .overview-grid {
+    --label: 28px;
+    --cell: calc((100vw - 36px) / 2);
+    grid-template-columns: repeat(2, var(--cell));
+    gap: 10px 12px;
+  }
+
+  .overview-cell {
+    height: calc((100dvh - 120px) / 3 - var(--label));
+    aspect-ratio: auto;
+  }
+
+  .overview-label {
+    top: calc(100% + 4px);
+  }
+
+  .overview-hint {
+    display: none;
+  }
+}
+
+/* ---------------- session start ---------------- */
 
 .proto-boot {
   position: fixed;
@@ -1985,13 +1552,11 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--tbg);
-  padding: 1.5rem;
-}
-
-/* Failsafe: if JS never animates it away, vanish anyway. */
-.proto-boot.proto-boot-pending {
-  animation: proto-boot-vanish 0.5s ease 7s forwards;
+  padding: 24px;
+  background: var(--base);
+  font-family: var(--mono);
+  /* If the script never runs, leave the page readable. */
+  animation: proto-boot-vanish 0.3s ease 5s forwards;
 }
 
 @keyframes proto-boot-vanish {
@@ -2002,568 +1567,263 @@
 }
 
 .proto-boot-inner {
-  width: min(36rem, 100%);
-  font-size: clamp(0.8rem, 2.2vw, 0.95rem);
-  display: grid;
-  gap: 0.4rem;
-}
-
-.boot-line {
-  display: flex;
-  gap: 0.7rem;
-  align-items: baseline;
-  color: var(--tdim);
-  min-height: 1.4em;
-}
-
-.boot-line .boot-cmd {
-  color: var(--tcyan);
-}
-
-.boot-line .boot-bar {
-  color: var(--tpeach);
-  white-space: pre;
-  flex: none;
-}
-
-.boot-line .boot-info {
-  color: var(--tpurple);
-  flex: none;
+  width: min(28rem, 100%);
 }
 
 .proto-boot-title {
-  color: var(--trose);
-  font-family: var(--tpixel);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  margin-bottom: 1.2rem;
-  min-height: 1.2em;
+  margin-bottom: 12px;
+  font-size: 18px;
 }
 
-.proto-boot-skip {
-  margin-top: 1.6rem;
-  color: var(--tfaint);
-  font-size: 0.75rem;
+.boot-line {
+  visibility: hidden;
+  color: var(--muted);
 }
 
-/* ---------------- reduced motion ---------------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor-block {
-    animation: none;
-  }
-
-  .proto-boot {
-    display: none;
-  }
-
-  .bracket-btn:hover {
-    transform: none;
-  }
-
-  .proto-portrait-frame::after,
-  .proto-stack-featured-pulse {
-    animation: none;
-  }
-
-  .proto-portrait-frame::after {
-    display: none;
-  }
-
-  .proto-stack-featured-pulse {
-    opacity: 0.6;
-    transform: none;
-  }
-
-  .proto-archive {
-    animation: none;
-  }
-
-  /* Hero power-on sequence: land directly on the final, fully-decoded frame. */
-  .proto-hero-name {
-    clip-path: inset(0 0 0% 0);
-  }
-
-  .proto-hero-name-scan {
-    display: none;
-  }
-
-  .proto-portrait-img {
-    filter: none;
-  }
-
-  .proto-portrait-tiles {
-    display: none;
-  }
-
-  .proto-hero-status-dot {
-    animation: none;
-  }
+.boot-ok {
+  margin-right: 8px;
+  color: var(--foam);
 }
 
-/* ---------------- small screens ---------------- */
+/* ---------------- launcher and shortcuts ---------------- */
 
-@media (max-width: 720px) {
-  .proto-topbar {
-    gap: 0.55rem;
-    height: 2.75rem;
-    padding: 0 0.7rem;
-  }
-
-  .proto-brand {
-    display: none;
-  }
-
-  .proto-tabs {
-    max-width: none;
-    /* Scrollable on mobile: fade the right edge so clipping reads as intent. */
-    mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
-    padding-right: 10px;
-  }
-
-  .proto-tab {
-    padding: 0.38rem 0.6rem 0.5rem;
-    gap: 0.32rem;
-  }
-
-  .proto-tab-label {
-    font-size: 0.72rem;
-  }
-
-  .proto-branch {
-    display: none;
-  }
-
-  .proto-scroll-hint {
-    display: none;
-  }
-
-  .proto-statusbar {
-    padding: 0.4rem 0.7rem;
-  }
-
-  .proto-winctl {
-    padding-left: 0.35rem;
-  }
-
-  .proto-winctl button,
-  .proto-winctl .proto-winctl-close {
-    width: 1.55rem;
-    height: 1.55rem;
-  }
-
-  /* --- mobile section sheet ------------------------------------- */
-  /* The tab strip stays (scrollable, edge-faded); the sheet gives every
-     section a visible, horizontal-scroll-free entry point. Sits under
-     the fixed topbar (z 80) so the toggle stays reachable. */
-  .proto-mobile-nav-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-  }
-
-  .proto-mobile-sheet-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 79;
-    background: rgba(8, 5, 14, 0.55);
-  }
-
-  .proto-mobile-sheet {
-    position: fixed;
-    top: 2.75rem;
-    left: 0.5rem;
-    right: 0.5rem;
-    z-index: 79;
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--tborder);
-    border-radius: 10px;
-    background: var(--tpanel);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
-    overflow: hidden;
-  }
-
-  .proto-mobile-sheet:focus {
-    outline: none;
-  }
-
-  .proto-mobile-row {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.72rem 0.85rem;
-    border-bottom: 1px solid var(--tborder);
-    color: var(--tdim);
-    font-size: 0.85rem;
-  }
-
-  .proto-mobile-row:last-child {
-    border-bottom: none;
-  }
-
-  .proto-mobile-row:hover {
-    color: var(--ttext);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .proto-mobile-row.is-active {
-    color: var(--ttext);
-    background: color-mix(in srgb, var(--tab-accent) 10%, transparent);
-    box-shadow: inset 2px 0 0 var(--tab-accent);
-  }
-
-  .proto-mobile-row.is-active .proto-tab-index,
-  .proto-mobile-row.is-active .proto-tab-icon {
-    color: var(--tab-accent);
-  }
-
-  .proto-stack-tiles {
-    margin-left: 0.9rem;
-    grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr));
-  }
-
-  /* Let the group subtitle wrap under the dir name instead of clipping. */
-  .proto-stack-dir {
-    flex-wrap: wrap;
-    white-space: normal;
-    row-gap: 0.05rem;
-  }
-
-  .proto-stack-dir .tree-branch,
-  .proto-stack-dir .tree-dir {
-    white-space: pre;
-  }
-
-  .proto-proj-dir .perm {
-    display: none;
-  }
-
-  .sysinfo-row {
-    grid-template-columns: 6.4rem 1fr;
-    gap: 0.55rem;
-  }
-
-  .proto-keys-hint-full {
-    display: none;
-  }
-
-  .proto-keys-hint-narrow {
-    display: inline;
-  }
-}
-
-/* ---------------- "open <project>" highlight ---------------- */
-
-.proto-proj.is-flash {
-  animation: proto-flash-pulse 900ms ease;
-}
-
-@keyframes proto-flash-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tcyan) 70%, transparent);
-  }
-
-  30% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tcyan) 45%, transparent);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .proto-proj.is-flash {
-    animation: none;
-  }
-}
-
-/* ---------------- command palette ---------------- */
-
-.proto-cmdk-backdrop {
+.proto-cmdk-backdrop,
+.proto-shortcuts-backdrop {
   position: fixed;
   inset: 0;
   z-index: 120;
   display: flex;
+  align-items: flex-start;
   justify-content: center;
-  padding: 4.5rem 1rem 1rem;
-  background: rgba(6, 4, 10, 0.6);
-  backdrop-filter: blur(2px);
+  padding: 12vh 12px 12px;
+  background: color-mix(in srgb, #100e18 60%, transparent);
 }
 
-/* The dialog wrapper owns the width: without it the flex child shrinks to
-   the intrinsic width of the longest row and overflows small screens. */
-.proto-cmdk-dialog {
-  width: min(34rem, 100%);
+.proto-cmdk-dialog,
+.proto-shortcuts {
+  width: min(36rem, 100%);
   min-width: 0;
 }
 
-.proto-cmdk {
-  width: 100%;
-  max-height: min(70vh, calc(100dvh - 5.5rem));
-  display: flex;
-  flex-direction: column;
+.proto-shortcuts:focus {
+  outline: none;
 }
 
-.proto-cmdk-close {
-  margin-left: auto;
-  flex: 0 0 auto;
-  font-size: 0.72rem;
-  padding: 0.15rem 0.45rem;
+.proto-cmdk-dialog .tui-window,
+.proto-shortcuts .tui-window {
+  max-height: 76vh;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--base) 93%, transparent);
+  backdrop-filter: blur(20px);
 }
 
 .proto-cmdk-input-row {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  border-bottom: 1px solid var(--tborder);
-  padding: 0.85rem 1.1rem;
   flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-bottom: var(--hairline);
+  font-family: var(--mono);
 }
 
 .proto-cmdk-input {
   flex: 1;
   min-width: 0;
-  border: 0;
   background: transparent;
-  color: var(--ttext);
-  caret-color: var(--trose);
-  font-family: var(--tmono);
-  font-size: 0.95rem;
-}
-
-.proto-cmdk-input:focus {
-  outline: none;
-}
-
-.proto-cmdk-input::placeholder {
-  color: var(--tfaint);
+  color: var(--text);
+  caret-color: var(--accent);
+  font-size: 16px;
 }
 
 .proto-cmdk-list {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
   overflow-y: auto;
-  overflow-x: hidden;
-  padding: 0.6rem;
+  overscroll-behavior: contain;
+}
+
+.proto-cmdk-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .proto-cmdk-empty {
-  padding: 0.8rem;
-  color: var(--tfaint);
-  font-size: 0.85rem;
+  padding: 12px;
+  color: var(--muted);
 }
 
 .proto-cmdk-group {
-  margin-bottom: 0.5rem;
+  margin-bottom: 8px;
 }
 
-.proto-cmdk-group-label {
+.proto-cmdk-group-label,
+.proto-shortcuts-label {
   display: block;
-  padding: 0.3rem 0.5rem;
-  color: var(--tfaint);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.proto-cmdk-group ul,
-.proto-cmdk-list > ul {
-  display: grid;
-  /* minmax(0, 1fr): an `auto` track would grow to the longest nowrap row
-     and push the list wider than the dialog on small screens. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.25rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.proto-cmdk-group li,
-.proto-cmdk-list > ul > li {
-  min-width: 0;
+  padding: 4px 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
 }
 
 .proto-cmdk-row {
   display: flex;
   align-items: baseline;
-  gap: 0.7rem;
+  gap: 12px;
   width: 100%;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--tdim);
-  font: inherit;
+  padding: 7px 12px;
+  border-radius: var(--radius);
   text-align: left;
-  padding: 0.5rem 0.7rem;
   cursor: pointer;
 }
 
 .proto-cmdk-row.is-active {
-  border-color: var(--tborder-bright);
-  background: var(--tpanel-2);
-  color: var(--ttext);
+  background: var(--surface);
 }
 
 .proto-cmdk-label {
-  color: var(--tcyan);
-  font-weight: 600;
-  white-space: nowrap;
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
+  font-family: var(--mono);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .proto-cmdk-row.is-active .proto-cmdk-label {
-  color: var(--trose);
+  color: var(--accent);
 }
 
 .proto-cmdk-hint {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.82rem;
 }
 
-.proto-cmdk-shortcut {
+.proto-cmdk-shortcut,
+.proto-shortcuts-key {
   flex: none;
-  border: 1px solid var(--tborder);
+  padding: 0 8px;
+  border: var(--hairline);
   border-radius: 4px;
-  padding: 0.05rem 0.4rem;
-  color: var(--tfaint);
-  font-size: 0.72rem;
+  font-family: var(--mono);
+  font-size: 13px;
 }
 
 .proto-cmdk-footer {
   flex: none;
-  border-top: 1px solid var(--tborder);
-  padding: 0.6rem 1.1rem;
-  color: var(--tfaint);
-  font-size: 0.74rem;
+  padding: 8px 20px;
+  border-top: var(--hairline);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
 }
 
-@media (max-width: 640px) {
-  .proto-cmdk-backdrop {
-    padding: 3.2rem 0.6rem 0.6rem;
-  }
-}
-
-/* ---------------- shortcuts overlay ---------------- */
-
-.proto-shortcuts-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  background: rgba(6, 4, 10, 0.6);
-  backdrop-filter: blur(2px);
-}
-
-.proto-shortcuts {
-  width: min(30rem, 100%);
-  max-height: 80vh;
+.proto-shortcuts .tui-body {
+  position: relative;
   overflow-y: auto;
 }
 
-/* The shortcuts dialog receives programmatic focus on open; a full-dialog
-    focus ring would just read as a rendering glitch. */
-.proto-shortcuts:focus {
-  outline: none;
+.proto-shortcuts button.proto-shortcuts-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
 }
 
 .proto-shortcuts-group {
-  margin-bottom: 1.1rem;
+  margin-bottom: 16px;
 }
 
 .proto-shortcuts-label {
-  display: block;
-  margin-bottom: 0.5rem;
-  color: var(--tfaint);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding-inline: 0;
 }
 
 .proto-shortcuts-rows {
   display: grid;
-  gap: 0.35rem;
+  gap: 6px;
 }
 
 .proto-shortcuts-row {
   display: flex;
   align-items: baseline;
-  gap: 0.8rem;
-  font-size: 0.85rem;
-  color: var(--tdim);
+  gap: 14px;
 }
 
 .proto-shortcuts-key {
-  flex: none;
-  min-width: 2.2rem;
-  border: 1px solid var(--tborder);
-  border-radius: 4px;
-  padding: 0.1rem 0.4rem;
-  color: var(--tcyan);
-  font-size: 0.78rem;
+  min-width: 3.4rem;
   text-align: center;
 }
 
-.proto-shortcuts-close {
-  margin-top: 0.4rem;
-  color: var(--tfaint);
-  font-size: 0.76rem;
+p.proto-shortcuts-close {
+  color: var(--muted);
+  font-size: 14px;
 }
 
-/* ---------------- neofetch + matrix ---------------- */
+/* ---------------- small screens ---------------- */
 
-.proto-neofetch {
-  display: flex;
-  gap: 0.9rem;
-  align-items: center;
-  padding: 0.3rem 0;
+@media (max-width: 719px) {
+  .bar {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+
+  .bar-clock,
+  .bar-btn.is-wide-only {
+    display: none;
+  }
+
+  .bar .ws-item {
+    padding: 0 6px;
+  }
+
+  .tui-body {
+    padding: 14px 16px 16px;
+  }
+
+  .hero-cta .btn:not(.is-icon) {
+    padding-inline: 11px;
+    font-size: 14px;
+  }
+
+  .proto-contact-row .cmd-name {
+    width: 100%;
+  }
+
+  .hero-facts > div {
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    gap: 8px;
+  }
 }
 
-.proto-neofetch-portrait {
-  flex: none;
-  width: 96px;
-  height: auto;
-  border: 1px solid var(--tborder);
-  border-radius: 4px;
-  image-rendering: pixelated;
+@media (max-width: 379px) {
+  .bar .ws-item {
+    min-width: 22px;
+    padding: 0 3px;
+  }
+
+  .bar-btn {
+    min-width: 24px;
+    padding: 0 4px;
+  }
 }
 
-.proto-neofetch-facts {
-  display: grid;
-  gap: 0.15rem;
-  margin: 0;
-  font-size: 0.82rem;
-}
+/* ---------------- reduced motion ---------------- */
 
-.proto-neofetch-row {
-  display: flex;
-  gap: 0.6rem;
-}
+@media (prefers-reduced-motion: reduce) {
+  .proto-boot {
+    display: none;
+  }
 
-.proto-neofetch-row dt {
-  flex: none;
-  min-width: 3.4rem;
-  color: var(--trose);
-  font-weight: 600;
-}
-
-.proto-neofetch-row dd {
-  margin: 0;
-  color: var(--tdim);
-}
-
-.proto-matrix {
-  color: var(--tgreen);
-  font-size: 0.78rem;
-  line-height: 1.4;
-  white-space: pre;
+  .proto-root *,
+  .proto-root *::before,
+  .proto-root *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

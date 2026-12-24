@@ -24,15 +24,21 @@ export function scrollToSection(id: string): void {
   const target = document.querySelector(hash);
   if (!target) return;
   if (activeLenis) {
-    activeLenis.scrollTo(target as HTMLElement, { offset: -16 });
+    activeLenis.scrollTo(target as HTMLElement);
   } else {
     target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }
   window.history.replaceState(null, "", hash);
 }
 
+/** Moves the page at once, even while the scroll is locked. */
+export function jumpTo(top: number): void {
+  if (activeLenis) activeLenis.scrollTo(top, { immediate: true, force: true });
+  else window.scrollTo({ top, behavior: "instant" });
+}
+
 /** Pauses/resumes Lenis — used to lock body scroll while the command
-    palette is open. A no-op when Lenis isn't running (reduced motion). */
+    palette or the overview is open. A no-op when Lenis isn't running (reduced motion). */
 export function setScrollLocked(locked: boolean): void {
   if (!activeLenis) return;
   if (locked) activeLenis.stop();

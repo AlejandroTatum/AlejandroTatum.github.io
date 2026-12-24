@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { fetchGithubSignal, formatRelativeDate } from "@/components/proto/githubSignal";
+import { useLojaClock } from "@/components/proto/useLojaClock";
 import type { Locale } from "@/lib/i18n";
 
 type HeroStatusLineProps = {
@@ -22,7 +23,7 @@ type HeroStatusLineProps = {
  */
 export function HeroStatusLine({ locale, onlineLabel, commitLabel, productionLabel }: HeroStatusLineProps) {
   const [commitText, setCommitText] = useState<string | null>(null);
-  const [now, setNow] = useState<Date | null>(null);
+  const clock = useLojaClock(locale);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,30 +35,14 @@ export function HeroStatusLine({ locale, onlineLabel, commitLabel, productionLab
     };
   }, [locale, commitLabel]);
 
-  useEffect(() => {
-    const tick = () => setNow(new Date());
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const clockText = now
-    ? new Intl.DateTimeFormat(locale === "es" ? "es-EC" : "en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-        timeZone: "America/Guayaquil",
-      }).format(now)
-    : null;
-
   const leftSegments: Array<{ key: string; node: ReactNode }> = [{ key: "online", node: onlineLabel }];
   if (commitText) leftSegments.push({ key: "commit", node: commitText });
 
   const rightSegments: Array<{ key: string; node: ReactNode }> = [];
-  if (clockText) {
+  if (clock) {
     rightSegments.push({
       key: "clock",
-      node: <time dateTime={now?.toISOString()}>{clockText} Loja</time>,
+      node: <time dateTime={clock.iso}>{clock.time} Loja</time>,
     });
   }
   rightSegments.push({ key: "production", node: productionLabel });

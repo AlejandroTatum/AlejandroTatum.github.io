@@ -1,8 +1,8 @@
-import { gsap, PIXEL_EASE, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
 /**
- * Shared motion helpers for the /proto TUI. Every helper is a no-op under
- * `prefers-reduced-motion: reduce` so server-rendered text stays intact.
+ * Shared motion helpers for the desktop. The callers skip them under
+ * `prefers-reduced-motion: reduce`, so server-rendered text stays intact.
  */
 
 /** Crisply typed text: characters resolve in steps, like a real terminal. */
@@ -21,68 +21,72 @@ export function typeInto(el: HTMLElement, text: string, duration = 0.8): gsap.co
   });
 }
 
-export type TerminalCleanup = () => void;
+/** niri opens a window from 0.94 of its size, fast and without bounce. */
+export function openWindows(windows: Element[]): gsap.core.Tween {
+  return gsap.fromTo(
+    windows,
+    { scale: 0.94, autoAlpha: 0 },
+    {
+      scale: 1,
+      autoAlpha: 1,
+      duration: 0.14,
+      ease: "power2.out",
+      stagger: 0.05,
+      clearProps: "transform,opacity,visibility",
+    },
+  );
+}
+
+const SETTLE_EVENT = "proto:settle";
+
+/** Shows every window that has not opened yet, at once. */
+export function settleReveals(): void {
+  window.dispatchEvent(new Event(SETTLE_EVENT));
+}
 
 /**
- * Binds the scroll-driven "commands execute as you scroll" grammar to a
- * section: `[data-typed]` command lines type once on enter, `[data-rise]`
- * blocks step up, `[data-window]` panels wipe open top-to-bottom.
- * Returns a cleanup that restores original text (for locale swaps).
+ * Binds a workspace's entrance: windows open as they come on screen and the
+ * `[data-typed]` command line inside them types itself. Observes the elements
+ * instead of measuring them, because the page changes height after mount.
+ * Returns a cleanup that restores the original text (for locale swaps).
  */
-export function bindTerminalReveals(section: HTMLElement): TerminalCleanup {
+export function bindTerminalReveals(section: HTMLElement): () => void {
   if (prefersReducedMotion()) return () => {};
 
-  const typedEls = gsap.utils.toArray<HTMLElement>("[data-typed]", section);
-  const finalTexts = typedEls.map((el) => el.dataset.typedText ?? el.textContent ?? "");
+  const pending = new Set<Element>(section.querySelectorAll("[data-window]"));
+  const commands = Array.from(section.querySelectorAll<HTMLElement>("[data-typed]"));
+  gsap.set([...pending], { autoAlpha: 0 });
 
-  // Command lines start empty only when JS is driving the reveal.
-  typedEls.forEach((el) => {
-    el.textContent = "";
-  });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const arriving = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target);
+      if (arriving.length === 0) return;
+      arriving.forEach((el) => {
+        observer.unobserve(el);
+        pending.delete(el);
+        const command = el.querySelector<HTMLElement>("[data-typed]");
+        const text = command?.dataset.typedText;
+        if (command && text) typeInto(command, text, text.length * 0.022);
+      });
+      openWindows(arriving);
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  pending.forEach((el) => observer.observe(el));
 
-  typedEls.forEach((el, index) => {
-    const text = finalTexts[index];
-    const proxy = { count: 0 };
-    gsap.to(proxy, {
-      count: text.length,
-      duration: Math.max(text.length * 0.022, 0.3),
-      ease: `steps(${Math.max(text.length, 4)})`,
-      scrollTrigger: {
-        trigger: el,
-        start: "top 82%",
-        once: true,
-      },
-      onUpdate() {
-        el.textContent = text.slice(0, Math.round(proxy.count));
-      },
-      onComplete() {
-        el.textContent = text;
-      },
-    });
-  });
-
-  gsap.utils.toArray<HTMLElement>("[data-window]", section).forEach((el) => {
-    gsap.from(el, {
-      clipPath: "inset(0 0 100% 0)",
-      duration: 0.55,
-      ease: "steps(9)",
-      scrollTrigger: { trigger: el, start: "top 85%", once: true },
-    });
-  });
-
-  gsap.utils.toArray<HTMLElement>("[data-rise]", section).forEach((el) => {
-    gsap.from(el, {
-      y: 18,
-      autoAlpha: 0,
-      duration: 0.45,
-      ease: PIXEL_EASE,
-      scrollTrigger: { trigger: el, start: "top 92%", once: true },
-    });
-  });
+  const settle = () => {
+    if (pending.size === 0) return;
+    observer.disconnect();
+    gsap.set([...pending], { clearProps: "opacity,visibility" });
+    pending.clear();
+  };
+  window.addEventListener(SETTLE_EVENT, settle);
 
   return () => {
-    typedEls.forEach((el, index) => {
-      el.textContent = finalTexts[index];
+    window.removeEventListener(SETTLE_EVENT, settle);
+    settle();
+    commands.forEach((el) => {
+      el.textContent = el.dataset.typedText ?? el.textContent;
     });
   };
 }

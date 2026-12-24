@@ -18,6 +18,9 @@ export type ProtoContextValue = {
   openPalette: () => void;
   closePalette: () => void;
   paletteOpen: boolean;
+  openOverview: () => void;
+  closeOverview: () => void;
+  overviewOpen: boolean;
   runShellCommand?: (command: string) => void;
 };
 
@@ -40,8 +43,8 @@ type ProtoProviderProps = {
 
 /**
  * Shares the page-level state (locale, CRT, overdrive, active section) and
- * the few cross-cutting actions (scroll, open a project, open the palette,
- * run a shell command) with anything that needs to act on the whole page:
+ * the few cross-cutting actions (scroll, open a project, open the palette or
+ * the overview, run a shell command) with anything that needs to act on the whole page:
  * the command palette, the keyboard shortcuts hook, and the guest shell.
  */
 export function ProtoProvider({
@@ -55,9 +58,12 @@ export function ProtoProvider({
   activeSection,
 }: ProtoProviderProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [overviewOpen, setOverviewOpen] = useState(false);
 
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const openOverview = useCallback(() => setOverviewOpen(true), []);
+  const closeOverview = useCallback(() => setOverviewOpen(false), []);
 
   const openProject = useCallback((slug: string) => {
     const id = `project-${slug}`;
@@ -88,6 +94,9 @@ export function ProtoProvider({
       openPalette,
       closePalette,
       paletteOpen,
+      openOverview,
+      closeOverview,
+      overviewOpen,
       runShellCommand,
     }),
     [
@@ -102,6 +111,9 @@ export function ProtoProvider({
       openPalette,
       closePalette,
       paletteOpen,
+      openOverview,
+      closeOverview,
+      overviewOpen,
       runShellCommand,
     ],
   );

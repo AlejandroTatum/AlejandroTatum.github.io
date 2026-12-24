@@ -279,9 +279,8 @@ export const projects: Project[] = [
   {
     title: "YOLO Complexity Lab",
     category: "production",
-    proof: "public-demo",
+    proof: "open-source",
     image: "/pixel/project-yolo-pixel.png",
-    demoUrl: "https://yololab.streamlit.app/",
     sourceUrl: "https://github.com/AlejandroTatum/yolo-complexity-lab",
     featured: {
       slug: "yololab",
@@ -289,10 +288,10 @@ export const projects: Project[] = [
       preview: {
         src: "yololab",
         width: 1200,
-        height: 599,
+        height: 750,
         alt: {
-          en: "Preview of the YOLO Complexity Lab web app",
-          es: "Vista previa de la app web YOLO Complexity Lab",
+          en: "YOLO Complexity Lab benchmark charts: latency, FPS and GFLOPs for Faster R-CNN, SSDLite and YOLO11n",
+          es: "Gráficas del benchmark de YOLO Complexity Lab: latencia, FPS y GFLOPs de Faster R-CNN, SSDLite y YOLO11n",
         },
       },
     },
@@ -305,8 +304,8 @@ export const projects: Project[] = [
       es: "Código público",
     },
     status: {
-      en: "Live demo · free tier, first load may take a few seconds",
-      es: "Demo en vivo · plan gratuito, la primera carga puede tardar unos segundos",
+      en: "Public code · the hosted demo is offline for now",
+      es: "Código público · la demo alojada está fuera de línea por ahora",
     },
     tags: ["Python", "PyTorch", "Streamlit", "YOLO11", "Benchmarking"],
     highlights: {

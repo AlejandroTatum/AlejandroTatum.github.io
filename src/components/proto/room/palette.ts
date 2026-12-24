@@ -46,7 +46,7 @@ export function glow(color: ColorKey): number {
 }
 
 /** Little-endian RGBA, as ImageData expects through a Uint32Array. */
-function pack(color: ColorKey): number {
+export function pack(color: ColorKey): number {
   const n = parseInt(COLORS[color].slice(1), 16);
   return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0;
 }

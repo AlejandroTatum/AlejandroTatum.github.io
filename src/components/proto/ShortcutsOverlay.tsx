@@ -15,6 +15,7 @@ const overlayCopy = {
     jk: "next / previous section",
     gg: "scroll to top",
     G: "scroll to bottom",
+    overview: "overview of every workspace",
     palette: "open the command palette",
     escHint: "close this / the palette",
     history: "command history",
@@ -29,6 +30,7 @@ const overlayCopy = {
     jk: "sección siguiente / anterior",
     gg: "ir al inicio",
     G: "ir al final",
+    overview: "vista general de los workspaces",
     palette: "abrir la paleta de comandos",
     escHint: "cerrar esto o la paleta",
     history: "historial de comandos",
@@ -74,11 +76,11 @@ export function ShortcutsOverlay({ open, onClose, locale }: ShortcutsOverlayProp
           <div className="tui-body">
             <button
               type="button"
-              className="bracket-btn is-ghost proto-cmdk-close proto-shortcuts-close"
+              className="proto-chip-btn proto-cmdk-close proto-shortcuts-close"
               onClick={onClose}
               aria-label={t.closeLabel}
             >
-              <span className="bracket">[</span> esc <span className="bracket">]</span>
+              esc
             </button>
             <div className="proto-shortcuts-group">
               <span className="proto-shortcuts-label">{t.nav}</span>
@@ -100,6 +102,10 @@ export function ShortcutsOverlay({ open, onClose, locale }: ShortcutsOverlayProp
                 <div className="proto-shortcuts-row">
                   <span className="proto-shortcuts-key">G</span>
                   <span>{t.G}</span>
+                </div>
+                <div className="proto-shortcuts-row">
+                  <span className="proto-shortcuts-key">o</span>
+                  <span>{t.overview}</span>
                 </div>
                 <div className="proto-shortcuts-row">
                   <span className="proto-shortcuts-key">⌘K</span>

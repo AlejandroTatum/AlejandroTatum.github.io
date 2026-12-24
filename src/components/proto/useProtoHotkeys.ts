@@ -16,7 +16,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 /**
  * Global keyboard shortcuts for the dev-mode page: digits jump to a
  * section, j/k step through sections, gg/G jump to the ends, "?" toggles
- * the shortcuts overlay, and ⌘K/Ctrl+K/":" open the command palette.
+ * the shortcuts overlay, "o" opens the overview, and ⌘K/Ctrl+K/":" open the command palette.
  * Disabled while the boot overlay is up, while typing in a field, or
  * (beyond ⌘K itself) while the palette already owns the keyboard.
  */
@@ -29,6 +29,9 @@ export function useProtoHotkeys(booted: boolean) {
     if (!booted) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
+      // The overview owns the keyboard while it is open.
+      if (ctx.overviewOpen) return;
+
       const isCommandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
       if (isCommandK) {
         event.preventDefault();
@@ -51,6 +54,13 @@ export function useProtoHotkeys(booted: boolean) {
       if (event.key === "?") {
         event.preventDefault();
         setShortcutsOpen((current) => !current);
+        return;
+      }
+
+      if (event.key === "o") {
+        event.preventDefault();
+        setShortcutsOpen(false);
+        ctx.openOverview();
         return;
       }
 

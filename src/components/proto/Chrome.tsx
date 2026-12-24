@@ -1,64 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { FiFilm, FiGrid, FiMaximize, FiX } from "react-icons/fi";
 import { activeLinePx, isAtPageEnd, resolveActiveSection } from "@/components/proto/activeSection";
-import {
-  FiCommand,
-  FiCpu,
-  FiFileText,
-  FiFilm,
-  FiFolder,
-  FiMail,
-  FiMaximize,
-  FiMenu,
-  FiTerminal,
-  FiUser,
-  FiX,
-} from "react-icons/fi";
-import { prefersReducedMotion, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useLojaClock } from "@/components/proto/useLojaClock";
 import type { Locale } from "@/lib/i18n";
 
-export type ProtoSection = {
-  id: string;
-  cmd: string;
-  label: Record<Locale, string>;
-  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
-  color: string;
-};
+export type ProtoSection = { id: string; label: Record<Locale, string> };
 
+/** Sections in page order: each one is a workspace, numbered by its index. */
 export const PROTO_SECTIONS: ProtoSection[] = [
-  { id: "whoami", cmd: "whoami", label: { en: "whoami", es: "quien-soy" }, icon: FiUser, color: "#ff9ec7" },
-  { id: "about", cmd: "cat about.md", label: { en: "about", es: "sobre-mi" }, icon: FiFileText, color: "#c4b5fd" },
-  { id: "stack", cmd: "open ~/stack", label: { en: "stack", es: "stack" }, icon: FiCpu, color: "#7ce8d8" },
-  { id: "projects", cmd: "ls ~/featured", label: { en: "projects", es: "proyectos" }, icon: FiFolder, color: "#ffd6a5" },
-  { id: "terminal", cmd: "ssh guest@alejandro", label: { en: "terminal", es: "terminal" }, icon: FiTerminal, color: "#9fe8a8" },
-  { id: "contact", cmd: "contact --interactive", label: { en: "contact", es: "contacto" }, icon: FiMail, color: "#c4b5fd" },
+  { id: "whoami", label: { en: "whoami", es: "quien-soy" } },
+  { id: "about", label: { en: "about", es: "sobre-mi" } },
+  { id: "stack", label: { en: "stack", es: "stack" } },
+  { id: "projects", label: { en: "projects", es: "proyectos" } },
+  { id: "terminal", label: { en: "terminal", es: "terminal" } },
+  { id: "contact", label: { en: "contact", es: "contacto" } },
 ];
 
-const protoCopy = {
+const barCopy = {
   en: {
-    tabHint: "sections",
+    workspaces: "sections",
+    commands: "commands (⌘K)",
+    overview: "overview (o)",
     crt: "toggle CRT scanlines",
     fullscreen: "toggle fullscreen",
     close: "close dev mode — switch to the pixel site",
-    commands: "commands (⌘K)",
-    statusHint: "? shortcuts · ⌘K commands",
-    statusHintNarrow: "⌘K",
+    language: "Cambiar a español",
   },
   es: {
-    tabHint: "secciones",
+    workspaces: "secciones",
+    commands: "comandos (⌘K)",
+    overview: "vista general (o)",
     crt: "alternar líneas CRT",
     fullscreen: "alternar pantalla completa",
     close: "cerrar modo dev — cambiar al sitio píxel",
-    commands: "comandos (⌘K)",
-    statusHint: "? atajos · ⌘K comandos",
-    statusHintNarrow: "⌘K",
+    language: "Switch to English",
   },
 } as const;
 
-/** Toggles fullscreen on the document — shared by the window control button
-    and the "fullscreen" command in the shared command registry. */
+/** Toggles fullscreen on the document — shared by the bar button and the
+    "fullscreen" command in the shared command registry. */
 export function toggleFullscreen(): void {
   try {
     if (document.fullscreenElement) {
@@ -71,74 +54,20 @@ export function toggleFullscreen(): void {
   }
 }
 
-type ChromeProps = {
-  locale: Locale;
-  active: string;
-  crtOn: boolean;
-  overdrive: boolean;
-  onToggleLocale: () => void;
-  onToggleCrt: () => void;
-  onActiveChange: (id: string) => void;
-  onOpenPalette: () => void;
-};
-
-/**
- * Fixed TUI chrome: a terminal-window title bar whose tabs are real attached
- * tabs (color-coded per section) and window controls that all do something —
- * CRT scanlines toggle, fullscreen, and close (back to the pixel site).
- */
-export function Chrome({
-  locale,
-  active,
-  crtOn,
-  overdrive,
-  onToggleLocale,
-  onToggleCrt,
-  onActiveChange,
-  onOpenPalette,
-}: ChromeProps) {
-  const progressTextRef = useRef<HTMLSpanElement>(null);
-  const progressBarRef = useRef<HTMLSpanElement>(null);
-  const mobileBtnRef = useRef<HTMLButtonElement>(null);
-  const mobileSheetRef = useRef<HTMLElement>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const t = protoCopy[locale];
-
-  // Mobile section sheet: focus it when it opens, close on Escape and hand
-  // focus back to the toggle — the sheet must behave like a proper dialog
-  // for keyboard and screen-reader users.
+/** Follows the scroll and reports the section under the reference line. A plain
+    listener (not ScrollTrigger), so it also runs under reduced motion. */
+function useScrollSpy(onActiveChange: (id: string) => void): void {
   useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    mobileSheetRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMobileMenuOpen(false);
-        mobileBtnRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      previous?.focus();
-    };
-  }, [mobileMenuOpen]);
-
-  // Scroll-spy for the tabs. A plain scroll listener (not ScrollTrigger) so
-  // it also runs under prefers-reduced-motion, where Lenis and GSAP are off.
-  // Reads the section tops on every frame that scrolled — six elements, cheap.
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-proto-section]"));
-    if (sections.length === 0) return;
-
     let frame = 0;
     let lastId = "";
     const update = () => {
       frame = 0;
+      // The overview holds the sections off their places.
+      if (document.querySelector("[data-overview]")) return;
+      const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-proto-section]"));
       const tops = sections.map((section) => section.getBoundingClientRect().top);
       const atEnd = isAtPageEnd(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
-      const index = resolveActiveSection(tops, activeLinePx(window.innerHeight), atEnd);
-      const id = sections[index]?.dataset.protoSection ?? "";
+      const id = sections[resolveActiveSection(tops, activeLinePx(window.innerHeight), atEnd)]?.id ?? "";
       if (id && id !== lastId) {
         lastId = id;
         onActiveChange(id);
@@ -152,158 +81,155 @@ export function Chrome({
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
-      if (frame !== 0) window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
   }, [onActiveChange]);
+}
 
-  useGSAP(() => {
-    if (prefersReducedMotion()) return;
+/**
+ * Workspaces 0-5. The rose pill is a second, inverted copy of the row revealed
+ * through a clip: its leading edge travels faster than the trailing one, so it
+ * stretches towards the next workspace like the terminal's cursor smear.
+ */
+function Workspaces({ locale, active }: { locale: Locale; active: string }) {
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const previousRef = useRef(0);
 
-    const progress = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => {
-        const percent = Math.round(self.progress * 100);
-        const filled = Math.round(self.progress * 10);
-        const bar = "█".repeat(filled) + "░".repeat(10 - filled);
-        if (progressBarRef.current) progressBarRef.current.textContent = bar;
-        if (progressTextRef.current) {
-          progressTextRef.current.textContent = `${String(percent).padStart(2, "0")}%`;
-        }
-      },
-    });
+  useEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    const index = PROTO_SECTIONS.findIndex((section) => section.id === active);
+    const link = nav?.querySelectorAll("a")[index];
+    if (!nav || !pill || !link) return;
 
-    return () => {
-      progress.kill();
+    const place = () => {
+      pill.style.setProperty("--pill-left", `${link.offsetLeft}px`);
+      pill.style.setProperty("--pill-right", `${nav.clientWidth - link.offsetLeft - link.offsetWidth}px`);
     };
-  }, []);
+    pill.dataset.toward = index < previousRef.current ? "left" : "right";
+    previousRef.current = index;
+    place();
+    // Labels come and go with the viewport, and fonts swap in late.
+    const observer = new ResizeObserver(place);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [active, locale]);
 
   return (
-    <>
-      <div className="proto-topbar">
-        <button
-          ref={mobileBtnRef}
-          type="button"
-          className="proto-chip-btn proto-mobile-nav-btn"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          aria-expanded={mobileMenuOpen}
-          aria-controls="proto-mobile-sheet"
+    <nav ref={navRef} className="ws" aria-label={barCopy[locale].workspaces}>
+      {PROTO_SECTIONS.map((section, index) => (
+        <a
+          key={section.id}
+          href={`#${section.id}`}
+          className="ws-item"
+          aria-label={`${index} ${section.label[locale]}`}
+          aria-current={active === section.id ? "true" : undefined}
         >
-          <FiMenu aria-hidden="true" />
-          <span>{t.tabHint}</span>
+          {index}
+          <span className="ws-label">{section.label[locale]}</span>
+        </a>
+      ))}
+      <div ref={pillRef} className="ws-pill" aria-hidden="true">
+        {PROTO_SECTIONS.map((section, index) => (
+          <span key={section.id} className="ws-item">
+            {index}
+            <span className="ws-label">{section.label[locale]}</span>
+          </span>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function Clock({ locale }: { locale: Locale }) {
+  const clock = useLojaClock(locale);
+  return (
+    <div className="bar-island bar-clock">
+      {clock ? (
+        <time dateTime={clock.iso}>
+          <span className="bar-clock-date">{clock.date}</span> {clock.time} <span className="bar-clock-date">Loja</span>
+        </time>
+      ) : null}
+    </div>
+  );
+}
+
+type ChromeProps = {
+  locale: Locale;
+  active: string;
+  crtOn: boolean;
+  overdrive: boolean;
+  onToggleLocale: () => void;
+  onToggleCrt: () => void;
+  onActiveChange: (id: string) => void;
+  onOpenPalette: () => void;
+  onOpenOverview: () => void;
+};
+
+/** The desktop bar: floating islands with the launcher and workspaces, the
+    clock, and the controls — every one of them does something. */
+export function Chrome({
+  locale,
+  active,
+  crtOn,
+  overdrive,
+  onToggleLocale,
+  onToggleCrt,
+  onActiveChange,
+  onOpenPalette,
+  onOpenOverview,
+}: ChromeProps) {
+  const t = barCopy[locale];
+  useScrollSpy(onActiveChange);
+
+  return (
+    <header className="bar">
+      <div className="bar-island">
+        <button type="button" className="bar-btn" onClick={onOpenPalette} title={t.commands} aria-label={t.commands}>
+          <span className="arch-glyph" aria-hidden="true">
+            {""}
+          </span>
         </button>
-
-        <span className="proto-brand">
-          <span className="proto-brand-path">alejandro</span>@portfolio
-          <span className="proto-brand-path">:~</span>
-          <span className="cursor-block proto-brand-cursor" aria-hidden="true" />
-        </span>
-
-        <nav className="proto-tabs" aria-label={t.tabHint}>
-          {PROTO_SECTIONS.map((section, index) => {
-            const Icon = section.icon;
-            const isActive = active === section.id;
-            return (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className={`proto-tab${isActive ? " is-active" : ""}`}
-                style={{ "--tab-accent": section.color } as React.CSSProperties}
-                aria-current={isActive ? "true" : undefined}
-              >
-                <span className="proto-tab-index">{index}</span>
-                <Icon className="proto-tab-icon" aria-hidden={true} />
-                <span className="proto-tab-label">{section.label[locale]}</span>
-              </a>
-            );
-          })}
-        </nav>
-
-        {mobileMenuOpen ? (
-          <>
-            <div className="proto-mobile-sheet-backdrop" aria-hidden="true" onClick={() => setMobileMenuOpen(false)} />
-            <nav
-              ref={mobileSheetRef}
-              id="proto-mobile-sheet"
-              className="proto-mobile-sheet"
-              aria-label={t.tabHint}
-              tabIndex={-1}
-            >
-              {PROTO_SECTIONS.map((section, index) => {
-                const Icon = section.icon;
-                const isActive = active === section.id;
-                return (
-                  <a
-                    key={section.id}
-                    href={`#${section.id}`}
-                    className={`proto-mobile-row${isActive ? " is-active" : ""}`}
-                    style={{ "--tab-accent": section.color } as React.CSSProperties}
-                    aria-current={isActive ? "true" : undefined}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <span className="proto-tab-index">{index}</span>
-                    <Icon className="proto-tab-icon" aria-hidden={true} />
-                    <span className="proto-mobile-row-label">{section.label[locale]}</span>
-                  </a>
-                );
-              })}
-            </nav>
-          </>
-        ) : null}
-
-        <div className="proto-topbar-right">
-          <button
-            type="button"
-            className="proto-chip-btn"
-            onClick={onToggleLocale}
-            aria-label={locale === "en" ? "Cambiar a español" : "Switch to English"}
-          >
-            <span className={locale === "en" ? "proto-lang-active" : undefined}>en</span>
-            <span className="proto-lang-sep">/</span>
-            <span className={locale === "es" ? "proto-lang-active" : undefined}>es</span>
-          </button>
-          <div className="proto-winctl">
-            <button type="button" onClick={onOpenPalette} title={t.commands} aria-label={t.commands}>
-              <FiCommand aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className={crtOn ? "is-on" : undefined}
-              onClick={onToggleCrt}
-              title={t.crt}
-              aria-label={t.crt}
-              aria-pressed={crtOn}
-            >
-              <FiFilm aria-hidden="true" />
-            </button>
-            <button type="button" onClick={toggleFullscreen} title={t.fullscreen} aria-label={t.fullscreen}>
-              <FiMaximize aria-hidden="true" />
-            </button>
-            <Link className="proto-winctl-close" href="/pixel" title={t.close} aria-label={t.close}>
-              <FiX aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
+        <Workspaces locale={locale} active={active} />
       </div>
 
-      <div className="proto-statusbar">
-        <span className="proto-cwd">~/portfolio/{active}</span>
-        <span className="proto-branch">(main)</span>
-        <span className="proto-status-right">
-          {overdrive ? <span className="proto-overdrive-badge">OVERDRIVE</span> : null}
-          <span className="proto-scroll-hint">{locale === "en" ? "scroll = execute ↓" : "scroll = ejecutar ↓"}</span>
-          <span className="proto-keys-hint">
-            <span className="proto-keys-hint-full">{t.statusHint}</span>
-            <span className="proto-keys-hint-narrow">{t.statusHintNarrow}</span>
-          </span>
-          <span className="proto-progress">
-            [<span ref={progressBarRef} className="proto-progress-bar">░░░░░░░░░░</span>]{" "}
-            <span ref={progressTextRef}>00%</span>
-          </span>
-        </span>
+      <Clock locale={locale} />
+
+      <div className="bar-island bar-controls">
+        {overdrive ? <span className="proto-overdrive-badge">OVERDRIVE</span> : null}
+        <button type="button" className="bar-btn" onClick={onOpenOverview} title={t.overview} aria-label={t.overview}>
+          <FiGrid aria-hidden="true" />
+        </button>
+        <button type="button" className="bar-btn bar-lang" onClick={onToggleLocale} aria-label={t.language}>
+          <span data-on={locale === "en" ? "" : undefined}>en</span>
+          <span data-on={locale === "es" ? "" : undefined}>es</span>
+        </button>
+        <button
+          type="button"
+          className="bar-btn is-wide-only"
+          onClick={onToggleCrt}
+          title={t.crt}
+          aria-label={t.crt}
+          aria-pressed={crtOn}
+        >
+          <FiFilm aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="bar-btn is-wide-only"
+          onClick={toggleFullscreen}
+          title={t.fullscreen}
+          aria-label={t.fullscreen}
+        >
+          <FiMaximize aria-hidden="true" />
+        </button>
+        <Link className="bar-btn is-close" href="/pixel" title={t.close} aria-label={t.close}>
+          <FiX aria-hidden="true" />
+        </Link>
       </div>
-    </>
+    </header>
   );
 }
