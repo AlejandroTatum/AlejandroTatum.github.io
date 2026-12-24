@@ -57,6 +57,8 @@ export interface Room extends Surface {
   project: (x: number, y: number, z: number) => number;
   /** The last moment the slow pictures were redrawn. */
   beat: number;
+  /** The poses drawn now, so that things at rest are not drawn again. */
+  posed: string;
 }
 
 type Header = {
@@ -138,7 +140,7 @@ export function parseRoom(buffer: ArrayBuffer): Room {
   const withInk = (spots: number[][] = []) => spots.map(([at, ...where]) => [at, ...where, surface.inks[at]]);
   const rise = scale * COS30 * Math.SQRT2;
   return {
-    ...surface, width, height, rise, beat: -1, still, actors, things: header.things, lut: buildLut(), lampLight: header.lampLight,
+    ...surface, width, height, rise, beat: -1, posed: "", still, actors, things: header.things, lut: buildLut(), lampLight: header.lampLight,
     screens: [], painting: [], stars: [], leds: [], bulbs: [], fans: [], ...header.moving,
     sky: withInk(header.moving.sky), ripple: withInk(header.moving.ripple),
     project: (x, y, z) =>

@@ -331,24 +331,30 @@ html:has(.proto-root) {
   }
 }
 
-/* The pointer warms the nearest stretch of the ring, and barely the window. */
-@media (hover: hover) {
-  .workspace .tui-window::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(30rem circle at var(--light-x, 50%) var(--light-y, 50%), rgba(224, 222, 244, 0.035), transparent 72%);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 600ms ease-out;
-  }
+/* The pointer barely warms the window it is on; a finger, the last one it touched. */
+.workspace .tui-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(30rem circle at var(--light-x, 50%) var(--light-y, 50%), rgba(224, 222, 244, 0.035), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease-out;
+}
 
+.workspace .hero-room::after {
+  display: none;
+}
+
+@media (hover: hover) {
   .workspace .tui-window:hover::after {
     opacity: 1;
   }
+}
 
-  .workspace .hero-room::after {
-    display: none;
+@media (hover: none) {
+  .workspace .tui-window[data-focused]::after {
+    opacity: 1;
   }
 }
 
@@ -663,6 +669,8 @@ html:has(.proto-root) {
 }
 
 .hero-room-scene canvas {
+  /* A finger drags the light sideways; without this the browser goes back a page. */
+  touch-action: pan-y pinch-zoom;
   opacity: 0;
   transition: opacity 600ms ease-out;
 }

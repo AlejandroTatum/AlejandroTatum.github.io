@@ -43,9 +43,14 @@ export function ink(material: Material, shade: number): number {
   return MATERIALS.indexOf(material) * SLOTS + Math.max(0, Math.min(7, shade));
 }
 
+/** Inks from here on ignore light. */
+export const FIRST_GLOW = MATERIALS.length * SLOTS;
+/** Looked up thousands of times per frame. */
+const GLOW = Object.fromEntries(KEYS.map((key, k) => [key, FIRST_GLOW + k])) as Record<ColorKey, number>;
+
 /** An ink that ignores light: screens, LEDs, sky. */
 export function glow(color: ColorKey): number {
-  return MATERIALS.length * SLOTS + KEYS.indexOf(color);
+  return GLOW[color];
 }
 
 /** Little-endian RGBA, as ImageData expects through a Uint32Array. */

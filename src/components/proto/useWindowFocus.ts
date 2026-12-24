@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { followPoint } from "@/lib/followPoint";
 import type { Locale } from "@/lib/i18n";
 
 const WINDOW = ".workspace .tui-window";
@@ -22,19 +23,19 @@ export function useWindowFocus(active: string, locale: Locale): void {
     const follow = (event: Event) => {
       if (event.target instanceof Element) focusWindow(event.target.closest(WINDOW));
     };
-    // The room's light follows the pointer over every window.
-    const light = (event: PointerEvent) => {
-      const target = event.target instanceof Element ? event.target.closest<HTMLElement>(WINDOW) : null;
-      if (!target) return;
-      const box = target.getBoundingClientRect();
-      target.style.setProperty("--light-x", `${Math.round(event.clientX - box.left)}px`);
-      target.style.setProperty("--light-y", `${Math.round(event.clientY - box.top)}px`);
-    };
-    document.addEventListener("pointermove", light, { passive: true });
+    // The room's light follows the pointer, or the finger, over every window.
+    const listeners = new AbortController();
+    followPoint(({ x, y, target }) => {
+      const over = target?.closest<HTMLElement>(WINDOW);
+      if (!over) return;
+      const box = over.getBoundingClientRect();
+      over.style.setProperty("--light-x", `${Math.round(x - box.left)}px`);
+      over.style.setProperty("--light-y", `${Math.round(y - box.top)}px`);
+    }, listeners.signal);
     document.addEventListener("pointerover", follow, { passive: true });
     document.addEventListener("focusin", follow);
     return () => {
-      document.removeEventListener("pointermove", light);
+      listeners.abort();
       document.removeEventListener("pointerover", follow);
       document.removeEventListener("focusin", follow);
     };

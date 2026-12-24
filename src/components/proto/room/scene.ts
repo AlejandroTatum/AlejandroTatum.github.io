@@ -1,6 +1,6 @@
 import { NORMALS, type Actor, type Room, type Surface, type Thing } from "./load";
 import { BAYER, hash } from "./noise";
-import { glow, type ColorKey } from "./palette";
+import { FIRST_GLOW, glow, type ColorKey } from "./palette";
 
 export { loadRoom, parseRoom, type Room, type Thing } from "./load";
 
@@ -205,11 +205,16 @@ function restore(room: Room, { left, top, width, height }: Actor): void {
 
 function draw(room: Room, { left, top, width, frames }: Actor, frame: string, lift: number): void {
   const drawing: Surface = frames[frame];
-  for (let from = 0; from < drawing.inks.length; from++) {
-    if (drawing.inks[from] === 0) continue;
-    const at = (top - lift + Math.floor(from / width)) * ROOM_WIDTH + left + (from % width);
-    for (const field of FIELDS) room[field][at] = drawing[field][from];
-    room.wz[at] += lift / room.rise;
+  const { inks } = drawing;
+  const place = (from: number) => (top - lift + Math.floor(from / width)) * ROOM_WIDTH + left + (from % width);
+  // Field by field, so that each loop stays on two arrays.
+  for (const field of FIELDS) {
+    const source = drawing[field];
+    const target = room[field];
+    const raise = field === "wz" ? lift / room.rise : 0;
+    for (let from = 0; from < inks.length; from++) {
+      if (inks[from] !== 0) target[place(from)] = source[from] + raise;
+    }
   }
 }
 
@@ -226,10 +231,10 @@ const PAINTING_ALONG = 127;
 
 const PICTURES_FPS = 10;
 
-/** Screens, painting, stars and lights: many pixels that change slowly. */
-function animatePictures(room: Room, time: number, mood: Mood): void {
+/** Screens, painting, stars and lights: many pixels that change slowly. Says whether they did. */
+function animatePictures(room: Room, time: number, mood: Mood): boolean {
   const beat = Math.floor(time * PICTURES_FPS);
-  if (beat === room.beat) return;
+  if (beat === room.beat) return false;
   room.beat = beat;
   const { still } = room;
   const set = (at: number, value: number) => {
@@ -277,14 +282,19 @@ function animatePictures(room: Room, time: number, mood: Mood): void {
     const wave = Math.sin((degrees / 180) * Math.PI + time * 2.2);
     set(at, glow(mood.screens < 0.5 ? "0" : wave > 0.5 ? "i" : wave > -0.3 ? "8" : "7"));
   }
+  return true;
 }
 
 /** Moves everything that moves. All of it is slow until the visitor touches it. */
 function animate(room: Room, time: number, mood: Mood): void {
-  animatePictures(room, time, mood);
   const { actors } = room;
+  const poses = actors.map((actor) => pose(actor.name, time, mood));
+  const posed = poses.join();
+  // The pictures are drawn over the things in front of them, which then need drawing again.
+  if (!animatePictures(room, time, mood) && posed === room.posed) return;
+  room.posed = posed;
   for (const actor of actors) restore(room, actor);
-  for (const actor of actors) draw(room, actor, ...pose(actor.name, time, mood));
+  actors.forEach((actor, n) => draw(room, actor, ...poses[n]));
 }
 
 /** The thing drawn at a canvas pixel. */
@@ -324,6 +334,10 @@ export function renderRoom(room: Room, out: Uint32Array, light: Light, time: num
       const value = inks[at];
       if (value === 0) {
         out[at] = 0;
+        continue;
+      }
+      if (value >= FIRST_GLOW) {
+        out[at] = lut[value * 8];
         continue;
       }
       let strung = string[at];

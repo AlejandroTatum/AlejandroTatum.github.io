@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { followPoint } from "@/lib/followPoint";
 import { prefersReducedMotion } from "@/lib/gsap";
 
 /** How far the pointer's light reaches over the name, in pixels. */
@@ -12,21 +13,20 @@ export function useLitLetters(scope: RefObject<HTMLElement | null>): void {
     const letters = Array.from(name.querySelectorAll("i"));
     let isLit = false;
 
-    const follow = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+    const listeners = new AbortController();
+    followPoint(({ x, y }) => {
       const area = name.getBoundingClientRect();
-      const isNear = event.clientX > area.left - REACH && event.clientX < area.right + REACH
-        && event.clientY > area.top - REACH && event.clientY < area.bottom + REACH;
+      const isNear = x > area.left - REACH && x < area.right + REACH
+        && y > area.top - REACH && y < area.bottom + REACH;
       if (!isNear && !isLit) return;
       isLit = isNear;
       const boxes = letters.map((letter) => letter.getBoundingClientRect());
       letters.forEach((letter, n) => {
         const { left, top, width, height } = boxes[n];
-        const far = Math.hypot(event.clientX - left - width / 2, event.clientY - top - height / 2);
+        const far = Math.hypot(x - left - width / 2, y - top - height / 2);
         letter.style.setProperty("--lit", Math.max(0, 1 - far / REACH).toFixed(2));
       });
-    };
-    window.addEventListener("pointermove", follow, { passive: true });
-    return () => window.removeEventListener("pointermove", follow);
+    }, listeners.signal);
+    return () => listeners.abort();
   }, [scope]);
 }

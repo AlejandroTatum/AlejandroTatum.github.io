@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { bayer, hash } from "./noise";
 import { pack } from "./palette";
+import { followPoint } from "@/lib/followPoint";
 
 /** CSS pixels per drawn pixel, more only where the painting would not reach across. */
 const PIXEL = 3;
@@ -229,9 +230,9 @@ export function Wallpaper({ className }: { className?: string }) {
     });
     const listeners = new AbortController();
     const passive = { passive: true, signal: listeners.signal };
-    window.addEventListener("pointermove", (event) => {
-      target = (event.clientX / window.innerWidth) * 2 - 1;
-    }, passive);
+    followPoint(({ x }) => {
+      target = (x / window.innerWidth) * 2 - 1;
+    }, listeners.signal);
     window.addEventListener("scroll", () => {
       if (reducedMotion.matches) update();
     }, passive);

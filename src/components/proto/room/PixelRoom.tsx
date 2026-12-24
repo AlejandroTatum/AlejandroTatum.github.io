@@ -5,8 +5,13 @@ import {
   aimLight, calm, followLight, loadRoom, renderRoom, restLight, ROOM_HEIGHT, ROOM_WIDTH, thingAt,
   type Point, type Room, type Thing,
 } from "./scene";
+import { followPoint } from "@/lib/followPoint";
 
 const FRAME_MS = 1000 / 30;
+/** Frames wait this many times what one costs, which leaves the page the rest of the time. */
+const FRAME_SHARE = 1.6;
+/** A point that is on nothing in the room. */
+const OUTSIDE: Point = { x: -1e6, y: -1e6 };
 /** Time for a poked thing to react before the page moves on. */
 const REACTION_MS = 420;
 
@@ -105,11 +110,12 @@ export function PixelRoom({ label, className, spots, lights, onReady }: PixelRoo
       setTip({ thing, x: ((left + right) / 2 / ROOM_WIDTH) * 100, y: (top / ROOM_HEIGHT) * 100 });
     };
 
-    const look = (event: PointerEvent) => {
+    const look = (point: Point) => {
       if (!room) return;
-      const thing = thingAt(room, toRoom({ x: event.clientX, y: event.clientY }));
+      const before = mood.hover;
+      const thing = thingAt(room, toRoom(point));
       hover(isSpot(thing) ? thing : "none");
-      if (reducedMotion.matches) paint();
+      if (reducedMotion.matches && mood.hover !== before) paint();
     };
 
     const poke = (event: MouseEvent) => {
@@ -133,7 +139,7 @@ export function PixelRoom({ label, className, spots, lights, onReady }: PixelRoo
       if (!room) return;
       request = requestAnimationFrame(frame);
       // A little slack, or a 60 Hz display would drop to 20 fps.
-      if (now - last < Math.max(FRAME_MS, cost * 3) - 4) return;
+      if (now - last < Math.max(FRAME_MS, cost * FRAME_SHARE) - 4) return;
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       time += dt;
@@ -157,16 +163,12 @@ export function PixelRoom({ label, className, spots, lights, onReady }: PixelRoo
       }
     };
 
-    const follow = (event: PointerEvent) => {
-      pointer = { x: event.clientX, y: event.clientY };
+    // A lifted finger also "leaves", but its light and its thing stay, as under a resting mouse.
+    const release = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") pointer = null;
     };
-    // Touch events, because the browser cancels pointer events as soon as a touch scrolls.
-    const followTouch = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      if (touch) pointer = { x: touch.clientX, y: touch.clientY };
-    };
-    const release = () => {
-      pointer = null;
+    const lookAway = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") hover("none");
     };
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -175,16 +177,14 @@ export function PixelRoom({ label, className, spots, lights, onReady }: PixelRoo
     });
     const listeners = new AbortController();
     const passive = { passive: true, signal: listeners.signal };
-    window.addEventListener("pointermove", follow, passive);
-    window.addEventListener("touchstart", followTouch, passive);
-    window.addEventListener("touchmove", followTouch, passive);
-    window.addEventListener("touchend", release, passive);
-    window.addEventListener("touchcancel", release, passive);
+    followPoint((point) => {
+      pointer = point;
+      look(point.target === canvas ? point : OUTSIDE);
+    }, listeners.signal);
     document.documentElement.addEventListener("pointerleave", release, passive);
     document.addEventListener("visibilitychange", update, passive);
     reducedMotion.addEventListener("change", update, passive);
-    canvas.addEventListener("pointermove", look, passive);
-    canvas.addEventListener("pointerleave", () => hover("none"), passive);
+    canvas.addEventListener("pointerleave", lookAway, passive);
     canvas.addEventListener("click", poke, passive);
 
     observer.observe(canvas);
