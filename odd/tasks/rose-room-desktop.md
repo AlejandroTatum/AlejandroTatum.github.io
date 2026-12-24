@@ -35,6 +35,16 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - T4 S7 browser verification (desktop, mobile, reduced motion, keyboard) and PRODUCT.md update — inline — commit: f0fdc90, 07c2903
 - T5 S8 profile README regeneration in ../AlejandroTatum — inline — commit: ea1c99f (profile repo)
 
+## Resume here (paused 2026-12-24)
+
+- State: v2 proposal finished on LOCAL branch feat/living-room in this repository and in ../AlejandroTatum. Nothing pushed. The live site is still v1.
+- Next: the user looks at the proposal and says "publish" or asks for changes. Before publishing they should confirm the three offers in ContactSection.tsx and the commit counts in AboutSection.tsx.
+- To publish, once approved: merge feat/living-room into main here and push, wait for the Pages run, run the checks against the live site, then merge and push the profile repository.
+- Preview: `pnpm build`, then serve `out/` on port 4180.
+- Checks: `.atl/browser-checks/` (git-ignored, this machine only). `node check.mjs` with the server on 4180, or `BASE=https://alejandrotatum.github.io node check.mjs`. The scripts write to /tmp/pf, so create it first.
+- Native review: assessed medium risk, not due, not started. The user may still ask for one.
+- Open: yololab.streamlit.app crashes on start; its demo link stays out until its repository is fixed.
+
 ## Log
 
 - L1 (user, 2026-12-23): "quiero mejorar primero mi protfaolio y leugo mi profile de git, o al reves, usando el estilo que tengo ahora en la pc, haciendo el portafolio mas wow, y ordenadno los nuevos proeyctos que tengo"
@@ -56,3 +66,4 @@ Visual source of truth: ~/dotfiles/design/system.md (read-only).
 - L17 (user, 2026-12-24, with four captures: sobre-mi, proyectos, terminal, contacto): "[Image #1]  mejora esa parte esta muy basica, tambien actualiza el stacks segun mis proyectos vi por ejemplo que uso sdd con gentle ia, cuando ya nad que ver. uso odd, con gentle shell y todo eso [Image #2]  aca mejora la navegabilidad, que en celu se mueva por tactil y aca en pc con flechitas, ademas los titutos de los proyectos dales mas vida, estan muy simples [Image #3]  aca en vez de una foto pon un pinguino y la tipografia esta muy plano como para eso. [Image #4]  esta aprte tiene que vender, aca no vendes nada parece un recuadro sdin nada, el pinguino en blender no me gusto, la raqueta de tenis tampcoo, la luz hazla un poco mas elgante y sobria para recorrer y trabaja un poco mas sobre el fondo". Still a proposal: not published until approved.
 - L18 (user, 2026-12-24): "pon al pinguino viendo por la ventana mejor".
 - L19 (evidence, 2026-12-24): L17 and L18 done on feat/living-room, still a local proposal. 223 checks pass, with real touch swipes, mouse drag, side arrows and the mail the contact form writes.
+- L20 (user, 2026-12-24): "continuamos en otra sesion".
