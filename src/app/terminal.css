@@ -1591,6 +1591,7 @@
   width: 100%;
   justify-content: center;
   font-size: 0.82rem;
+  overflow-wrap: anywhere;
 }
 
 .proto-proj.is-featured {
@@ -1624,6 +1625,30 @@
   object-fit: cover;
   object-position: top center;
   background: #0d0a11;
+}
+
+/* text-only panel for a featured project with no honest screenshot */
+.proto-featured-panel {
+  display: grid;
+  align-content: space-evenly;
+  min-height: 15rem;
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  background: #0d0a11;
+}
+
+.proto-featured-panel dt {
+  color: var(--tcyan);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.proto-featured-panel dd {
+  margin: 0;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--tborder-bright);
+  color: var(--tdim);
+  font-size: 0.78rem;
 }
 
 @media (max-width: 880px) {

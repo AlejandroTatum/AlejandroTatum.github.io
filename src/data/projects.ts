@@ -7,9 +7,34 @@ export type ProjectCategory = "production" | "academic" | "client";
     derived from this field, so copy can never outrun the data. */
 export type ProjectProof =
   | "client-live" // live client site on its own domain
+  | "org-live" // live site of an organization that is not a paying client
   | "public-demo" // publicly reachable demo, not a client production site
-  | "upcoming" // real client work, not yet publicly verifiable
+  | "upcoming" // real work for someone else, still in development (at most a public preview)
   | "open-source"; // public repository, no hosted instance claimed
+
+/** Screenshot in public/previews: `<src>.png` plus its `<src>-900.png` variant
+    from `pnpm images`. Width and height are the full-size file's. */
+type ProjectPreview = {
+  src: string;
+  width: number;
+  height: number;
+  alt: Record<Locale, string>;
+};
+
+/** One line of the text-only panel for a featured project with no honest
+    screenshot to show. */
+type ProjectPanelRow = { name: string; detail: string };
+
+/** Marks a project as featured. `slug` is the DOM id suffix
+    (`project-<slug>`) and the shell's `open <slug>` argument; `aliases` are
+    extra words the shell accepts for it. */
+type ProjectFeature = {
+  slug: string;
+  aliases?: string[];
+} & (
+  | { preview: ProjectPreview; panel?: undefined }
+  | { preview?: undefined; panel: Record<Locale, ProjectPanelRow[]> }
+);
 
 export type Project = {
   title: string;
@@ -19,6 +44,11 @@ export type Project = {
   image?: string;
   demoUrl?: string;
   sourceUrl?: string;
+  /** Second public repository, for projects split in two. */
+  extraSource?: { url: string; label: Record<Locale, string> };
+  featured?: ProjectFeature;
+  /** University coursework, badged as such in the archive. */
+  university?: boolean;
   description: Record<Locale, string>;
   context: Record<Locale, string>;
   status: Record<Locale, string>;
@@ -26,12 +56,25 @@ export type Project = {
   highlights: Record<Locale, string[]>;
 };
 
+/** Display order everywhere. */
 export const projects: Project[] = [
   {
     title: "cataclub",
     category: "client",
     proof: "client-live",
     demoUrl: "https://cataclub.com/",
+    featured: {
+      slug: "cataclub",
+      preview: {
+        src: "cataclub",
+        width: 1440,
+        height: 900,
+        alt: {
+          en: "Values section of the CATA CLUB website",
+          es: "Sección de valores del sitio de CATA CLUB",
+        },
+      },
+    },
     description: {
       en: "Management system for Loja's table tennis club: memberships, payment validation, attendance and ranking, plus a public site and a members' portal.",
       es: "Sistema de gestión del club de tenis de mesa de Loja: membresías, validación de pagos, asistencia y ranking, más un sitio público y un portal de socios.",
@@ -56,44 +99,24 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "YOLO Complexity Lab",
-    category: "production",
-    proof: "public-demo",
-    image: "/pixel/project-yolo-pixel.png",
-    demoUrl: "https://yololab.streamlit.app/",
-    sourceUrl: "https://github.com/AlejandroTatum/yolo-complexity-lab",
-    description: {
-      en: "Computer-vision lab that benchmarks YOLO11n against Faster R-CNN and SSDLite on the same input — latency, FPS, GFLOPs, parameters — with a live webcam mode and custom weights.",
-      es: "Laboratorio de visión por computador que compara YOLO11n con Faster R-CNN y SSDLite sobre la misma entrada — latencia, FPS, GFLOPs y parámetros — con webcam en vivo y pesos propios.",
-    },
-    context: {
-      en: "Public source",
-      es: "Código público",
-    },
-    status: {
-      en: "Live demo · free tier, first load may take a few seconds",
-      es: "Demo en vivo · plan gratuito, la primera carga puede tardar unos segundos",
-    },
-    tags: ["Python", "PyTorch", "Streamlit", "YOLO11", "Benchmarking"],
-    highlights: {
-      en: [
-        "Live webcam mode: per-frame latency, FPS and detections through YOLO11n.",
-        "Two-stage vs one-stage vs YOLO benchmark with mean/p95 latency, a winners chart and CSV export.",
-        "Deployed on Streamlit Cloud with GitHub Actions CI.",
-      ],
-      es: [
-        "Modo webcam en vivo: latencia, FPS y detecciones por frame con YOLO11n.",
-        "Benchmark two-stage vs one-stage vs YOLO con latencia media/p95, gráfico de ganadores y exportación CSV.",
-        "Desplegado en Streamlit Cloud con CI en GitHub Actions.",
-      ],
-    },
-  },
-  {
     title: "El Horno del Pingüino",
     category: "production",
     proof: "client-live",
     image: "/pixel/project-horno-pixel.png",
     demoUrl: "https://elhornodelpinguino.com/",
+    featured: {
+      slug: "elhornodelpinguino",
+      aliases: ["horno"],
+      preview: {
+        src: "horno",
+        width: 1440,
+        height: 900,
+        alt: {
+          en: "Preview of the El Horno del Pingüino website",
+          es: "Vista previa del sitio de El Horno del Pingüino",
+        },
+      },
+    },
     description: {
       en: "Artisanal bakery in Loja: a storefront with catalog, business orders, FAQ and a single WhatsApp ordering flow, plus an admin panel where the owners keep products, banners and FAQ up to date themselves.",
       es: "Pastelería artesanal de Loja: tienda con catálogo, pedidos para negocios, FAQ y un único flujo de pedido por WhatsApp, más un panel de administración donde los dueños mantienen productos, banners y preguntas frecuentes sin depender de mí.",
@@ -121,28 +144,207 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "academic-report-flow",
+    title: "ASO Computación",
+    category: "production",
+    proof: "org-live",
+    demoUrl: "https://aso-computacion-landing.pages.dev/",
+    sourceUrl: "https://github.com/aso-computacion-unl/aso-computacion-landing",
+    extraSource: {
+      url: "https://github.com/aso-computacion-unl/aso-computacion-admin",
+      label: { en: "admin panel → github", es: "panel de administración → github" },
+    },
+    featured: {
+      slug: "aso",
+      preview: {
+        src: "aso",
+        width: 1440,
+        height: 900,
+        alt: {
+          en: "Student forum section of the ASO Computación website, with sample threads",
+          es: "Sección del foro de estudiantes en el sitio de ASO Computación, con hilos de ejemplo",
+        },
+      },
+    },
+    description: {
+      en: "Public site and admin panel for the Computer Science student association at Universidad Nacional de Loja. The board edits events, news and FAQ in the panel, and the static site rebuilds itself.",
+      es: "Sitio público y panel de administración de la asociación de estudiantes de Computación de la Universidad Nacional de Loja. La directiva edita eventos, noticias y preguntas frecuentes en el panel, y el sitio estático se reconstruye solo.",
+    },
+    context: {
+      en: "Student association · public source",
+      es: "Asociación estudiantil · código público",
+    },
+    status: {
+      en: "Live site of a student association",
+      es: "Sitio en vivo de una asociación estudiantil",
+    },
+    tags: ["Astro", "Next.js", "Prisma", "PostgreSQL", "GSAP"],
+    highlights: {
+      en: [
+        "The board publishes, schedules and reorders content without touching code.",
+        "If the panel is down, the build fails on purpose and the previous site stays online.",
+        "The panel also hosts event registration and the student forum.",
+      ],
+      es: [
+        "La directiva publica, programa y reordena el contenido sin tocar código.",
+        "Si el panel no responde, la construcción falla a propósito y el sitio anterior sigue en línea.",
+        "El panel también aloja las inscripciones a eventos y el foro de estudiantes.",
+      ],
+    },
+  },
+  {
+    title: "Van Gogh Gallery",
+    category: "client",
+    proof: "upcoming",
+    demoUrl: "https://van-gogh-gallery.aepadillaespinoza.workers.dev/",
+    featured: {
+      slug: "vangogh",
+      preview: {
+        src: "vangogh",
+        width: 1440,
+        height: 900,
+        alt: {
+          en: "Home page of the Van Gogh Gallery preview, with a drawing framed under a swirling night sky",
+          es: "Portada de la vista previa de Van Gogh Gallery, con un dibujo enmarcado bajo un cielo nocturno que gira",
+        },
+      },
+    },
+    description: {
+      en: "Showcase site for an artist from Loja: one-of-a-kind paintings and drawings under an animated night sky. Buyers arrange each purchase with her over WhatsApp.",
+      es: "Sitio vitrina para una artista de Loja: pinturas y dibujos únicos bajo un cielo nocturno animado. Cada compra se acuerda con ella por WhatsApp.",
+    },
+    context: { en: "Site for a local artist", es: "Sitio para una artista local" },
+    status: {
+      en: "Preview in development · some artworks are samples",
+      es: "Vista previa en desarrollo · algunas obras son de ejemplo",
+    },
+    tags: ["Astro", "GSAP", "WebGL2", "Playwright"],
+    highlights: {
+      en: [
+        "The home sky is painted in WebGL2 and moves with the pointer.",
+        "Devices that can't run it get a simpler canvas sky instead.",
+        "Motion comes in three levels: full, light and still.",
+      ],
+      es: [
+        "El cielo de la portada está pintado en WebGL2 y se mueve con el puntero.",
+        "Los equipos que no pueden con él reciben un cielo más simple en canvas.",
+        "El movimiento tiene tres niveles: completo, liviano y quieto.",
+      ],
+    },
+  },
+  {
+    title: "Jarvis ESP32",
+    category: "academic",
+    proof: "open-source",
+    sourceUrl: "https://github.com/Jaimewww/jarvis-esp32",
+    featured: {
+      slug: "jarvis",
+      panel: {
+        en: [
+          { name: "esp32-s3", detail: "planned · no firmware yet, a simulator stands in" },
+          { name: "backend", detail: "FastAPI · speech and agent stages return test doubles" },
+          { name: "agent", detail: "Gentle Dot daemon · external dependency" },
+          { name: "tui", detail: "Textual · works against the daemon and the backend" },
+        ],
+        es: [
+          { name: "esp32-s3", detail: "previsto · sin firmware aún, lo reemplaza un simulador" },
+          { name: "backend", detail: "FastAPI · las etapas de voz y agente devuelven dobles de prueba" },
+          { name: "agente", detail: "daemon de Gentle Dot · dependencia externa" },
+          { name: "tui", detail: "Textual · funciona contra el daemon y el backend" },
+        ],
+      },
+    },
+    description: {
+      en: "Desktop voice assistant built as a team: an ESP32-S3 is meant to listen for “Jarvis” while the PC thinks and acts. The backend contract and the terminal UI exist today; the firmware does not yet.",
+      es: "Asistente de voz de escritorio hecho en equipo: un ESP32-S3 escuchará «Jarvis» mientras la PC piensa y actúa. Hoy existen el contrato del backend y la interfaz de terminal; el firmware todavía no.",
+    },
+    context: { en: "Team project · public source", es: "Proyecto en equipo · código público" },
+    status: {
+      en: "In development · no hardware yet",
+      es: "En desarrollo · todavía sin hardware",
+    },
+    tags: ["Python", "FastAPI", "Textual", "WebSocket", "ESP32-S3"],
+    highlights: {
+      en: [
+        "Terminal UI connected to the agent daemon and to the backend.",
+        "A device simulator runs a full voice turn without the board.",
+        "CI runs the backend and host tests plus type checks on every pull request.",
+      ],
+      es: [
+        "Interfaz de terminal conectada al daemon del agente y al backend.",
+        "Un simulador del dispositivo hace un turno de voz completo sin la placa.",
+        "La CI corre las pruebas del backend y del host y el chequeo de tipos en cada pull request.",
+      ],
+    },
+  },
+  {
+    title: "YOLO Complexity Lab",
+    category: "production",
+    proof: "public-demo",
+    image: "/pixel/project-yolo-pixel.png",
+    demoUrl: "https://yololab.streamlit.app/",
+    sourceUrl: "https://github.com/AlejandroTatum/yolo-complexity-lab",
+    featured: {
+      slug: "yololab",
+      aliases: ["yolo"],
+      preview: {
+        src: "yololab",
+        width: 1200,
+        height: 599,
+        alt: {
+          en: "Preview of the YOLO Complexity Lab web app",
+          es: "Vista previa de la app web YOLO Complexity Lab",
+        },
+      },
+    },
+    description: {
+      en: "Computer-vision lab that benchmarks YOLO11n against Faster R-CNN and SSDLite on the same input — latency, FPS, GFLOPs, parameters — with a live webcam mode and custom weights.",
+      es: "Laboratorio de visión por computador que compara YOLO11n con Faster R-CNN y SSDLite sobre la misma entrada — latencia, FPS, GFLOPs y parámetros — con webcam en vivo y pesos propios.",
+    },
+    context: {
+      en: "Public source",
+      es: "Código público",
+    },
+    status: {
+      en: "Live demo · free tier, first load may take a few seconds",
+      es: "Demo en vivo · plan gratuito, la primera carga puede tardar unos segundos",
+    },
+    tags: ["Python", "PyTorch", "Streamlit", "YOLO11", "Benchmarking"],
+    highlights: {
+      en: [
+        "Live webcam mode: per-frame latency, FPS and detections through YOLO11n.",
+        "Two-stage vs one-stage vs YOLO benchmark with mean/p95 latency, a winners chart and CSV export.",
+        "Deployed on Streamlit Cloud with GitHub Actions CI.",
+      ],
+      es: [
+        "Modo webcam en vivo: latencia, FPS y detecciones por frame con YOLO11n.",
+        "Benchmark two-stage vs one-stage vs YOLO con latencia media/p95, gráfico de ganadores y exportación CSV.",
+        "Desplegado en Streamlit Cloud con CI en GitHub Actions.",
+      ],
+    },
+  },
+  {
+    title: "academic-report-kit",
     category: "academic",
     proof: "open-source",
     image: "/pixel/project-reports-pixel.png",
-    sourceUrl: "https://github.com/AlejandroTatum/academic-report-flow",
+    sourceUrl: "https://github.com/AlejandroTatum/academic-report-kit",
     description: {
-      en: "Python toolkit that turns Markdown and YAML sources into university-grade PDF reports: a LaTeX route with bibliography and validation gates, a WeasyPrint route for fast previews, IEEE reference checks and reproducible figures.",
-      es: "Kit en Python que convierte fuentes Markdown y YAML en informes PDF de nivel universitario: ruta LaTeX con bibliografía y compuertas de validación, ruta WeasyPrint para previsualización rápida, chequeo de referencias IEEE y figuras reproducibles.",
+      en: "Command-line tools and agent skills that turn a teacher's guide and your material into a formatted university report, in PDF or DOCX, with verified references and a check of every requirement.",
+      es: "Herramientas de línea de comandos y skills para agentes que convierten la guía del docente y tu material en un informe universitario con formato, en PDF o DOCX, con referencias verificadas y un control de cada requisito.",
     },
     context: { en: "Public source", es: "Código público" },
     status: { en: "Source and setup documented", es: "Código y configuración documentados" },
-    tags: ["Python", "LaTeX", "WeasyPrint", "Playwright", "Validation"],
+    tags: ["Python", "LaTeX", "DOCX", "WeasyPrint", "Agent skills"],
     highlights: {
       en: [
-        "Two build routes: Markdown → LaTeX → PDF with bibliography and validation gates, and Markdown → HTML → PDF for previews.",
-        "Validates report structure and IEEE-style references before anything ships.",
-        "Generates Mermaid, Vega-Lite and ECharts figures as reproducible assets.",
+        "Finds sources in Crossref and OpenAlex and writes the BibTeX entry from the record.",
+        "Checks every reference and reports retracted works.",
+        "Turns the guide and the rubric into a list of requirements to verify.",
       ],
       es: [
-        "Dos rutas de compilación: Markdown → LaTeX → PDF con bibliografía y validación, y Markdown → HTML → PDF para previsualizar.",
-        "Valida estructura del informe y referencias IEEE antes de entregar.",
-        "Genera figuras Mermaid, Vega-Lite y ECharts como recursos reproducibles.",
+        "Busca fuentes en Crossref y OpenAlex y escribe la entrada BibTeX desde el registro.",
+        "Revisa cada referencia y avisa si un trabajo fue retractado.",
+        "Convierte la guía y la rúbrica en una lista de requisitos por verificar.",
       ],
     },
   },
@@ -177,6 +379,7 @@ export const projects: Project[] = [
     category: "academic",
     proof: "open-source",
     sourceUrl: "https://github.com/AlejandroTatum/hospital-appointment-inventory",
+    university: true,
     description: {
       en: "Documented Java CLI that models appointment, patient and inventory workflows over hospital-style CSV datasets.",
       es: "CLI documentada en Java que modela flujos de citas, pacientes e inventario sobre datasets CSV de contexto hospitalario.",
@@ -210,6 +413,7 @@ export const projects: Project[] = [
     category: "academic",
     proof: "open-source",
     sourceUrl: "https://github.com/AlejandroTatum/siged",
+    university: true,
     description: {
       en: "Coursework implementation of a SIGED-style school management system: Django backend and React client, built against a real reference system.",
       es: "Implementación de curso de un sistema de gestión escolar estilo SIGED: backend en Django y cliente en React, construido sobre un sistema de referencia real.",
@@ -235,6 +439,7 @@ export const projects: Project[] = [
     category: "academic",
     proof: "open-source",
     sourceUrl: "https://github.com/AlejandroTatum/hmm-speech-recognition-research",
+    university: true,
     description: {
       en: "Literature review of HMM-based speech recognition and its evolution toward hybrid and deep models, typeset as a reproducible LaTeX document.",
       es: "Revisión bibliográfica del reconocimiento de voz basado en HMM y su evolución hacia modelos híbridos y profundos, compuesta como documento LaTeX reproducible.",
@@ -263,6 +468,7 @@ export const projects: Project[] = [
     category: "academic",
     proof: "open-source",
     sourceUrl: "https://github.com/AlejandroTatum/search-algorithms-java",
+    university: true,
     description: {
       en: "Java academic project implementing sequential and binary search over arrays and linked lists using CSV datasets.",
       es: "Proyecto académico en Java que implementa búsqueda secuencial y binaria sobre arreglos y listas enlazadas usando datasets CSV.",
@@ -284,3 +490,43 @@ export const projects: Project[] = [
     },
   },
 ];
+
+export type FeaturedProject = Project & { featured: ProjectFeature };
+
+export const featuredProjects = projects.filter((p): p is FeaturedProject => Boolean(p.featured));
+export const archivedProjects = projects.filter((p) => !p.featured);
+
+/** Singular/plural wording per proof tier, in the order the summary lists
+    them. "open-source" stays out: it claims nothing live. */
+const PROOF_LABELS: Array<{ proof: ProjectProof; one: Record<Locale, string>; many: Record<Locale, string> }> = [
+  {
+    proof: "client-live",
+    one: { en: "client site live", es: "sitio de cliente en vivo" },
+    many: { en: "client sites live", es: "sitios de cliente en vivo" },
+  },
+  {
+    proof: "org-live",
+    one: { en: "organization site live", es: "sitio de organización en vivo" },
+    many: { en: "organization sites live", es: "sitios de organización en vivo" },
+  },
+  {
+    proof: "public-demo",
+    one: { en: "public demo", es: "demo pública" },
+    many: { en: "public demos", es: "demos públicas" },
+  },
+  {
+    proof: "upcoming",
+    one: { en: "site in development", es: "sitio en desarrollo" },
+    many: { en: "sites in development", es: "sitios en desarrollo" },
+  },
+];
+
+/** "2 client sites live", "1 public demo"… — the one source for the hero
+    status line, the about stats and the shell's `projects`. Tiers with no
+    project are left out. */
+export function proofSummary(locale: Locale): string[] {
+  return PROOF_LABELS.flatMap(({ proof, one, many }) => {
+    const count = projects.filter((p) => p.proof === proof).length;
+    return count > 0 ? [`${count} ${(count === 1 ? one : many)[locale]}`] : [];
+  });
+}

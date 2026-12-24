@@ -45,7 +45,15 @@ import {
 import type { IconType } from "react-icons";
 import { gsap, PIXEL_EASE, prefersReducedMotion, scrambleText, useGSAP } from "@/lib/gsap";
 import { copy, type Locale } from "@/lib/i18n";
-import { projects, type Project } from "@/data/projects";
+import {
+  archivedProjects,
+  featuredProjects,
+  projects,
+  proofSummary,
+  type FeaturedProject,
+  type Project,
+  type ProjectProof,
+} from "@/data/projects";
 import { siteConfig } from "@/lib/constants";
 import { bindTerminalReveals, typeInto } from "@/components/proto/terminal";
 import { TerminalWindow } from "@/components/proto/TerminalWindow";
@@ -58,23 +66,6 @@ import { useProtoContext } from "@/components/proto/ProtoContext";
 /* ------------------------------------------------------------------ */
 /* shared bits                                                         */
 /* ------------------------------------------------------------------ */
-
-/** Live-proof counts derived from the project data — the single source the
-    hero status line and the about stats line read, so the wording can
-    never claim more than the data proves. */
-type ProofCounts = { clientLive: number; publicDemo: number; upcoming: number };
-
-const PROOF_COUNTS: ProofCounts = {
-  clientLive: projects.filter((p) => p.proof === "client-live").length,
-  publicDemo: projects.filter((p) => p.proof === "public-demo").length,
-  upcoming: projects.filter((p) => p.proof === "upcoming").length,
-};
-
-/** "1 client site live" / "3 client sites live" — singular-aware for both
-    locales so derived counts stay grammatical if the data grows. */
-function proofCountLabel(n: number, one: Record<Locale, string>, many: Record<Locale, string>, locale: Locale): string {
-  return `${n} ${(n === 1 ? one : many)[locale]}`;
-}
 
 /** Display host for a project link, derived from the data URL so the link
     and its visible label can never drift apart. */
@@ -104,16 +95,6 @@ const uiCopy = {
     ],
     heroStatusOnline: "online",
     heroStatusCommit: (relative: string) => `last commit: ${relative}`,
-    heroStatusProduction: (c: ProofCounts) =>
-      [
-        proofCountLabel(c.clientLive, { en: "client site live", es: "sitio de cliente en vivo" }, { en: "client sites live", es: "sitios de cliente en vivo" }, "en"),
-        proofCountLabel(c.publicDemo, { en: "public demo", es: "demo pública" }, { en: "public demos", es: "demo públicas" }, "en"),
-        c.upcoming > 0
-          ? `${c.upcoming} ${c.upcoming === 1 ? "client build in development" : "client builds in development"}`
-          : null,
-      ]
-        .filter(Boolean)
-        .join(" · "),
     aboutCmd: "cat about.md",
     aboutComment: "# trajectory",
     aboutTitle: "about.md — read-only",
@@ -128,17 +109,16 @@ const uiCopy = {
     gentleComment: "spec-driven dev workflow I use daily",
     projectsCmd: "ls ~/featured",
     projectsComment: "# client work first",
-    projectsTitle: "featured — top 3",
+    projectsTitle: "featured — selected work",
+    featuredLabel: "FEATURED",
     openSite: "open",
     liveTag: "— live",
+    previewTag: "— preview",
     demoTag: "— demo",
-    cataclubImageAlt: "Preview of the CATA CLUB website",
-    liveClientStatus: "live · client site",
-    hornoImageAlt: "Preview of the El Horno del Pingüino website",
+    panelTitle: "architecture — text only",
     openSourceTag: "open source",
     sourceLink: "source → github",
     uniBadge: "university work",
-    yoloPreviewAlt: "Preview of the YOLO Complexity Lab web app",
     archiveHint: (count: number) => `# ${count} more entries — for the curious`,
     revealLabel: "ls -a ~/projects",
     hideLabel: "ls ~/projects",
@@ -171,16 +151,6 @@ const uiCopy = {
     ],
     heroStatusOnline: "en línea",
     heroStatusCommit: (relative: string) => `último commit: ${relative}`,
-    heroStatusProduction: (c: ProofCounts) =>
-      [
-        proofCountLabel(c.clientLive, { en: "client site live", es: "sitio de cliente en vivo" }, { en: "client sites live", es: "sitios de cliente en vivo" }, "es"),
-        proofCountLabel(c.publicDemo, { en: "public demo", es: "demo pública" }, { en: "public demos", es: "demo públicas" }, "es"),
-        c.upcoming > 0
-          ? `${c.upcoming} ${c.upcoming === 1 ? "desarrollo de cliente en curso" : "desarrollos de cliente en curso"}`
-          : null,
-      ]
-        .filter(Boolean)
-        .join(" · "),
     aboutCmd: "cat sobre-mi.md",
     aboutComment: "# trayectoria",
     aboutTitle: "sobre-mi.md — solo lectura",
@@ -195,17 +165,16 @@ const uiCopy = {
     gentleComment: "flujo spec-driven que uso a diario",
     projectsCmd: "ls ~/destacados",
     projectsComment: "# trabajo de cliente primero",
-    projectsTitle: "destacados — top 3",
+    projectsTitle: "destacados — selección",
+    featuredLabel: "DESTACADOS",
     openSite: "abrir",
     liveTag: "— en vivo",
+    previewTag: "— vista previa",
     demoTag: "— demo",
-    cataclubImageAlt: "Vista previa del sitio de CATA CLUB",
-    liveClientStatus: "en vivo · sitio de cliente",
-    hornoImageAlt: "Vista previa del sitio de El Horno del Pingüino",
+    panelTitle: "arquitectura — solo texto",
     openSourceTag: "código abierto",
     sourceLink: "código → github",
     uniBadge: "trabajo universitario",
-    yoloPreviewAlt: "Vista previa de la app web YOLO Complexity Lab",
     archiveHint: (count: number) => `# ${count} entradas más — para los curiosos`,
     revealLabel: "ls -a ~/proyectos",
     hideLabel: "ls ~/proyectos",
@@ -534,7 +503,7 @@ function HeroSection({ locale, booted }: { locale: Locale; booted: boolean }) {
             locale={locale}
             onlineLabel={ui.heroStatusOnline}
             commitLabel={ui.heroStatusCommit}
-            productionLabel={ui.heroStatusProduction(PROOF_COUNTS)}
+            productionLabel={proofSummary(locale).join(" · ")}
           />
         </div>
 
@@ -654,15 +623,10 @@ function AboutSection({ locale }: { locale: Locale }) {
     { scope: sectionRef, dependencies: [locale], revertOnUpdate: true },
   );
 
-  // Derived from the same proof data as the hero status line — one source
-  // of truth for every live/production claim on the page.
-  const clientLive = projects.filter((p) => p.proof === "client-live").length;
-  const publicDemo = projects.filter((p) => p.proof === "public-demo").length;
   const statsLine = [
     `${projects.length} ${locale === "en" ? "projects" : "proyectos"}`,
     `${STACK_TREE[1].items.length} ${locale === "en" ? "languages" : "lenguajes"}`,
-    proofCountLabel(clientLive, { en: "client site live", es: "sitio de cliente en vivo" }, { en: "client sites live", es: "sitios de cliente en vivo" }, locale),
-    proofCountLabel(publicDemo, { en: "public demo", es: "demo pública" }, { en: "public demos", es: "demo públicas" }, locale),
+    ...proofSummary(locale),
   ].join(" · ");
 
   return (
@@ -928,17 +892,17 @@ function StackSection({ locale }: { locale: Locale }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3 · ls ~/featured — top 3 with live previews + hidden .archive      */
+/* 3 · ls ~/featured — featured cards + hidden .archive                 */
 /* ------------------------------------------------------------------ */
 
-function ProjectRow({ project, locale, dim, uni }: { project: Project; locale: Locale; dim?: boolean; uni?: boolean }) {
+function ProjectRow({ project, locale, dim }: { project: Project; locale: Locale; dim?: boolean }) {
   const t = copy[locale].projects;
   const ui = uiCopy[locale];
   return (
     <article className={dim ? "proto-proj is-dim" : "proto-proj"} data-rise>
       <div className="proto-proj-head">
         <span className="proto-proj-name">▸ {project.title}</span>
-        {uni ? <span className="proto-uni-badge">{ui.uniBadge}</span> : null}
+        {project.university ? <span className="proto-uni-badge">{ui.uniBadge}</span> : null}
         {project.context[locale] ? <span className="proto-proj-ctx">{project.context[locale]}</span> : null}
       </div>
       <p className="proto-proj-desc">{project.description[locale]}</p>
@@ -970,16 +934,102 @@ function ProjectRow({ project, locale, dim, uni }: { project: Project; locale: L
   );
 }
 
+/** What the preview's title bar claims about a link, per proof tier. */
+const PROOF_TAG = {
+  "client-live": "liveTag",
+  "org-live": "liveTag",
+  upcoming: "previewTag",
+  "public-demo": "demoTag",
+  "open-source": null,
+} as const satisfies Record<ProjectProof, string | null>;
+
+function FeaturedCard({ project, index, locale }: { project: FeaturedProject; index: number; locale: Locale }) {
+  const ui = uiCopy[locale];
+  const { slug, preview, panel } = project.featured;
+  const host = project.demoUrl ? hostOf(project.demoUrl) : project.title;
+  const tagKey = PROOF_TAG[project.proof];
+  const isLive = tagKey === "liveTag";
+
+  return (
+    <article id={`project-${slug}`} className="proto-proj is-featured" data-rise>
+      <div className="proto-featured-info">
+        <div className="proto-proj-head">
+          <span
+            className="proto-rank"
+            style={{ "--rank": GROUP_COLORS[index % GROUP_COLORS.length] } as CSSProperties}
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span className="proto-proj-name">▸ {project.title}</span>
+          <span className="proto-proj-ctx">{project.context[locale]}</span>
+        </div>
+        <p className="proto-proj-desc">{project.description[locale]}</p>
+        <span className="proto-proj-status">
+          {isLive ? <span className="proto-live-dot" aria-hidden="true" /> : null} {project.status[locale]}
+        </span>
+        <div className="proto-proj-tags">
+          {project.tags.map((tag) => (
+            <span key={tag} className="proto-tag">
+              {tag}
+            </span>
+          ))}
+          {project.sourceUrl ? <span className="proto-tag is-open">{ui.openSourceTag}</span> : null}
+        </div>
+        {project.sourceUrl ? (
+          <div className="proto-proj-links">
+            <a className="text-link" href={project.sourceUrl} target="_blank" rel="noreferrer">
+              {ui.sourceLink}
+            </a>
+            {project.extraSource ? (
+              <a className="text-link" href={project.extraSource.url} target="_blank" rel="noreferrer">
+                {project.extraSource.label[locale]}
+              </a>
+            ) : null}
+          </div>
+        ) : null}
+        {project.demoUrl ? (
+          <a className="bracket-btn proto-site-btn" href={project.demoUrl} target="_blank" rel="noreferrer">
+            <span className="bracket">[</span> {ui.openSite} {host} ↗ <span className="bracket">]</span>
+          </a>
+        ) : null}
+      </div>
+      <div className="proto-featured-preview">
+        <TerminalWindow title={panel ? ui.panelTitle : tagKey ? `${host} ${ui[tagKey]}` : host}>
+          {preview ? (
+            <div className="proto-featured-frame">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/previews/${preview.src}-900.png`}
+                srcSet={`/previews/${preview.src}-900.png 900w, /previews/${preview.src}.png ${preview.width}w`}
+                sizes="(max-width: 768px) 90vw, 440px"
+                width={preview.width}
+                height={preview.height}
+                loading="lazy"
+                decoding="async"
+                alt={preview.alt[locale]}
+                className="proto-featured-img"
+              />
+            </div>
+          ) : (
+            <dl className="proto-featured-panel">
+              {panel[locale].map((row) => (
+                <div key={row.name}>
+                  <dt>{row.name}</dt>
+                  <dd>{row.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </TerminalWindow>
+      </div>
+    </article>
+  );
+}
+
 function ProjectsSection({ locale }: { locale: Locale }) {
   const ui = uiCopy[locale];
   const sectionRef = useSectionReveals(locale);
   const [showArchive, setShowArchive] = useState(false);
-
-  const cataclub = projects.find((p) => p.title === "cataclub");
-  const horno = projects.find((p) => p.title === "El Horno del Pingüino");
-  const yolo = projects.find((p) => p.title === "YOLO Complexity Lab");
-  const featured = [cataclub, horno, yolo].filter((p): p is Project => Boolean(p));
-  const archive = projects.filter((p) => !featured.some((f) => f.title === p.title));
 
   return (
     <section ref={sectionRef} id="projects" data-proto-section="projects" className="proto-section">
@@ -987,178 +1037,13 @@ function ProjectsSection({ locale }: { locale: Locale }) {
       <TerminalWindow title={ui.projectsTitle} animated>
         <div className="tui-body">
           <div className="proto-top3" data-rise>
-            <span className="proto-top3-label">★ TOP 3</span>
+            <span className="proto-top3-label">★ {ui.featuredLabel}</span>
             <span className="proto-top3-line" aria-hidden="true" />
           </div>
 
-          {/* 1 · cataclub — live client system; like the horno card, the
-              button and preview title derive their host from the data URL */}
-          {cataclub ? (
-            <article id="project-cataclub" className="proto-proj is-featured" data-rise>
-              <div className="proto-featured-info">
-                <div className="proto-proj-head">
-                  <span className="proto-rank" style={{ "--rank": "#ff9ec7" } as CSSProperties}>
-                    01
-                  </span>
-                  <span className="proto-proj-name">▸ {cataclub.title}</span>
-                  <span className="proto-proj-ctx">{cataclub.context[locale]}</span>
-                </div>
-                <p className="proto-proj-desc">{cataclub.description[locale]}</p>
-                <span className="proto-proj-status">
-                  <span className="proto-live-dot" aria-hidden="true" /> {ui.liveClientStatus}
-                </span>
-                <div className="proto-proj-tags">
-                  {cataclub.tags.map((tag) => (
-                    <span key={tag} className="proto-tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <a
-                  className="bracket-btn proto-site-btn"
-                  href={cataclub.demoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span className="bracket">[</span> {ui.openSite} {cataclub.demoUrl ? hostOf(cataclub.demoUrl) : cataclub.title} ↗{" "}
-                  <span className="bracket">]</span>
-                </a>
-              </div>
-              <div className="proto-featured-preview">
-                <TerminalWindow title={`${cataclub.demoUrl ? hostOf(cataclub.demoUrl) : cataclub.title} ${ui.liveTag}`}>
-                  <div className="proto-featured-frame">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/previews/cataclub-900.png"
-                      srcSet="/previews/cataclub-900.png 900w, /previews/cataclub.png 1440w"
-                      sizes="(max-width: 768px) 90vw, 440px"
-                      width={900}
-                      height={563}
-                      loading="lazy"
-                      decoding="async"
-                      alt={ui.cataclubImageAlt}
-                      className="proto-featured-img"
-                    />
-                  </div>
-                </TerminalWindow>
-              </div>
-            </article>
-          ) : null}
-
-          {/* 2 · el horno del pingüino — live client site; the button and
-              preview title derive their host straight from the data URL */}
-          {horno ? (
-            <article id="project-elhornodelpinguino" className="proto-proj is-featured" data-rise>
-              <div className="proto-featured-info">
-                <div className="proto-proj-head">
-                  <span className="proto-rank" style={{ "--rank": "#7ce8d8" } as CSSProperties}>
-                    02
-                  </span>
-                  <span className="proto-proj-name">▸ {horno.title}</span>
-                  <span className="proto-proj-ctx">{horno.context[locale]}</span>
-                </div>
-                <p className="proto-proj-desc">{horno.description[locale]}</p>
-                <span className="proto-proj-status">
-                  <span className="proto-live-dot" aria-hidden="true" /> {ui.liveClientStatus}
-                </span>
-                <div className="proto-proj-tags">
-                  {horno.tags.map((tag) => (
-                    <span key={tag} className="proto-tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <a
-                  className="bracket-btn proto-site-btn"
-                  href={horno.demoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span className="bracket">[</span> {ui.openSite} {horno.demoUrl ? hostOf(horno.demoUrl) : horno.title} ↗{" "}
-                  <span className="bracket">]</span>
-                </a>
-              </div>
-              <div className="proto-featured-preview">
-                <TerminalWindow title={`${horno.demoUrl ? hostOf(horno.demoUrl) : horno.title} ${ui.liveTag}`}>
-                  <div className="proto-featured-frame">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/previews/horno-900.png"
-                      srcSet="/previews/horno-900.png 900w, /previews/horno.png 1440w"
-                      sizes="(max-width: 768px) 90vw, 440px"
-                      width={900}
-                      height={563}
-                      loading="lazy"
-                      decoding="async"
-                      alt={ui.hornoImageAlt}
-                      className="proto-featured-img"
-                    />
-                  </div>
-                </TerminalWindow>
-              </div>
-            </article>
-          ) : null}
-
-          {/* 3 · yolo complexity lab — open source with a live public demo;
-              demo link and labels derive from the data URL */}
-          {yolo ? (
-            <article id="project-yololab" className="proto-proj is-featured" data-rise>
-              <div className="proto-featured-info">
-                <div className="proto-proj-head">
-                  <span className="proto-rank" style={{ "--rank": "#ffd6a5" } as CSSProperties}>
-                    03
-                  </span>
-                  <span className="proto-proj-name">▸ {yolo.title}</span>
-                  <span className="proto-proj-ctx">{yolo.context[locale]}</span>
-                </div>
-                <p className="proto-proj-desc">{yolo.description[locale]}</p>
-                <span className="proto-proj-status">{yolo.status[locale]}</span>
-                <div className="proto-proj-tags">
-                  {yolo.tags.map((tag) => (
-                    <span key={tag} className="proto-tag">
-                      {tag}
-                    </span>
-                  ))}
-                  <span className="proto-tag is-open">{ui.openSourceTag}</span>
-                </div>
-                <div className="proto-proj-links">
-                  {yolo.sourceUrl ? (
-                    <a className="text-link" href={yolo.sourceUrl} target="_blank" rel="noreferrer">
-                      {ui.sourceLink}
-                    </a>
-                  ) : null}
-                </div>
-                {yolo.demoUrl ? (
-                  <a
-                    className="bracket-btn proto-site-btn"
-                    href={yolo.demoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span className="bracket">[</span> {ui.openSite} {hostOf(yolo.demoUrl)} ↗ <span className="bracket">]</span>
-                  </a>
-                ) : null}
-              </div>
-              <div className="proto-featured-preview">
-                <TerminalWindow title={`${yolo.demoUrl ? hostOf(yolo.demoUrl) : yolo.title} ${ui.demoTag}`}>
-                  <div className="proto-featured-frame">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/previews/yololab-900.png"
-                      srcSet="/previews/yololab-900.png 900w, /previews/yololab.png 1440w"
-                      sizes="(max-width: 768px) 90vw, 440px"
-                      width={900}
-                      height={449}
-                      loading="lazy"
-                      decoding="async"
-                      alt={ui.yoloPreviewAlt}
-                      className="proto-featured-img"
-                    />
-                  </div>
-                </TerminalWindow>
-              </div>
-            </article>
-          ) : null}
+          {featuredProjects.map((project, index) => (
+            <FeaturedCard key={project.featured.slug} project={project} index={index} locale={locale} />
+          ))}
 
           <div className="proto-archive-toggle" data-rise>
             <button
@@ -1170,7 +1055,7 @@ function ProjectsSection({ locale }: { locale: Locale }) {
               <span className="bracket">[</span> {showArchive ? ui.hideLabel : ui.revealLabel}{" "}
               <span className="bracket">]</span>
             </button>
-            <span className="proto-archive-hint">{ui.archiveHint(archive.length)}</span>
+            <span className="proto-archive-hint">{ui.archiveHint(archivedProjects.length)}</span>
           </div>
 
           {showArchive ? (
@@ -1181,10 +1066,9 @@ function ProjectsSection({ locale }: { locale: Locale }) {
                 </span>
                 <span>{ui.archiveDir}</span>
               </div>
-              {archive.map((project, index) => {
-                const isUni = index >= archive.length - 4;
-                return <ProjectRow key={project.title} project={project} locale={locale} dim uni={isUni} />;
-              })}
+              {archivedProjects.map((project) => (
+                <ProjectRow key={project.title} project={project} locale={locale} dim />
+              ))}
             </div>
           ) : null}
         </div>

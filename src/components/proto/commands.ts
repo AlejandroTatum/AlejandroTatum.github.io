@@ -1,6 +1,6 @@
 import { copy, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/constants";
-import { projects, type Project } from "@/data/projects";
+import { archivedProjects, featuredProjects, proofSummary } from "@/data/projects";
 import { PROTO_SECTIONS, toggleFullscreen } from "@/components/proto/Chrome";
 import type { ProtoContextValue } from "@/components/proto/ProtoContext";
 
@@ -38,7 +38,7 @@ const SECTION_COPY: Record<string, { label: Record<Locale, string>; hint: Record
   },
   projects: {
     label: { en: "ls ~/featured", es: "ls ~/destacados" },
-    hint: { en: "# top 3 · client work first", es: "# top 3 · trabajo de cliente primero" },
+    hint: { en: "# featured · client work first", es: "# destacados · trabajo de cliente primero" },
   },
   terminal: {
     label: { en: "ssh guest@alejandro", es: "ssh guest@alejandro" },
@@ -65,33 +65,11 @@ const sectionCommands: ProtoCommand[] = PROTO_SECTIONS.map((section, index) => {
   };
 });
 
-/** Live-proof counts, derived from the same project data the featured
-    cards and hero status line read — the shell's summary can never claim
-    more than the data proves. `.archive` counts every open-source repo. */
-const proofCount = (proof: Project["proof"]) => projects.filter((p) => p.proof === proof).length;
-const CLIENT_LIVE = proofCount("client-live");
-const PUBLIC_DEMO = proofCount("public-demo");
-const UPCOMING = proofCount("upcoming");
-const ARCHIVED = proofCount("open-source");
-
-/** Shell `projects` summary; singular-aware and silent about zero counts so
-    it never prints "0 in development" once every client build is live. */
+/** Shell `projects` summary, from the same proof wording the hero status
+    line reads, plus how many entries the archive really lists. */
 function projectsSummary(locale: Locale): string {
-  const segments =
-    locale === "en"
-      ? [
-          `${CLIENT_LIVE} ${CLIENT_LIVE === 1 ? "client site" : "client sites"} live`,
-          `${PUBLIC_DEMO} ${PUBLIC_DEMO === 1 ? "public demo" : "public demos"}`,
-          UPCOMING > 0 ? `${UPCOMING} in development` : null,
-          `${ARCHIVED} in .archive`,
-        ]
-      : [
-          `${CLIENT_LIVE} ${CLIENT_LIVE === 1 ? "sitio de cliente en vivo" : "sitios de cliente en vivo"}`,
-          `${PUBLIC_DEMO} ${PUBLIC_DEMO === 1 ? "demo pública" : "demos públicas"}`,
-          UPCOMING > 0 ? `${UPCOMING} en desarrollo` : null,
-          `${ARCHIVED} en .archive`,
-        ];
-  return segments.filter(Boolean).join(", ");
+  const archived = `${archivedProjects.length} ${locale === "en" ? "in" : "en"} .archive`;
+  return [...proofSummary(locale), archived].join(", ");
 }
 
 /** Exact promptCopy strings the guest shell has always printed — kept
@@ -149,6 +127,20 @@ function catAboutOutput(locale: Locale): string {
   const how = copy[locale].about.timeline[0];
   return `${SECTION_ABOUT_LEDE[locale]}\n${how.title}: ${how.detail}`;
 }
+
+/** `open <slug>` for every featured project; the bare slug and its aliases
+    work too, with or without `open`. */
+const openCommands: ProtoCommand[] = featuredProjects.map(({ title, featured: { slug, aliases = [] } }) => ({
+  id: `shell-open-${slug}`,
+  kind: "shell",
+  label: { en: `open ${slug}`, es: `open ${slug}` },
+  hint: { en: `jump to the ${title} card`, es: `salta a la tarjeta de ${title}` },
+  keywords: [slug, ...aliases].flatMap((name) => [`open ${name}`, name]),
+  run: (ctx) => {
+    ctx.openProject(slug);
+    return ctx.locale === "en" ? `→ jumping to ${slug}` : `→ saltando a ${slug}`;
+  },
+}));
 
 const shellCommands: ProtoCommand[] = [
   {
@@ -239,39 +231,7 @@ const shellCommands: ProtoCommand[] = [
     keywords: ["cat about.md"],
     run: (ctx) => catAboutOutput(ctx.locale),
   },
-  {
-    id: "shell-open-cataclub",
-    kind: "shell",
-    label: { en: "open cataclub", es: "open cataclub" },
-    hint: { en: "jump to the cataclub card", es: "salta a la tarjeta de cataclub" },
-    keywords: ["open cataclub", "cataclub"],
-    run: (ctx) => {
-      ctx.openProject("cataclub");
-      return ctx.locale === "en" ? "→ jumping to cataclub" : "→ saltando a cataclub";
-    },
-  },
-  {
-    id: "shell-open-elhornodelpinguino",
-    kind: "shell",
-    label: { en: "open elhornodelpinguino", es: "open elhornodelpinguino" },
-    hint: { en: "jump to the horno card", es: "salta a la tarjeta del horno" },
-    keywords: ["open elhornodelpinguino", "elhornodelpinguino", "horno"],
-    run: (ctx) => {
-      ctx.openProject("elhornodelpinguino");
-      return ctx.locale === "en" ? "→ jumping to elhornodelpinguino" : "→ saltando a elhornodelpinguino";
-    },
-  },
-  {
-    id: "shell-open-yololab",
-    kind: "shell",
-    label: { en: "open yololab", es: "open yololab" },
-    hint: { en: "jump to the yolo lab card", es: "salta a la tarjeta de yolo lab" },
-    keywords: ["open yololab", "yololab", "yolo"],
-    run: (ctx) => {
-      ctx.openProject("yololab");
-      return ctx.locale === "en" ? "→ jumping to yololab" : "→ saltando a yololab";
-    },
-  },
+  ...openCommands,
 ];
 
 const toggleCommands: ProtoCommand[] = [
@@ -401,14 +361,16 @@ function commandById(id: string): ProtoCommand {
   return command;
 }
 
-/** Placeholder row documenting `open cataclub` / `open elhornodelpinguino` /
-    `open yololab` as a single line — the three commands stay individually
-    typable and listed in the palette and `help --all`; only the curated
-    overview below collapses them into one row. */
+const OPEN_SLUGS = featuredProjects.map((project) => project.featured.slug).join(" · ");
+
+/** Placeholder row documenting every `open <slug>` command as a single
+    line — the commands stay individually typable and listed in the palette
+    and `help --all`; only the curated overview below collapses them into
+    one row. */
 const HELP_OPEN_ROW: HelpRow = {
   id: "help-open-project",
   label: { en: "open <project>", es: "open <proyecto>" },
-  hint: { en: "cataclub · elhornodelpinguino · yololab", es: "cataclub · elhornodelpinguino · yololab" },
+  hint: { en: OPEN_SLUGS, es: OPEN_SLUGS },
 };
 
 /** The curated 8-row overview shown by plain `help` and the cheat-sheet
