@@ -29,6 +29,9 @@ import {
   type Locale,
 } from "@/lib/i18n";
 
+/** Workspaces fill the screen, so a jump lands flush, and it is quick like niri. */
+const WORKSPACE_JUMP = { offset: 0, duration: 0.6 };
+
 function ProtoHotkeysAndOverlay({ booted, locale }: { booted: boolean; locale: Locale }) {
   const { shortcutsOpen, closeShortcuts } = useProtoHotkeys(booted);
   useKonami(booted);
@@ -90,7 +93,7 @@ export default function ProtoPage() {
   const toggleOverdrive = () => setOverdrive((current) => !current);
 
   return (
-    <SmoothScrollProvider>
+    <SmoothScrollProvider jump={WORKSPACE_JUMP}>
       <ProtoProvider
         locale={locale}
         toggleLocale={toggleLocale}

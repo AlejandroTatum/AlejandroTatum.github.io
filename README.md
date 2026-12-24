@@ -6,10 +6,10 @@ It presents Alejandro Padilla's software, automation and AI-agent capabilities t
 
 ## Features
 
-- Terminal-inspired dark UI
-- Responsive layout
-- Featured academic projects
-- Remote opportunity positioning
+- Home as a tiled desktop: workspaces, window focus, an overview (`o`) and a guest shell
+- Pixel-art room and night view drawn in code, lit by the pointer
+- Alternative pastel pixel-art site at `/pixel`
+- English and Spanish, keyboard friendly, respects reduced motion
 - GitHub Pages deployment
 
 ## Tech Stack

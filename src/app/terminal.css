@@ -1570,6 +1570,10 @@ html:has(.proto-root) {
   width: min(28rem, 100%);
 }
 
+.proto-boot-title .arch-glyph {
+  margin-right: 6px;
+}
+
 .proto-boot-title {
   margin-bottom: 12px;
   font-size: 18px;

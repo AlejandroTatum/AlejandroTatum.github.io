@@ -33,6 +33,7 @@ const iosevka = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://alejandrotatum.github.io"),
   title: "Alejandro Padilla · Full-Stack Developer",
   description:
     "Full-stack developer in Ecuador building FastAPI and Next.js systems on PostgreSQL, with LLM automation and computer vision where they remove real work. Open to part-time and contract roles, remote with US-timezone overlap.",
@@ -53,7 +54,16 @@ export const metadata: Metadata = {
       "FastAPI · Next.js · PostgreSQL · Docker · applied AI. Client work, public code, open to part-time and contract roles.",
     type: "website",
     url: "https://alejandrotatum.github.io/",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Alejandro Padilla's portfolio: a tiled desktop with a pixel-art room at night",
+      },
+    ],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

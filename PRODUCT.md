@@ -23,8 +23,13 @@ Hiring teams and small clients looking for a part-time / contract full-stack or 
 ## Constraints
 
 - Static export (GitHub Pages): no server, self-hosted fonts at build time.
-- Current incumbent world: light pastel pixel-art identity (Press Start 2P accents, hard ink shadows, pixel assets in `public/pixel/`). A prototype "dev mode" (terminal/TUI skin, `/proto` route) is being evaluated as a companion or successor — approval pending, it must not alter the live site.
-- Stack: Next.js, TypeScript, Tailwind v4, GSAP + ScrollTrigger + TextPlugin, Lenis. Respect `prefers-reduced-motion`.
+- Two worlds, one site. `/` is Alejandro's own niri desktop (the "Rosé Room" system: Rosé Pine palette, IosevkaTerm for the terminal and headings, Atkinson Hyperlegible Next for reading). `/pixel` keeps the light pastel pixel-art identity (Press Start 2P accents, hard ink shadows). Neither may leak styles into the other.
+- On the desktop, sections are workspaces 0-5 made of tiled windows. Rose marks focus and active state only, gold is light, iris is the decorative accent. One window holds the focus ring at a time.
+- The overview (`o`, bar button, palette or shell `overview`) zooms out the real sections, never copies or screenshots of them.
+- The pixel room and the night view are drawn in code. The PC wallpaper is third-party art and is never published.
+- No preview shows identifiable people or personal data. A project's status says what is true today: a demo that is down is not listed as live.
+- `public/og.png` is a 1200x630 capture of the first workspace. Take it again when the hero changes.
+- Stack: Next.js, TypeScript, Tailwind v4, GSAP, Lenis, canvas. Respect `prefers-reduced-motion`.
 
 ## Brand commitments
 

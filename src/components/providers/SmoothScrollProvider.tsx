@@ -1,17 +1,24 @@
 "use client";
 
-import Lenis from "lenis";
+import Lenis, { type ScrollToOptions } from "lenis";
 import { useEffect, type ReactNode } from "react";
 import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 
+/** How a jump to a section travels and where it lands. */
+type Jump = Pick<ScrollToOptions, "offset" | "duration">;
+
 type SmoothScrollProviderProps = {
   children: ReactNode;
+  jump?: Jump;
 };
+
+const DEFAULT_JUMP: Jump = { offset: -16 };
 
 // The active Lenis instance, tracked as a module singleton so anything
 // outside this component (the hotkeys hook, the command palette, the
 // section context) can trigger the exact same scroll path as a tab click.
 let activeLenis: Lenis | null = null;
+let activeJump: Jump = DEFAULT_JUMP;
 
 /**
  * Scrolls to a section by id (or "#id"), through the active Lenis instance
@@ -24,7 +31,7 @@ export function scrollToSection(id: string): void {
   const target = document.querySelector(hash);
   if (!target) return;
   if (activeLenis) {
-    activeLenis.scrollTo(target as HTMLElement);
+    activeLenis.scrollTo(target as HTMLElement, activeJump);
   } else {
     target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }
@@ -50,7 +57,7 @@ export function setScrollLocked(locked: boolean): void {
  * with ScrollTrigger. Skipped entirely when `prefers-reduced-motion: reduce`
  * is set — native scrolling (and native anchor jumps) take over.
  */
-export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
+export function SmoothScrollProvider({ children, jump = DEFAULT_JUMP }: SmoothScrollProviderProps) {
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
@@ -59,6 +66,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       smoothWheel: true,
     });
     activeLenis = lenis;
+    activeJump = jump;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -87,7 +95,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       lenis.destroy();
       activeLenis = null;
     };
-  }, []);
+  }, [jump]);
 
   return <>{children}</>;
 }
