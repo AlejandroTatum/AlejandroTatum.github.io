@@ -4,8 +4,8 @@ import * as T from 'three';
 import { mat, slab, lathe, mesh, many, roundedShape } from './geo.js';
 
 export const W = 16, D = 10, H = 0.6;
-const INK = '#17181d', WHITE = '#fffdf8', YELLOW = '#ffd21a', RED = '#e2352c', BLUE = '#2a5bf0', VIOLET = '#6a45e0',
-  GREEN = '#17a86b', ORANGE = '#ff8a3a', CREAM = '#fff0d8', GREY = '#3a3d48';
+const INK = '#191724', WHITE = '#e0def4', YELLOW = '#f6c177', RED = '#eb6f92', BLUE = '#31748f', VIOLET = '#907aa9',
+  GREEN = '#17a86b', ORANGE = '#ea9a97', CREAM = '#f0e6f0', GREY = '#403d52';
 const c01 = v => Math.min(1, Math.max(0, v)), part = (k, a, b) => c01((k - a) / (b - a));
 const ease = k => { k = c01(k); return k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -42,8 +42,8 @@ export function receipt() {
   const tex = painted(RW, RH, x => {
     x.fillStyle = '#fff'; x.fillRect(0, 0, RW, RH); x.fillStyle = INK;
     const bar = (a, b, w, h, c = INK) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, Math.min(h / 2, 0.08)); x.fill(); };
-    bar(0.75, 0.42, 1.8, 0.3); bar(1.15, 0.86, 1.0, 0.13, '#a9abb4');
-    for (let i = 0; i < 3; i++) { bar(0.36, 1.4 + i * 0.34, [1.35, 1.0, 1.2][i], 0.14, '#8d909b'); bar(2.4, 1.4 + i * 0.34, 0.54, 0.14, '#8d909b'); }
+    bar(0.75, 0.42, 1.8, 0.3); bar(1.15, 0.86, 1.0, 0.13, '#908caa');
+    for (let i = 0; i < 3; i++) { bar(0.36, 1.4 + i * 0.34, [1.35, 1.0, 1.2][i], 0.14, '#6e6a86'); bar(2.4, 1.4 + i * 0.34, 0.54, 0.14, '#6e6a86'); }
     for (let i = 0; i < 9; i++) bar(0.36 + i * 0.295, 2.5, 0.17, 0.06);
     x.fillStyle = INK; x.font = '900 1.25px Anybody'; x.textAlign = 'center'; x.fillText('$', 0.78, 3.82); bar(1.4, 3.05, 1.54, 0.62);
     for (let i = 0, a = 0.4; a < 2.85; i++) { const w = [0.05, 0.1, 0.05, 0.15][i % 4]; bar(a, 4.12, w, 0.42); a += w + 0.075; }
@@ -92,11 +92,11 @@ function desk() {
   const { g, up } = level(VIOLET), top = 3.3;
   mesh(slab(14, 8, 0.55, 0.45, 0.13), mat(ORANGE), 0, top - 0.55, 0, up);
   for (const s of [-1, 1]) {
-    mesh(slab(3.5, 6.8, 2.75, 0.2, 0.06), mat('#e06f22'), s * 4.8, 0, 0, up);
+    mesh(slab(3.5, 6.8, 2.75, 0.2, 0.06), mat('#b4637a'), s * 4.8, 0, 0, up);
     many(slab(3.0, 0.24, 1.06, 0.12, 0.07), mat(ORANGE), [[s * 4.8, 0.2, 3.42], [s * 4.8, 1.46, 3.42]], up);
     many(lathe([[0, 0.34], [0.2, 0.34], [0.28, 0.24], [0.28, 0.16], [0.13, 0.1], [0.13, 0]], 20).rotateX(Math.PI / 2), mat(YELLOW), [[s * 4.8, 0.74, 3.52], [s * 4.8, 2.0, 3.52]], up);
   }
-  mesh(slab(6.4, 0.3, 1.5, 0.1, 0.05), mat('#e06f22'), 0, 1.25, -2.9, up);
+  mesh(slab(6.4, 0.3, 1.5, 0.1, 0.05), mat('#b4637a'), 0, 1.25, -2.9, up);
   // ink pad: a tin with its lid open
   mesh(slab(3.5, 2.7, 0.42, 0.25, 0.08), mat(INK), 4.6, top, 0.9, up); mesh(slab(3.0, 2.2, 0.16, 0.16, 0.06), mat(GREEN, 0.9), 4.6, top + 0.36, 0.9, up);
   const lid = mesh(slab(3.5, 2.7, 0.22, 0.25, 0.08), mat(INK), 4.6, top + 0.42, -0.5, up); lid.geometry = slab(3.5, 2.7, 0.22, 0.25, 0.08).translate(0, 0, 1.35); lid.rotation.x = -1.95;
@@ -121,18 +121,18 @@ function envelope(color, p) {
   const e = new T.Group(), w = 4.3, h = 2.9; if (p) p.add(e);
   const body = slab(w, h, 0.2, 0.2, 0.06).rotateX(Math.PI / 2); mesh(body, mat(color), 0, 0, -0.1, e);
   const v = new T.Shape(); v.moveTo(-w / 2 + 0.12, h / 2 - 0.08); v.lineTo(w / 2 - 0.12, h / 2 - 0.08); v.lineTo(0.16, -0.22); v.quadraticCurveTo(0, -0.36, -0.16, -0.22); v.closePath();
-  mesh(new T.ExtrudeGeometry(v, { depth: 0.08, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }), mat('#ffe27a'), 0, 0, 0.1, e);
+  mesh(new T.ExtrudeGeometry(v, { depth: 0.08, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }), mat('#ffd9a0'), 0, 0, 0.1, e);
   mesh(lathe([[0, 0], [0.4, 0], [0.4, 0.1], [0.32, 0.18], [0, 0.18]], 28).rotateX(Math.PI / 2), mat(RED), 0, -0.2, 0.24, e);
   return e;
 }
 function calendar() {
   const { g, up } = level(RED), CW = 9.2, CH = 7.4, K = new T.Group(); up.add(K); K.position.set(-0.9, 0.15, -1.4); K.rotation.x = -0.16;
   const month = (start, days, mark) => painted(CW - 0.4, CH - 0.5, x => {
-    const w = CW - 0.4, h = CH - 0.5; x.fillStyle = CREAM; x.fillRect(0, 0, w, h); x.fillStyle = '#e2352c'; x.fillRect(0, 0, w, 1.45);
+    const w = CW - 0.4, h = CH - 0.5; x.fillStyle = CREAM; x.fillRect(0, 0, w, h); x.fillStyle = RED; x.fillRect(0, 0, w, 1.45);
     x.fillStyle = CREAM; x.beginPath(); x.roundRect(w / 2 - 1.7, 0.68, 3.4, 0.36, 0.18); x.fill();
     const cw = (w - 0.7) / 7, ch = (h - 1.9) / 5; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 0.62px Anybody';
     for (let d = 0; d < days; d++) { const c = (d + start) % 7, r = Math.floor((d + start) / 7), X = 0.35 + (c + 0.5) * cw, Y = 1.75 + (r + 0.5) * ch;
-      if (d === mark) { x.fillStyle = '#e2352c'; x.beginPath(); x.arc(X, Y, 0.52, 0, 7); x.fill(); } x.fillStyle = d === mark ? '#fff' : INK; x.fillText(d + 1, X, Y + 0.04); }
+      if (d === mark) { x.fillStyle = RED; x.beginPath(); x.arc(X, Y, 0.52, 0, 7); x.fill(); } x.fillStyle = d === mark ? '#fff' : INK; x.fillText(d + 1, X, Y + 0.04); }
   }, 120);
   mesh(slab(CW, CH, 0.36, 0.3, 0.08).rotateX(Math.PI / 2).translate(0, CH / 2, 0), mat(BLUE), 0, 0, -0.34, K);
   const foot = mesh(slab(CW - 1.2, 0.36, CH - 0.8, 0.14, 0.06), mat(BLUE), 0, 0, -3.0, K); foot.rotation.x = 0.4;

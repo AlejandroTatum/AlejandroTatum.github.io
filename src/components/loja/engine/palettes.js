@@ -1,73 +1,76 @@
-// One day in Loja, one flat palette for each scene of the page. The landscape is the one of 3-un-dia: the hours marked
-// with (3) keep its colours, with the earth a little lighter so that a shadow can be seen on it.
+// One night in Loja in the colours of his desktop, Rosé Pine: from the last light to the first, one flat palette for each scene.
+// The skies are its base, pine, iris, love and rose turned down to the night; the letters are its accents, whole.
 // far / mid: [haze, shade, body, light]. town: [hill, wall, roof, stone]. tree: [dark, light].
 // side: where the mountains catch light, -1 morning (east) to 1 evening (west).
 // ink: the huge line, on the sky. soil: the sentence, on the earth. light: sun or moon on the objects, air: from above.
-const DARK = '#1c1430', CREAM = '#fff3df';
+const TEXT = '#e0def4';
 export const HOURS = {
-  room: { at: 390, // 06:30 peach dawn (3)
-    sky: '#ffb489', sky2: '#ffd0a0', disc: '#ffe88c', star: '#ffd0a0', cloud: ['#ffc49b', '#ffd3ae', '#ffe2c2', '#fff0d8'],
-    far: ['#f58f86', '#d9607c', '#ea7a80', '#ffc09a'], mid: ['#b8457a', '#93306e', '#a83a74', '#e8708a'],
-    town: ['#7d2565', '#9c3a72', '#d3586f', '#f08f84'], tree: ['#5b1753', '#86306b'], ground: '#6a1d60', shadow: '#360a37',
-    glass: '#6b1f5c', ink: DARK, soil: CREAM, light: '#ffe0bd', air: '#ffeee6', power: 3.4, side: -1 },
-  ask: { at: 510, // 08:30 yellow morning (3)
-    sky: '#ffd21c', sky2: '#ffe25e', disc: '#fff8d6', star: '#ffe25e', cloud: ['#ffdd4a', '#ffe778', '#fff0a6', '#fffbe0'],
-    far: ['#ffa62b', '#ee6c1d', '#f98a20', '#ffd769'], mid: ['#e8541f', '#c0321f', '#d8431f', '#ff9138'],
-    town: ['#a81f27', '#c62f28', '#f26a2c', '#ffb14a'], tree: ['#7d1022', '#a81c28'], ground: '#b3172b', shadow: '#87091f',
-    glass: '#8c1523', ink: DARK, soil: CREAM, light: '#fff0d2', air: '#fff8ea', power: 3.4, side: -.7 },
-  f1: { at: 655, // 10:55 light blue (3)
-    sky: '#83d3f7', sky2: '#a9e4fb', disc: '#fff6b8', star: '#a9e4fb', cloud: ['#b4e6fa', '#cdeffc', '#e6f8ff', '#ffffff'],
-    far: ['#6fc6b8', '#2f9a8c', '#4bb39c', '#c8f0c0'], mid: ['#2f9e6b', '#15794f', '#1f8c5c', '#7fd07a'],
-    town: ['#0f6a48', '#e8efe0', '#e2674a', '#ffffff'], tree: ['#064a39', '#0f6b48'], ground: '#0c6b4b', shadow: '#05432f',
-    glass: '#4b8aa0', ink: DARK, soil: CREAM, light: '#fffaf0', air: '#ffffff', power: 3.4, side: -.45 },
-  f2: { at: 800, // 13:20 lime
-    sky: '#c4ee3c', sky2: '#dcf778', disc: '#fdffe0', star: '#dcf778', cloud: ['#cff25a', '#dcf680', '#eafbac', '#f8ffd8'],
-    far: ['#8ed75a', '#3fa466', '#62bf60', '#e9fa8c'], mid: ['#1fa08a', '#0f7378', '#178a82', '#7fdc8c'],
-    town: ['#0c5a6c', '#fdf6dc', '#ff7a4a', '#ffffff'], tree: ['#073f55', '#0c5a6e'], ground: '#0a6076', shadow: '#063c4e',
-    glass: '#4f8f95', ink: DARK, soil: CREAM, light: '#ffffff', air: '#ffffff', power: 3.4, side: .05 },
-  f3: { at: 948, // 15:48 deep Andean blue over red earth
-    sky: '#3d9bff', sky2: '#6db6ff', disc: '#fff6b8', star: '#6db6ff', cloud: ['#5dafff', '#86c5ff', '#b9deff', '#f2faff'],
-    far: ['#4b8bdc', '#2f5bb8', '#3b72cb', '#b4dcff'], mid: ['#2f9a86', '#1b706f', '#258478', '#79d0a0'],
-    town: ['#7a2c20', '#ffe9d0', '#ff7a4a', '#ffffff'], tree: ['#0d4350', '#176266'], ground: '#a8371b', shadow: '#732010',
-    glass: '#4a7fae', ink: DARK, soil: CREAM, light: '#fffaf0', air: '#ffffff', power: 3.4, side: .5 },
-  trophy: { at: 1095, // 18:15 coral sunset (3)
-    sky: '#ff6a48', sky2: '#ff9054', disc: '#ffd257', star: '#ff9054', cloud: ['#ff8159', '#ff9b66', '#ffb877', '#ffd993'],
-    far: ['#d8417a', '#9d2f86', '#bb3782', '#ff9a62'], mid: ['#7e2a8e', '#571f7d', '#6b2486', '#e0567a'],
-    town: ['#3c1a72', '#4c2182', '#84318f', '#d8517f'], tree: ['#1c1057', '#33196c'], ground: '#33207e', shadow: '#1c0f52',
-    glass: '#32156a', ink: DARK, soil: CREAM, light: '#ffc999', air: '#ffe6dc', power: 3.4, side: 1 },
-  pennant: { at: 1155, // 19:15 magenta, the last light
-    sky: '#ad2079', sky2: '#bd2f80', disc: '#bb3584', star: '#ffc3dc', cloud: ['#b32880', '#b62d82', '#ba3184', '#bd3585'],
-    far: ['#8c1f80', '#5f1670', '#751b79', '#d0558a'], mid: ['#521a7c', '#381264', '#451670', '#a03a92'],
-    town: ['#280e56', '#3b186e', '#5c2486', '#9a47a0'], tree: ['#170942', '#26115e'], ground: '#2f1870', shadow: '#180a44',
-    glass: '#240c4e', ink: '#ffffff', soil: CREAM, light: '#ffd0e6', air: '#f3dcf4', power: 2.9, side: .6 },
-  cake: { at: 1245, // 20:45 violet, the first stars (3)
-    sky: '#5a2fd0', sky2: '#6d3edc', disc: '#7a50ea', star: '#d9c8ff', cloud: ['#6236d6', '#683adb', '#6e42df', '#754ae4'],
-    far: ['#4a25b4', '#34178e', '#3f1ea2', '#8a63f0'], mid: ['#34168c', '#25106e', '#2c137c', '#5c37c4'],
-    town: ['#1f0c5e', '#2f1580', '#43209c', '#6a45d0'], tree: ['#12063f', '#200c5c'], ground: '#2b1573', shadow: '#150745',
-    glass: '#1c0a58', ink: CREAM, soil: CREAM, light: '#dcd4ff', air: '#ddd6ff', power: 2.9, side: .3 },
-  night: { at: 1410, // 23:30 teal, everyone asleep (3)
-    sky: '#04707a', sky2: '#08797f', disc: '#0b7a81', star: '#b5fbe2', cloud: ['#07747c', '#08777e', '#09787f', '#0a7a81'],
-    far: ['#046069', '#034a57', '#035460', '#2fa39d'], mid: ['#034953', '#023844', '#02404b', '#0f737a'],
-    town: ['#022f3b', '#033f4b', '#05525e', '#0f7a82'], tree: ['#011f2a', '#02303b'], ground: '#064350', shadow: '#02232c',
-    glass: '#022b36', ink: CREAM, soil: CREAM, light: '#c8f0f0', air: '#cfe9f0', power: 2.9, side: 0 },
-  painting: { at: 1530, // 01:30 cobalt, all the stars
-    sky: '#2453e0', sky2: '#2f5de4', disc: '#4069ea', star: '#ffe08a', cloud: ['#2957e1', '#2e5ce3', '#3361e5', '#3966e7'],
-    far: ['#1f46c0', '#163193', '#1b3caa', '#5f86fa'], mid: ['#152d88', '#0f2168', '#122778', '#365acb'],
-    town: ['#0b1a58', '#14297a', '#1d3799', '#4467d2'], tree: ['#070f40', '#0e1c5a'], ground: '#142a80', shadow: '#091650',
-    glass: '#0a1650', ink: '#ffffff', soil: CREAM, light: '#d3dcff', air: '#d6deff', power: 2.9, side: -.2 },
-  jarvis: { at: 1710, // 04:30 lavender, before the light
-    sky: '#b79cff', sky2: '#d0bbff', disc: '#f4eeff', star: '#ffffff', cloud: ['#c3abff', '#d0bbff', '#ddccff', '#ece2ff'],
-    far: ['#9a7ee6', '#6a4fc0', '#8266d4', '#f0b8e0'], mid: ['#5d3fae', '#432a8c', '#50349c', '#a277d8'],
-    town: ['#301c70', '#4a2f92', '#7a4fb0', '#c79ae8'], tree: ['#1d1052', '#2c1a6a'], ground: '#43288f', shadow: '#26145e',
-    glass: '#2a1762', ink: DARK, soil: CREAM, light: '#efe4ff', air: '#f0e8ff', power: 3.1, side: -.5 },
-  cat: { at: 1785, // 05:45 raspberry, the edge of the sun
-    sky: '#c4215f', sky2: '#d0305f', disc: '#d0365f', star: '#ffb0c0', cloud: ['#c92861', '#cc2c60', '#cf3060', '#d33760'],
-    far: ['#a92468', '#7c1a5e', '#931f62', '#ff8a7a'], mid: ['#741a5a', '#561248', '#641650', '#c23a6a'],
-    town: ['#3f0d40', '#571550', '#7a2060', '#c04a72'], tree: ['#2a0833', '#420f42'], ground: '#571451', shadow: '#2f0830',
-    glass: '#380b3a', ink: '#ffffff', soil: CREAM, light: '#ffd3d6', air: '#ffe2ea', power: 3.0, side: -.9 },
+  room: { at: 1215, // 20:15 the last light, rose over violet
+    sky: '#2f2647', sky2: '#653757', disc: '#6b3d5b', star: '#e7cad1', cloud: ['#472e4e', '#5a3454', '#683858', '#6b3a5a'],
+    far: ['#783f5f', '#28213b', '#2c2443', '#9d4f70'], mid: ['#28223c', '#211d31', '#251f37', '#6f3f60'],
+    town: ['#1f1b2e', '#241e36', '#60395a', '#824668'], tree: ['#1c1929', '#201c30'], ground: '#27203a', shadow: '#181424',
+    glass: '#1d1a2b', ink: '#ebbcba', soil: TEXT, light: '#e8d4e7', air: '#ddd8f2', power: 2.9, side: 0.8 },
+  ask: { at: 1238, // 20:38 gold on wine
+    sky: '#4d2c3d', sky2: '#66394a', disc: '#6c3f4c', star: '#edcda9', cloud: ['#583243', '#613647', '#693c4b', '#6c3f4c'],
+    far: ['#7a4c50', '#3b2534', '#47293a', '#a2725d'], mid: ['#3d2635', '#2d1f2e', '#352232', '#865f51'],
+    town: ['#281d2b', '#332230', '#79534c', '#976e57'], tree: ['#201a28', '#2b1e2c'], ground: '#392434', shadow: '#201621',
+    glass: '#231b29', ink: '#f6c177', soil: TEXT, light: '#ebd5d3', air: '#ddd8f2', power: 2.9, side: 0.6 },
+  f1: { at: 1266, // 21:06 pine and foam
+    sky: '#1a465b', sky2: '#22566d', disc: '#275b72', star: '#b7d5e3', cloud: ['#1e4d63', '#205369', '#22576e', '#23576f'],
+    far: ['#245a72', '#1a3648', '#1a4054', '#28637b'], mid: ['#1a384a', '#192939', '#1a3042', '#22566d'],
+    town: ['#192433', '#1a2e40', '#205269', '#245a72'], tree: ['#191e2c', '#192737'], ground: '#1a3446', shadow: '#121d29',
+    glass: '#19202f', ink: '#9ccfd8', soil: TEXT, light: '#d0d9f0', air: '#ddd8f2', power: 2.9, side: 0.5 },
+  f2: { at: 1298, // 21:38 iris
+    sky: '#3c316b', sky2: '#483b78', disc: '#4e407d', star: '#cfbdec', cloud: ['#413671', '#463975', '#4a3d7a', '#4e407d'],
+    far: ['#594a88', '#302853', '#382e62', '#7c68a7'], mid: ['#322956', '#26213f', '#2c254a', '#6a5995'],
+    town: ['#231e38', '#2a2448', '#5f508b', '#7865a2'], tree: ['#1e1b2e', '#25203c'], ground: '#2f2750', shadow: '#1b172e',
+    glass: '#201c32', ink: '#c4a7e7', soil: TEXT, light: '#dccdf4', air: '#ddd8f2', power: 2.9, side: 0.35 },
+  f3: { at: 1340, // 22:20 love
+    sky: '#6b2446', sky2: '#7b2f52', disc: '#813658', star: '#f3d1de', cloud: ['#72294b', '#782d50', '#7d3053', '#803255'],
+    far: ['#8b385b', '#4f203a', '#612242', '#aa4a6d'], mid: ['#52203c', '#381c31', '#451e36', '#973e60'],
+    town: ['#301b2e', '#421e35', '#8c385a', '#a34567'], tree: ['#241929', '#351b30'], ground: '#4c1f39', shadow: '#281324',
+    glass: '#291a2b', ink: '#ffc9cf', soil: TEXT, light: '#eed8ed', air: '#ddd8f2', power: 2.9, side: 0.2 },
+  trophy: { at: 1384, // 23:04 the base of the desktop, gold letters
+    sky: '#25223a', sky2: '#332e4d', disc: '#3c354f', star: '#edcda9', cloud: ['#2b2743', '#302c49', '#363050', '#3a3354'],
+    far: ['#473f63', '#211e33', '#242137', '#70618e'], mid: ['#211f33', '#1e1b2c', '#1f1d30', '#5b4f75'],
+    town: ['#1c1a2a', '#1f1c2f', '#4e4567', '#6b5d86'], tree: ['#1b1927', '#1d1b2b'], ground: '#201e32', shadow: '#141320',
+    glass: '#1b1928', ink: '#f6c177', soil: TEXT, light: '#ebd5d3', air: '#ddd8f2', power: 2.9, side: 0.1 },
+  pennant: { at: 1428, // 23:48 deep pine
+    sky: '#174458', sky2: '#1f5268', disc: '#25586d', star: '#b7d5e3', cloud: ['#1b4a5f', '#1d4f65', '#22546a', '#25586d'],
+    far: ['#306478', '#183546', '#173f52', '#548697'], mid: ['#183648', '#182838', '#182f40', '#447384'],
+    town: ['#182433', '#182e3e', '#3a6879', '#528190'], tree: ['#191d2b', '#182636'], ground: '#183344', shadow: '#111c28',
+    glass: '#19202e', ink: '#9ccfd8', soil: TEXT, light: '#d0d9f0', air: '#ddd8f2', power: 2.9, side: 0 },
+  cake: { at: 1476, // 00:36 rose
+    sky: '#74304f', sky2: '#83395a', disc: '#894060', star: '#f3dae2', cloud: ['#7b3454', '#803758', '#853c5c', '#883f5e'],
+    far: ['#924b67', '#552840', '#692d4a', '#af7082'], mid: ['#592842', '#3c2034', '#4a243b', '#9c6073'],
+    town: ['#321e30', '#46243a', '#93546b', '#a86e7e'], tree: ['#261a2a', '#382033'], ground: '#51263f', shadow: '#2a1726',
+    glass: '#2b1c2d', ink: '#ffd7d6', soil: TEXT, light: '#eedcef', air: '#ddd8f2', power: 2.9, side: -0.05 },
+  night: { at: 1536, // 01:36 everyone asleep
+    sky: '#1f1d2e', sky2: '#2a2740', disc: '#332e45', star: '#e7cad1', cloud: ['#242236', '#28253c', '#2a2942', '#2a2a44'],
+    far: ['#2b324b', '#1d1b2b', '#1e1c2d', '#2d4761'], mid: ['#1d1b2b', '#1b1928', '#1c1a29', '#253b4f'],
+    town: ['#1b1927', '#1c1a29', '#243447', '#274359'], tree: ['#1a1825', '#1b1927'], ground: '#1d1b2a', shadow: '#13121d',
+    glass: '#1a1826', ink: '#ebbcba', soil: TEXT, light: '#e8d4e7', air: '#ddd8f2', power: 2.9, side: -0.15 },
+  painting: { at: 1590, // 02:30 all the stars, gold on blue
+    sky: '#24406e', sky2: '#2d4c7c', disc: '#36517c', star: '#edcda9', cloud: ['#284574', '#2b4a79', '#2f4f7e', '#325280'],
+    far: ['#3d5e89', '#203255', '#233b65', '#5c83a3'], mid: ['#213458', '#1d2740', '#1f2d4c', '#4d7192'],
+    town: ['#1c2239', '#1e2c49', '#43658a', '#597f9d'], tree: ['#1b1d2e', '#1d253d'], ground: '#203052', shadow: '#141b2f',
+    glass: '#1b1f33', ink: '#f6c177', soil: TEXT, light: '#ebd5d3', air: '#ddd8f2', power: 2.9, side: -0.3 },
+  jarvis: { at: 1650, // 03:30 iris over violet
+    sky: '#4a2f6b', sky2: '#583a7b', disc: '#5e4080', star: '#ded1f5', cloud: ['#503472', '#553878', '#5b3b7b', '#5f3c7c'],
+    far: ['#6d417e', '#392753', '#442c62', '#965085'], mid: ['#3b2856', '#2c203f', '#33244a', '#814578'],
+    town: ['#271e38', '#322348', '#744075', '#914b7c'], tree: ['#201a2e', '#2a1f3c'], ground: '#372650', shadow: '#1f172e',
+    glass: '#231c32', ink: '#dcc8f5', soil: TEXT, light: '#e3d7f8', air: '#ddd8f2', power: 2.9, side: -0.5 },
+  cat: { at: 1716, // 04:36 embers
+    sky: '#5c3034', sky2: '#6e3b3c', disc: '#74413f', star: '#edcda9', cloud: ['#643538', '#6a393a', '#703c3e', '#743d40'],
+    far: ['#804248', '#45282f', '#542d32', '#a25160'], mid: ['#48282f', '#32202a', '#3d242d', '#8d4554'],
+    town: ['#2c1e28', '#3a242c', '#81404c', '#9b4c5d'], tree: ['#221a26', '#302029'], ground: '#43262e', shadow: '#24171f',
+    glass: '#261c27', ink: '#f6c177', soil: TEXT, light: '#ebd5d3', air: '#ddd8f2', power: 2.9, side: -0.7 },
+  end: { at: 1788, // 05:48 the first rose of the dawn
+    sky: '#33294f', sky2: '#6e3957', disc: '#743f5b', star: '#e7cad1', cloud: ['#4e3053', '#623655', '#703a58', '#743b5a'],
+    far: ['#80415f', '#2a2340', '#30274a', '#a25070'], mid: ['#2b2442', '#231e34', '#27213b', '#724166'],
+    town: ['#201c30', '#26203a', '#633b60', '#84486c'], tree: ['#1d1a2a', '#221d33'], ground: '#29223f', shadow: '#181526',
+    glass: '#1e1b2d', ink: '#ebbcba', soil: TEXT, light: '#e8d4e7', air: '#ddd8f2', power: 2.9, side: -1 },
 };
-HOURS.end = { ...HOURS.room, at: 1830, // dawn again, one shade pinker (3)
-  sky: '#ffa595', sky2: '#ffc6a6', moon: '#ffb6a0', far: ['#f7828e', '#d5557f', '#ea6f86', '#ffbd9d'] };
 
 const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 const gam = v => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055)));

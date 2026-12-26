@@ -152,7 +152,7 @@ export async function createWorld() {
     if (ink.A !== A || ink.B !== B) { ink.image.data.set(A); ink.image.data.set(B, 256); ink.A = A; ink.B = B; ink.needsUpdate = true; }
     shared.uReach.value = front * (1 + BAND); u.uRidge.value = ridge; u.uEnd.value = Math.min(H, Math.ceil(G + 4)); u.uMinute.value = minute; mist(list);
 
-    stars.clear(); const night = clamp((minute - 1150) / 130) * (1 - clamp((minute - 1650) / 110));
+    stars.clear(); const night = clamp((minute - 1130) / 60) * (1 - clamp((minute - 1650) / 110));
     if (night > 0) for (let n = 0; n < W * .34; n++) {
       if (hash(n, 5) > night) continue;
       const x = Math.floor(hash(n, 1) * W), y = Math.floor(hash(n, 2) ** 1.25 * ridge);

@@ -36,12 +36,12 @@ export function start() {
     { name: 'f1', level: 1, ...FLOOR, enter: 0.38, act: 0.26 },
     { name: 'f2', level: 2, ...FLOOR },
     { name: 'f3', level: 3, ...FLOOR },
-    { name: 'trophy', enter: 0.4, build: 0.4, act: 0.7, rest: 0.26, ring: '#C4161C', frame: '#1C1430', yaw: [0, 0] },
-    { name: 'pennant', enter: 0.78, show: 0.15, build: 0.45, act: 0.85, rest: 0.34, ring: '#0A6F9E', frame: '#FFD21F', barink: '#0B2559', bands: ['#FFD21F', '#FFFDF8', '#2BB2E4', '#E2352C'], yaw: [-0.5, 0.18] },
-    { name: 'cake', enter: 0.78, side: 1, show: 0.15, build: 0.45, act: 1.15, rest: 0.42, ring: '#B0124E', frame: '#A81452', bands: ['#FFF1E0', '#FFF1E0', '#1F49D6', '#FFB81C'], yaw: [-0.38, 0.16] },
-    { name: 'painting', enter: 0.74, lines: 2, flip: -1, show: 0.14, build: 0.45, act: 0.52, rest: 0.25, ring: '#FFD21F', frame: '#EDB81C', yaw: [0.55, -0.12] },
-    { name: 'jarvis', enter: 0.68, side: 1, show: 0.1, build: 0.4, act: 0.45, rest: 0.2, ring: '#fff', frame: '#3A2A5E', yaw: [-0.4, 0.2] },
-    { name: 'cat', enter: 0.7, show: 0.1, build: 0.4, act: 0.42, rest: 0.22, ring: '#F6C177', frame: '#1C1430', bands: ['#EB6F92', '#6B5AA8', '#F6C177', '#9CCFD8'], yaw: [0.34, -0.1] },
+    { name: 'trophy', enter: 0.4, build: 0.4, act: 0.7, rest: 0.26, ring: '#C4161C', frame: '#191724', yaw: [0, 0] },
+    { name: 'pennant', enter: 0.78, show: 0.15, build: 0.45, act: 0.85, rest: 0.34, ring: '#0A6F9E', frame: '#F6C177', barink: '#191724', bands: ['#F6C177', '#E0DEF4', '#9CCFD8', '#EB6F92'], yaw: [-0.5, 0.18] },
+    { name: 'cake', enter: 0.78, side: 1, show: 0.15, build: 0.45, act: 1.15, rest: 0.42, ring: '#B0124E', frame: '#B4637A', bands: ['#E0DEF4', '#EBBCBA', '#31748F', '#F6C177'], yaw: [-0.38, 0.16] },
+    { name: 'painting', enter: 0.74, lines: 2, flip: -1, show: 0.14, build: 0.45, act: 0.52, rest: 0.25, ring: '#F6C177', frame: '#F6C177', yaw: [0.55, -0.12] },
+    { name: 'jarvis', enter: 0.68, side: 1, show: 0.1, build: 0.4, act: 0.45, rest: 0.2, ring: '#fff', frame: '#403D52', yaw: [-0.4, 0.2] },
+    { name: 'cat', enter: 0.7, show: 0.1, build: 0.4, act: 0.42, rest: 0.22, ring: '#F6C177', frame: '#191724', bands: ['#EB6F92', '#C4A7E7', '#F6C177', '#9CCFD8'], yaw: [0.34, -0.1] },
     { name: 'end', enter: 1.4, rest: 0.2 },
   ];
   const N = SCENES.length, LAST = N - 1, CATA = SCENES.findIndex((s) => s.name === 'trophy'), FLOORS = CATA - 2; // the tower of Cata Club
@@ -164,7 +164,7 @@ export function start() {
     s.q = isCata ? TROPHY / o.h : Math.min(room / ((o.h * UP.y + o.d * 0.25) * P), wide * 1.02 / o.w, deep * 2 / Math.max(o.d, 1));
     // slabs: lid, board (the screen), two more behind
     meshes.get(s)?.forEach((m) => { scene.remove(m); m.geometry.dispose(); });
-    const colours = isCata ? [null, '#FFFDF8'] : s.bands, list = colours.map((c) => { if (!c) return null; const m = mesh(slab(s.w, s.d, TH, Math.min(0.7, s.d * 0.08), 0.09), mat(c)); m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m; });
+    const colours = isCata ? [null, '#E0DEF4'] : s.bands, list = colours.map((c) => { if (!c) return null; const m = mesh(slab(s.w, s.d, TH, Math.min(0.7, s.d * 0.08), 0.09), mat(c)); m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m; });
     meshes.set(s, list.filter(Boolean)); s.slabs = list;
   }
 
@@ -324,7 +324,7 @@ export function start() {
   let pole;
   /** The pennant hangs from a pole that folds into the slab. */
   function flagpole(at, k, s, away) {
-    if (!pole) { pole = new T.Group(); mesh(lathe([[0, 0], [0.9, 0], [0.9, 0.3], [0.28, 0.42], [0.28, 1]], 28), mat('#E2352C'), 0, 0, 0, pole); pole.shaft = mesh(lathe([[0.2, 0], [0.2, 1]], 20), mat('#FFFDF8'), 0, 0.9, 0, pole); pole.ball = mesh(new T.SphereGeometry(0.42, 24, 18), mat('#FFD21F', 0.5), 0, 0, 0, pole); pole.matrixAutoUpdate = false; scene.add(pole); }
+    if (!pole) { pole = new T.Group(); mesh(lathe([[0, 0], [0.9, 0], [0.9, 0.3], [0.28, 0.42], [0.28, 1]], 28), mat('#EB6F92'), 0, 0, 0, pole); pole.shaft = mesh(lathe([[0.2, 0], [0.2, 1]], 20), mat('#E0DEF4'), 0, 0.9, 0, pole); pole.ball = mesh(new T.SphereGeometry(0.42, 24, 18), mat('#F6C177', 0.5), 0, 0, 0, pole); pole.matrixAutoUpdate = false; scene.add(pole); }
     const o = objects.pennant, high = o.h * s.q + s.raise; pole.visible = k > 0.01 && !away;
     pole.shaft.scale.set(1, high * k, 1); pole.ball.position.y = 0.9 + high * k;
     pole.matrix.makeTranslation(at.x - Math.cos(s.turned) * o.w * s.q / 2, at.y, at.z + Math.sin(s.turned) * o.w * s.q / 2);

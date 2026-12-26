@@ -18,9 +18,9 @@ const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** The colours of the words of each scene. The night that falls on El Horno stays: from there on it is dark until dawn. */
 export const SKIN = Object.fromEntries(Object.entries(HOURS).map(([name, h]) => [name, { ground: h.sky, ink: h.ink, paper: h.ground, soil: h.soil }]));
 SKIN.cake.dark = { ground: HOURS.night.sky, ink: HOURS.night.ink, paper: HOURS.night.ground, stays: true };
-SKIN.painting.bands = ['#fffdf8', '#17235c', '#edb81c', '#e2352c']; // a pale slab: a dark one is lost on the earth at night
-SKIN.jarvis.bands = ['#ffd21f', '#ffb08f', '#4f4086', '#1c1430'];
-for (const n of ['room', 'end']) Object.assign(SKIN[n], { hot: '#ffc65c', hotink: '#1c1430' });
+SKIN.painting.bands = ['#e0def4', '#31748f', '#f6c177', '#eb6f92']; // a pale slab: a dark one is lost on the earth at night
+SKIN.jarvis.bands = ['#f6c177', '#ebbcba', '#c4a7e7', '#403d52'];
+for (const n of ['room', 'end']) Object.assign(SKIN[n], { hot: '#f6c177', hotink: '#191724' });
 
 const DRIFT = .22; // of the way to the next hour that goes by while a scene is on
 const SUNSET = 1125, SUNRISE = 1812;

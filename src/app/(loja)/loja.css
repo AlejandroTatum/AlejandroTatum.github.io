@@ -2,8 +2,8 @@
    Colours, sizes and places of each scene come from components/loja/engine/. */
 @font-face{font-family:Anybody;src:url(/loja/fonts/Anybody-latin-wdth-wght.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:block}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:#ffb489;-webkit-text-size-adjust:100%}
-body{font-family:Anybody,sans-serif;font-variation-settings:"wdth" 92;font-weight:560;font-size:20px;line-height:1.28;color:#1C1430;overflow-x:clip}
+html{background:#2f2647;color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font-family:Anybody,sans-serif;font-variation-settings:"wdth" 92;font-weight:560;font-size:20px;line-height:1.28;color:#e0def4;overflow-x:clip}
 #stage{display:none}
 #stage canvas{display:block;width:100%;height:100%}
 section{position:relative;min-height:100svh;overflow:clip;color:var(--ink);background:var(--ground)}
@@ -56,7 +56,7 @@ body:not(.tall):not(.low) .write{margin:.2em 0 .3em}
 
 a{color:inherit;pointer-events:auto}
 .strip>a,.contact{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--paper);font-weight:800;font-size:max(16px,.74em);line-height:1;text-decoration:none;white-space:nowrap;transition:font-variation-settings .25s}
-.contact{position:fixed;z-index:9;right:var(--m,24px);top:var(--nav,14px);min-height:42px;font-size:16px;background:#fffdf8;color:#111314}
+.contact{position:fixed;z-index:9;right:var(--m,24px);top:var(--nav,14px);min-height:42px;font-size:16px;background:#e0def4;color:#191724}
 .contact::after{content:"";position:absolute;inset:-3px}
 .strip>a:hover,.contact:hover{font-variation-settings:"wdth" 122}
 .write{display:inline-flex;align-items:center;height:var(--wh,76px);padding:0 .9em;border-radius:99px;background:var(--hot);color:var(--hotink);font-weight:850;font-size:calc(var(--wh,76px)*.52);line-height:1;text-decoration:none;font-variation-settings:"wdth" 108;transition:font-variation-settings .25s}
@@ -82,7 +82,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:
 
 /* A page to read: what the server sends, before the engine lays the scenes out, and what stays when it cannot (no script,
    no WebGL, a download that fails). */
-html:not(.laid){--ground:#ffb489;--ink:#1c1430;--soil:#1c1430;--paper:#ffb489;--hot:#ffc65c;--hotink:#1c1430;--wh:60px}
+html:not(.laid){--ground:#2f2647;--ink:#ebbcba;--soil:#e0def4;--paper:#2f2647;--hot:#f6c177;--hotink:#191724;--wh:60px}
 html:not(.laid) .contact{position:absolute}
 html:not(.laid) section{min-height:0;padding:clamp(28px,6vw,72px) 24px}
 html:not(.laid) section:first-child{min-height:100svh;padding-top:84px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
