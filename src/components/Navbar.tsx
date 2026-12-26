@@ -52,7 +52,7 @@ export function Navbar({ locale, onToggleLocale }: NavbarProps) {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/"
+            href="/escritorio"
             className="language-toggle"
             title={t.devMode}
             aria-label={t.devMode}
