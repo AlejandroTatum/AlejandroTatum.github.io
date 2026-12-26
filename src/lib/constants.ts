@@ -12,3 +12,11 @@ export const siteConfig = {
   linkedin: "https://www.linkedin.com/in/alejandro-emanuel-padilla-espinoza-58003b408/",
   portfolio: "https://alejandrotatum.github.io/",
 };
+
+/** The picture of a shared link: a capture of the home's first screen. */
+export const shareImage = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: "Portafolio de Alejandro Padilla: su nombre y su cuarto en pixel art al amanecer, frente a las montañas de Loja",
+};
