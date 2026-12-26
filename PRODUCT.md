@@ -18,13 +18,13 @@ Hiring teams and small clients looking for a part-time / contract full-stack or 
 
 - All projects, links, emails and claims come from `src/data/projects.ts`, `src/lib/constants.ts` and `src/lib/i18n.ts`. Never invent metrics, percentages, clients or capabilities.
 - Contact: alejandro.padilla@unl.edu.ec · github.com/AlejandroTatum · LinkedIn.
-- Bilingual EN/ES is a feature (EN B1 / ES native) and must survive any redesign. `/escritorio` and `/pixel` keep it; the home has only Spanish until Alejandro decides on its English.
+- Bilingual EN/ES is a feature (EN B1 / ES native) and must survive any redesign. The home is `/` in Spanish and `/en` in English, with a button between them; `/escritorio` and `/pixel` switch in place.
 
 ## Constraints
 
 - Static export (GitHub Pages): no server, self-hosted fonts at build time.
-- Three worlds, one site. `/` is one day in Loja told with the scroll, in Anybody and flat pixel landscapes. `/escritorio` was the home before: Alejandro's own niri desktop (the "Rosé Room" system: Rosé Pine palette, Jersey 25 for his name, IosevkaTerm for the terminal and headings, Atkinson Hyperlegible Next for reading). `/pixel` keeps the light pastel pixel-art identity (Press Start 2P accents, hard ink shadows). None may leak styles into another: the home has its own root layout. `/escritorio` is out of search results, with `/` as its canonical.
-- On the home each scene has an hour, from 06:30 to the next dawn, and the day never goes back. Its copy (`src/app/(loja)/page.tsx`) was approved line by line: change it only with Alejandro. The headings, the copy and the links are in the HTML before any script.
+- Three worlds, one site. `/` is one night in Loja told with the scroll, in the Rosé Pine of his PC, in Anybody and flat pixel landscapes. `/escritorio` was the home before: Alejandro's own niri desktop (the "Rosé Room" system: Rosé Pine palette, Jersey 25 for his name, IosevkaTerm for the terminal and headings, Atkinson Hyperlegible Next for reading). `/pixel` keeps the light pastel pixel-art identity (Press Start 2P accents, hard ink shadows). None may leak styles into another: the home has its own root layout. `/escritorio` is out of search results, with `/` as its canonical.
+- On the home each scene has an hour, from 20:15 to the first light, and the night never goes back. Its copy (`src/components/loja/copy.ts`) was approved line by line in Spanish: change it only with Alejandro. The headings, the copy and the links are in the HTML before any script.
 - The home's screens are recreated from each project's own code, with sample data, and say so.
 - On the desktop, sections are workspaces 0-5 made of tiled windows. Rose marks focus and active state only, gold is light, iris is the decorative accent. One window holds the focus ring at a time.
 - The overview (`o`, bar button, palette or shell `overview`) zooms out the real sections, never copies or screenshots of them.
@@ -37,7 +37,7 @@ Hiring teams and small clients looking for a part-time / contract full-stack or 
 - The landscape behind the windows is painted by `scripts/wallpaper/paint.py` and follows the scroll from the sky to Loja's city gate. The PC wallpaper is third-party art and is never published.
 - One thing at a time: projects are columns, the stack opens one branch, long descriptions wait behind "more about it".
 - No preview shows identifiable people or personal data. A project's status says what is true today: a demo that is down is not listed as live.
-- `public/og.png` is a 1200x630 capture of the home's first screen, and every route shares it. Take it again when that screen changes.
+- `public/og.png` is a 1200x630 capture of the home's first screen, and every route shares it but `/en`, which has `og-en.png`. Take them again when that screen changes.
 - Stack: Next.js, TypeScript, Tailwind v4, GSAP, Lenis, canvas, and three.js on the home. Respect `prefers-reduced-motion`.
 
 ## Brand commitments

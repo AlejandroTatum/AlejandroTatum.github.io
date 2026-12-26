@@ -1,20 +1,9 @@
-import type { Metadata, Viewport } from "next";
-import { shareImage } from "@/lib/constants";
+import type { Viewport } from "next";
+import { homeMetadata } from "@/components/loja/copy";
 import "./loja.css";
 import "./screens.css";
 
-const title = "Alejandro Padilla, Desarrollador Full-Stack";
-const description =
-  "Alejandro Padilla, Desarrollador Full-Stack en Loja, Ecuador. De un problema de negocio a un sistema en producción.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL("https://alejandrotatum.github.io"),
-  title,
-  description,
-  alternates: { canonical: "/" },
-  openGraph: { title, description, type: "website", url: "/", images: [shareImage] },
-  twitter: { card: "summary_large_image" },
-};
+export const metadata = homeMetadata("es");
 
 /** The sky of the first scene; the engine changes it with the hour. */
 export const viewport: Viewport = { themeColor: "#2f2647" };

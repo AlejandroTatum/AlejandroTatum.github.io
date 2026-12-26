@@ -55,16 +55,18 @@ body:not(.tall):not(.low) .write{margin:.2em 0 .3em}
 .low .note{font-size:13px}.low .beside{gap:.35em}
 
 a{color:inherit;pointer-events:auto}
-.strip>a,.contact{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--paper);font-weight:800;font-size:max(16px,.74em);line-height:1;text-decoration:none;white-space:nowrap;transition:font-variation-settings .25s}
-.contact{position:fixed;z-index:9;right:var(--m,24px);top:var(--nav,14px);min-height:42px;font-size:16px;background:#e0def4;color:#191724}
-.contact::after{content:"";position:absolute;inset:-3px}
-.strip>a:hover,.contact:hover{font-variation-settings:"wdth" 122}
+.strip>a,.top a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--paper);font-weight:800;font-size:max(16px,.74em);line-height:1;text-decoration:none;white-space:nowrap;transition:font-variation-settings .25s}
+.top{position:fixed;z-index:9;right:var(--m,24px);top:var(--nav,14px);display:flex;gap:8px}
+.top a{position:relative;min-height:42px;font-size:16px;background:#e0def4;color:#191724}
+.top .lang{padding:0 14px}
+.top a::after{content:"";position:absolute;inset:-3px}
+.strip>a:hover,.top a:hover{font-variation-settings:"wdth" 122}
 .write{display:inline-flex;align-items:center;height:var(--wh,76px);padding:0 .9em;border-radius:99px;background:var(--hot);color:var(--hotink);font-weight:850;font-size:calc(var(--wh,76px)*.52);line-height:1;text-decoration:none;font-variation-settings:"wdth" 108;transition:font-variation-settings .25s}
 .write:hover{font-variation-settings:"wdth" 132}
 .links{display:flex;gap:1.5em;margin-top:.5em;font-weight:800}
 .links a{padding:.5em 0;text-decoration-thickness:2px;text-underline-offset:.22em}
 a:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:8px}
-.contact:focus-visible,.strip>a:focus-visible,.write:focus-visible{outline:3px solid var(--ink,#111314);outline-offset:3px;box-shadow:0 0 0 3px var(--ground,#fff);border-radius:99px}
+.top a:focus-visible,.strip>a:focus-visible,.write:focus-visible{outline:3px solid var(--ink,#111314);outline-offset:3px;box-shadow:0 0 0 3px var(--ground,#fff);border-radius:99px}
 
 /* The stage: the landscape with the objects on it, then the words. */
 .motion #stage,.motion #scenes{position:fixed;inset:0;width:100%;height:100vh;height:100lvh}
@@ -78,12 +80,12 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:
 /* No motion: one designed still after another. */
 .still section{height:100svh;min-height:0}
 .still section>canvas{position:absolute;inset:0;width:100%;height:100%}
-.still .contact{position:absolute}
+.still .top{position:absolute}
 
 /* A page to read: what the server sends, before the engine lays the scenes out, and what stays when it cannot (no script,
    no WebGL, a download that fails). */
 html:not(.laid){--ground:#2f2647;--ink:#ebbcba;--soil:#e0def4;--paper:#2f2647;--hot:#f6c177;--hotink:#191724;--wh:60px}
-html:not(.laid) .contact{position:absolute}
+html:not(.laid) .top{position:absolute}
 html:not(.laid) section{min-height:0;padding:clamp(28px,6vw,72px) 24px}
 html:not(.laid) section:first-child{min-height:100svh;padding-top:84px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
 html:not(.laid) .big{font-size:clamp(44px,14vw,168px);line-height:.94;font-variation-settings:"wdth" 60}

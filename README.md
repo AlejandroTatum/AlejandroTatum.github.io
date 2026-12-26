@@ -37,7 +37,7 @@ pnpm build
 
 ## The home
 
-`src/app/(loja)/` sends the headings, the copy and the links. `src/components/loja/engine/` lays the scenes over them: one
+`src/app/(loja)/` (Spanish, `/`) and `src/app/(loja-en)/` (English, `/en`) send the headings, the copy (`src/components/loja/copy.ts`) and the links. `src/components/loja/engine/` lays the scenes over them: one
 value, the scroll in screens, decides every pose (`main.js`), and the landscape changes with the hour (`palettes.js`).
 Without scripts or WebGL, or if a download fails, the page stays as text and links. With reduced motion it is a set of stills.
 

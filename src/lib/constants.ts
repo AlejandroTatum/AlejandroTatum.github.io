@@ -18,5 +18,5 @@ export const shareImage = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Portafolio de Alejandro Padilla: su nombre y su cuarto en pixel art al amanecer, frente a las montañas de Loja",
+  alt: "Portafolio de Alejandro Padilla: su nombre y su cuarto en pixel art de noche, frente a las montañas de Loja",
 };

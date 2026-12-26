@@ -188,7 +188,7 @@
 .jarvis .done{padding-left:2ch;color:#d2cbd0;font-size:1.15em}.jarvis .done em{color:#b4e7c7}
 .typeline{margin-top:auto;color:#a78e9b;background:#100a0f;padding:.35em .6em}.typeline i{color:#f095c8}
 .level{position:absolute;display:flex;flex-direction:column-reverse;gap:var(--gap)}
-.level b{font:900 calc(var(--ui)*1)/1 Anybody,sans-serif;font-variation-settings:'wdth' 60;color:var(--ink);text-align:center;margin:0 -1em}
+.level b{font:900 calc(var(--ui)*1)/1 Anybody,sans-serif;font-variation-settings:'wdth' 60;color:#1c1430;text-align:center;margin:0 -1em}
 .level i{flex:1;background:rgba(28,20,48,.24)}
 .level i.on{background:#1c1430}
 .level.lying{flex-direction:row;align-items:stretch}.level.lying b{align-self:center;margin:0 .3em 0 0}
