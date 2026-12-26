@@ -264,9 +264,11 @@ export function mount(name, section) {
 
   return {
     box, wins: $.wins,
+    /** Asks for the pictures of this size: at once, long before the screen is seen. */
+    ready(narrow) { screen.ready?.(box, narrow); },
     /** After every layout: where the pointer goes and where things fly between. */
     measure(narrow, left) {
-      tight = narrow; screen.ready?.(box, tight); fold = box.clientWidth < 640 ? 0.8 : 1;
+      tight = narrow; fold = box.clientWidth < 640 ? 0.8 : 1;
       if (name === 'painting') for (const q of ['.gap', '.place']) { const e = $(q); let x = 0, y = 0; for (let n = e; n && !n.classList.contains('ui'); n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } places.set(q, [x, y, e.offsetWidth, e.offsetHeight]); }
       if (!screen.pointer) return;
       const zero = box.getBoundingClientRect(), full = document.documentElement.clientWidth;

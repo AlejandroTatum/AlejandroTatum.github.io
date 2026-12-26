@@ -91,22 +91,33 @@ export function takeApart(still, things, pixelAt, stamps) {
 // ---- as solids -------------------------------------------------------------------------------------------------------
 
 const SHADE = { front: 1, top: 1.14, side: 0.74, under: 0.6 }, THICK = 4, E = 0.53; // half a pixel and a hair: nothing is seen between two of them
+const SIDES = [[1, 0, SHADE.side], [-1, 0, SHADE.side], [0, -1, SHADE.top], [0, 1, SHADE.under]];
 /** Only the faces that can be seen: the front of each pixel, and its sides where the next one lies deeper. */
 function solid(list) {
-  const at = new Map(list.map((p) => [p.y * W + p.x, p])), pos = [], col = [], fronts = [], sides = [];
-  const quad = (index, p, shade, corners) => {
-    const n = pos.length / 3, [cx, cy, cz] = upright(p);
-    for (const [x, y, z] of corners) pos.push(cx + x, cy + y * C30 + z * 0.5, cz - y * 0.5 + z * C30);
-    const c = [p.col >> 16, (p.col >> 8) & 255, p.col & 255].map((v) => Math.min(255, v * shade)); for (let i = 0; i < 4; i++) col.push(...c, 255);
-    index.push(n, n + 1, n + 2, n, n + 2, n + 3);
-  };
-  for (const p of list) quad(fronts, p, SHADE.front, [[-E, -E, 0], [E, -E, 0], [E, E, 0], [-E, E, 0]]);
-  for (const p of list) for (const [dx, dy, shade] of [[1, 0, SHADE.side], [-1, 0, SHADE.side], [0, -1, SHADE.top], [0, 1, SHADE.under]]) {
-    const n = at.get((p.y + dy) * W + p.x + dx), d = n ? Math.min(THICK * 1.5, p.z - n.z) : THICK; if (d < 0.02) continue;
-    const a = dx ? [[dx / 2, -E], [dx / 2, E]] : [[-E, -dy / 2], [E, -dy / 2]]; quad(sides, p, shade, [[...a[0], 0], [...a[1], 0], [...a[1], -d], [...a[0], -d]]);
+  // Some 170 000 pixels: straight into the arrays of the graphics card, or a phone spends seconds here.
+  const z = new Float64Array(W * H).fill(NaN), drop = new Float64Array(list.length * 4); let quads = list.length;
+  for (const p of list) z[p.y * W + p.x] = p.z;
+  for (let i = 0; i < list.length; i++) for (let k = 0; k < 4; k++) {
+    const p = list[i], [dx, dy] = SIDES[k], next = z[(p.y + dy) * W + p.x + dx], d = next > -Infinity ? Math.min(THICK * 1.5, p.z - next) : THICK; // no pixel there: neither more nor less
+    if (d >= 0.02) { drop[i * 4 + k] = d; quads++; }
   }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Uint8BufferAttribute(col, 4, true));
-  g.setIndex(new T.BufferAttribute(Uint32Array.from([...fronts, ...sides]), 1)); return g;
+  const pos = new Float32Array(quads * 12), col = new Uint8Array(quads * 16), index = new Uint32Array(quads * 6); let n = 0, cx, cy, cz, r, g, b;
+  const corner = (v, x, y, deep) => { pos[v * 3] = cx + x; pos[v * 3 + 1] = cy + y * C30 + deep * 0.5; pos[v * 3 + 2] = cz - y * 0.5 + deep * C30; col[v * 4] = r; col[v * 4 + 1] = g; col[v * 4 + 2] = b; col[v * 4 + 3] = 255; };
+  /** A face over the edge from (x0, y0) to (x1, y1), as far as (x2, y2) and (x3, y3), `deep` behind the front. */
+  const quad = (p, shade, x0, y0, x1, y1, x2, y2, x3, y3, deep) => {
+    const v = n * 4, at = n++ * 6; [cx, cy, cz] = upright(p); r = Math.min(255, (p.col >> 16) * shade); g = Math.min(255, ((p.col >> 8) & 255) * shade); b = Math.min(255, (p.col & 255) * shade);
+    corner(v, x0, y0, 0); corner(v + 1, x1, y1, 0); corner(v + 2, x2, y2, deep); corner(v + 3, x3, y3, deep);
+    index[at] = index[at + 3] = v; index[at + 1] = v + 1; index[at + 2] = index[at + 4] = v + 2; index[at + 5] = v + 3;
+  };
+  for (const p of list) quad(p, SHADE.front, -E, -E, E, -E, E, E, -E, E, 0);
+  for (let i = 0; i < list.length; i++) for (let k = 0; k < 4; k++) {
+    const d = drop[i * 4 + k], [dx, dy, shade] = SIDES[k]; if (!d) continue;
+    const x0 = dx ? dx / 2 : -E, y0 = dx ? -E : -dy / 2, x1 = dx ? dx / 2 : E, y1 = dx ? E : -dy / 2; quad(list[i], shade, x0, y0, x1, y1, x1, y1, x0, y0, -d);
+  }
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < pos.length; i++) { const a = i % 3, v = pos[i]; if (v < low[a]) low[a] = v; if (v > high[a]) high[a] = v; }
+  const geometry = new T.BufferGeometry(), box = geometry.boundingBox = new T.Box3(new T.Vector3(...low), new T.Vector3(...high)); geometry.boundingSphere = box.getBoundingSphere(new T.Sphere()); // or three.js looks for it at the first draw, corner by corner
+  geometry.setAttribute('position', new T.BufferAttribute(pos, 3)); geometry.setAttribute('color', new T.BufferAttribute(col, 4, true));
+  geometry.setIndex(new T.BufferAttribute(index, 1)); return geometry;
 }
 
 /** @returns {{group: T.Group, by: Record<string, T.Mesh>, relief: (k: number) => void}} meshes in room pixels, one for each piece */
@@ -119,7 +130,7 @@ export function pieces(lists) {
   const group = new T.Group(), by = {};
   NAMES.forEach((n, i) => {
     const g = solid(lists[n]), m = by[n] = new T.Mesh(g, material); m.matrixAutoUpdate = false; m.frustumCulled = false; m.castShadow = true; m.renderOrder = i - 20;
-    const b = new T.Box3().setFromBufferAttribute(g.attributes.position); m.foot = new T.Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2); group.add(m);
+    const b = g.boundingBox; m.foot = new T.Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2); group.add(m);
   });
   return { group, by, relief(k) { uRelief.value = k; material.depthFunc = k > 0 ? T.LessEqualDepth : T.AlwaysDepth; } }; // flat, they are simply painted one over the other
 }

@@ -1,24 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { start } from "./engine/main";
 
 /**
  * Starts the motion over the sections that the server already sent, and stops it on the way out.
- * The engine, with three.js, is downloaded apart: without it the page is still text and links.
+ * The engine, with three.js, is one more script of the page, so that its download starts with the HTML: nothing else here
+ * needs the scripts, and without them the page is still text and links.
  */
 export function Motion() {
-  useEffect(() => {
-    let stop: (() => void) | undefined;
-    let gone = false;
-    import("./engine/main")
-      .then(({ start }) => {
-        if (!gone) stop = start();
-      })
-      .catch((error: unknown) => console.warn("Without motion:", error));
-    return () => {
-      gone = true;
-      stop?.();
-    };
-  }, []);
+  useEffect(() => start(), []);
   return null;
 }

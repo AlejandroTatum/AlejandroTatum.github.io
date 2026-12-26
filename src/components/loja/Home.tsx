@@ -57,6 +57,8 @@ export function Home({ locale }: { locale: Locale }) {
   const t = COPY[locale];
   preload("/loja/fonts/Anybody-latin-wdth-wght.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   preload("/room.bin.gz", { as: "fetch", crossOrigin: "anonymous" });
+  for (const layer of ["far", "mid", "town", "near", "clouds"]) preload(`/wallpaper/${layer}.png`, { as: "image" });
+  preload("/wallpaper/lights.json", { as: "fetch", crossOrigin: "anonymous" });
 
   return (
     <>

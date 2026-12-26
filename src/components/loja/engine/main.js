@@ -53,7 +53,6 @@ export function start() {
     s.el = $(`[data-scene=${s.name}]`); s.big = $('.big', s.el); s.spans = [...s.big.children]; s.first = $('.first', s.el); s.strip = $('.strip', s.el);
     const role = $('.role', s.el); if (role) s.role = role;
     for (const k of ['ground', 'ink', 'paper', 'soil', 'hot', 'hotink']) if (s[k]) s.el.style.setProperty('--' + k, s[k]);
-    if (s.frame) { s.scr = mount(s.name, s.el); s.scr.box.style.setProperty('--ring', s.ring); if (s.barink) s.scr.box.style.setProperty('--barink', s.barink); }
   });
   const sceneAt = (p) => { let i = 0; while (i < LAST && p > SCENES[i + 1].start) i++; return i; };
 
@@ -67,7 +66,8 @@ export function start() {
   let gl, scene, camera, key, hemi, rim, floor, layers, paper, cata, room, actors, ground, W, H, VH, dpr, P, places = [], cams = [], tall = false, project, drawn = null;
   const objects = {};
 
-  function build(buffer) {
+  /** What needs no download: it is made while the room and the landscape are on their way. Async, so that a failure ends with theirs. */
+  async function build() {
     gl = new T.WebGLRenderer({ canvas: $('#stage').appendChild(document.createElement('canvas')), alpha: false, antialias: true, powerPreference: 'high-performance' });
     gl.setClearColor(0, 0); gl.toneMapping = T.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
     scene = new T.Scene(); camera = new T.PerspectiveCamera(13, 1, 10, 900);
@@ -76,7 +76,8 @@ export function start() {
     floor = new T.Mesh(new T.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new T.ShadowMaterial({ opacity: 0.4, depthWrite: false })); floor.receiveShadow = true; floor.renderOrder = -1;
     cata = new T.Group(); layers = buildLayers(); layers.forEach((l) => cata.add(l.g)); paper = receipt();
     scene.add(hemi, key, key.target, rim, floor, cata, paper.g);
-
+  }
+  function furnish(buffer) {
     actors = buildActors(buffer);
     room = pieces(actors.pieces); scene.add(room.group, ground.mesh);
 
@@ -143,7 +144,7 @@ export function start() {
       } else {
         cams[i] = project; stackOf(s, pl, at);
         if (s.dark) s.parts = [[s.big, (pl.small.bottom - pl.small.cap / 2) / H], ...[...s.strip.children].map((e) => [e, (s.strip.offsetTop + e.offsetTop + e.offsetHeight / 2) / H])];
-        screenOf(s, pl.screen);
+        s.due = pl.screen; s.scr.ready(s.due.tight);
       }
     });
     ground.resize({ W, H, VH, dpr, places, scenes: SCENES });
@@ -168,9 +169,9 @@ export function start() {
     meshes.set(s, list.filter(Boolean)); s.slabs = list;
   }
 
-  /** Gives every cube its cell: the frame, or a piece of the interface. */
-  function screenOf(s, { x, px, cols, rows, wins, tight }) {
-    const { scr } = s, o = objects[s.name], cells = [], seen = new Set();
+  /** Gives every cube its cell: the frame, or a piece of the interface. It is due after every layout, and done when its scene is drawn or while nothing moves. */
+  function screenOf(s) {
+    const { scr, due: { x, px, cols, rows, wins, tight } } = s, o = objects[s.name], cells = [], seen = new Set();
     scr.box.classList.add('on'); scr.box.style.transform = 'none'; scr.box.style.clipPath = 'none'; scr.measure(tight, x);
     for (const w of wins) for (let r = 0; r < w.h; r++) for (let c = 0; c < w.w; c++) {
       const id = (w.r + r) * 4096 + w.c + c; if (seen.has(id)) continue; seen.add(id);
@@ -191,7 +192,7 @@ export function start() {
       place.set([(c + 0.5 - cols / 2) * u, (rows / 2 - r - 0.5) * u, Math.min(1, (c / cols + r / rows) * 0.42 + ((i * 7919) % 97) / 97 * 0.16), 1], i * 4);
     }
     o.screen(place, from, to); o.u.uCell.value = u;
-    scr.at = scr.cut = scr.css = null; scr.on = true;
+    scr.at = scr.cut = scr.css = s.due = null; scr.on = true;
   }
 
   // ---- the receipt: one sheet, from the phone to the payments list ------------------------------------------------------
@@ -411,8 +412,10 @@ export function start() {
   /** How much of the night has come and gone; on some grounds it stays. */
   const nightOf = (s, a) => { const [come, gone] = s.scr.night(a); return [come, s.dark.stays ? 0 : gone]; };
 
-  function frame(p, intro = 1) {
+  /** `seen` is false for a pose that is drawn over before the visitor sees it: the browser keeps its colour. */
+  function frame(p, intro = 1, seen = true) {
     const i = sceneAt(p), s = SCENES[i], prev = SCENES[i - 1], t = i ? clamp((p - s.start) / s.enter) : 1, h = p - s.start - s.enter;
+    for (const x of [prev, s]) if (x?.due) screenOf(x);
     const b = s.build ? part(h, s.show, s.show + s.build) : 0, a = s.act && s.scr ? part(h, s.show + s.build, s.show + s.build + s.act) : 0, last = i === LAST;
 
     // Camera: from the view of the scene before to the view of this one.
@@ -483,7 +486,7 @@ export function start() {
     });
     // At night each line takes the colour of the night when the edge of the ground goes past it.
     for (const x of [s, prev]) if (x?.dark) for (const [el, y] of x.parts) { const [come, gone] = x === s ? night : nightOf(x, 1), n = ease(come) > y && ease(gone) < 1 - y; if (el._night !== n) { el._night = n; for (const k of ['ink', 'paper', 'ground']) el.style.setProperty('--' + k, (n ? x.dark : x)[k]); } }
-    const skin = w > 0.5 || !i ? s : prev; if (document.body.skin !== skin) { document.body.skin = skin; root.style.background = skin.ground; $('meta[name=theme-color]').content = skin.ground; }
+    const skin = w > 0.5 || !i ? s : prev; if (seen && document.body.skin !== skin) { document.body.skin = skin; root.style.background = skin.ground; $('meta[name=theme-color]').content = skin.ground; }
   }
   const frames0 = { trophy: 1, cake: 1, pennant: 1, painting: 1, jarvis: 1, cat: 1 };
   const glide = (el, x, y) => { const css = x || y ? `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` : 'none'; if (el._css !== css) el.style.transform = el._css = css; };
@@ -512,14 +515,18 @@ export function start() {
   // ---- time ----------------------------------------------------------------------------------------------------------
 
   let pos = 0, shown = -1, intro = 0, then = 0, asked = 0, dirty = true, started = false;
+  const ahead = SCENES.slice(1).flatMap((x) => [x.start + x.enter * 0.3, x.start + x.enter + x.show + x.build * 0.5]); // poses that put every scene on the graphics card
   const goal = () => Math.min(total, scrollY / VH);
   function tick(now) {
     asked = 0; const dt = Math.min(0.05, then ? (now - then) / 1000 : 0.016); then = now;
     if (intro < 1) { intro = Math.min(1, intro + dt / 1.8); dirty = true; }
     const to = goal(); pos += (to - pos) * (1 - Math.exp(-dt * 9)); if (Math.abs(to - pos) < 0.0005) pos = to;
-    if (dirty || pos !== shown) { frame(pos, intro); shown = pos; dirty = false; }
+    // Once the first scene is there and nothing moves, the others are made ready, one step in each frame. The pose of the visitor is drawn over it before anything is seen.
+    const due = SCENES.find((s) => s.due && !(s.start > ahead[0])), more = due || ahead.length > 0;
+    if (more && shown >= 0 && intro >= 1 && pos === to) { if (due) screenOf(due); else frame(ahead.shift(), 1, false); drawn = null; dirty = true; }
+    if (dirty || pos !== shown) { frame(pos, intro); if (shown < 0) gl.compile(scene, camera); shown = pos; dirty = false; } // the card gets the programs of the other scenes ready during the entrance
     if (!started && intro >= 1) { started = true; document.body.classList.add('ready'); }
-    if ((pos !== to || intro < 1) && !document.hidden) wake(); else then = 0;
+    if ((pos !== to || intro < 1 || more) && !document.hidden) wake(); else then = 0;
   }
   /** Draws again only when something asks for it; a hidden tab gets no animation frames. */
   const wake = () => { if (!asked) asked = requestAnimationFrame(tick); };
@@ -539,18 +546,18 @@ export function start() {
   }
 
   async function begin() {
-    const [buffer, land] = await Promise.all([downloadRoom(), createGround(), loadFont(document.querySelectorAll('.big span'))]);
+    const [buffer, land] = await Promise.all([downloadRoom(), createGround(), loadFont(document.querySelectorAll('.big span')), build()]);
     if (off.signal.aborted) return;
     ground = land;
     // Only now, with nothing left to wait for: these classes hide every scene until its first frame is drawn.
+    SCENES.forEach((s) => { if (!s.frame) return; s.scr = mount(s.name, s.el); s.scr.box.style.setProperty('--ring', s.ring); if (s.barink) s.scr.box.style.setProperty('--barink', s.barink); }); // their photographs and type wait until the first scene has its own
     root.classList.add('laid', reduced.matches ? 'still' : 'motion');
-    build(buffer);
+    furnish(buffer);
     // The interfaces bring their own type and photographs: everything is measured again when they are here.
     const late = () => Promise.all([document.fonts.ready, ...[...document.images].filter((m) => m.src).map((m) => m.decode().catch(() => {}))]);
     if (reduced.matches) { stills(); await late(); if (off.signal.aborted) return; stills(); let w = W; addEventListener('resize', () => { if (root.clientWidth !== w) { stills(); w = W; } }, { signal: off.signal }); document.body.classList.add('ready'); return; }
     const size = () => { resize(); $('#track').style.height = (total + 1) * VH + 'px'; dirty = true; wake(); };
-    size(); SCENES.forEach((x) => { frame(x.start + x.enter * 0.3); frame(x.start + x.enter + x.show + x.build * 0.5); }); // everything is on the graphics card before the first scroll
-    pos = goal(); if (pos > 0.05) intro = 1; late().then(() => { if (!off.signal.aborted) size(); });
+    size(); pos = goal(); if (pos > 0.05) intro = 1; late().then(() => { if (!off.signal.aborted) size(); });
     let width = W, height = innerHeight;
     addEventListener('resize', () => { // the address bar of a phone changes only the height, a little: nothing moves for that
       if (root.clientWidth === width && Math.abs(innerHeight - height) < 120 && matchMedia('(pointer: coarse)').matches) return;
