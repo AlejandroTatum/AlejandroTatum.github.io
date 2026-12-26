@@ -539,10 +539,11 @@ export function start() {
   }
 
   async function begin() {
-    const [buffer] = await Promise.all([downloadRoom(), loadFont(document.querySelectorAll('.big span'))]);
+    const [buffer, land] = await Promise.all([downloadRoom(), createGround(), loadFont(document.querySelectorAll('.big span'))]);
     if (off.signal.aborted) return;
+    ground = land;
+    // Only now, with nothing left to wait for: these classes hide every scene until its first frame is drawn.
     root.classList.add('laid', reduced.matches ? 'still' : 'motion');
-    ground = await createGround(); if (off.signal.aborted) return;
     build(buffer);
     // The interfaces bring their own type and photographs: everything is measured again when they are here.
     const late = () => Promise.all([document.fonts.ready, ...[...document.images].filter((m) => m.src).map((m) => m.decode().catch(() => {}))]);
