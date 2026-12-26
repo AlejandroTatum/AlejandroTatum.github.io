@@ -3,6 +3,7 @@ import {
   Abril_Fatface, Atkinson_Hyperlegible_Next, Audiowide, Barlow_Condensed, Instrument_Serif, Jersey_25, Press_Start_2P,
 } from "next/font/google";
 import localFont from "next/font/local";
+import { shareImage } from "@/lib/constants";
 import "./globals.css";
 import "./terminal.css";
 
@@ -66,14 +67,7 @@ export const metadata: Metadata = {
       "FastAPI · Next.js · PostgreSQL · Docker · applied AI. Client work, public code, open to part-time and contract roles.",
     type: "website",
     url: "https://alejandrotatum.github.io/",
-    images: [
-      {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "Alejandro Padilla's portfolio: a tiled desktop with a pixel-art room at night",
-      },
-    ],
+    images: [shareImage],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -82,8 +76,8 @@ export const viewport: Viewport = {
   themeColor: "#191724",
 };
 
-// Static export serves one HTML for both routes; Spanish is the root
-// route's rendered default, so lang must say "es". The pixel route (English
+// Static export serves one HTML for each route; Spanish is the desktop's
+// rendered default, so lang must say "es". The pixel route (English
 // default) corrects document.documentElement.lang at runtime.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
