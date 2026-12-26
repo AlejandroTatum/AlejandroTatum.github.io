@@ -1,4 +1,5 @@
 import { buildLut, glow, ink, type ColorKey, type Material } from "./palette";
+import { downloadRoom } from "@/lib/roomFile";
 
 /** Things the pointer can find; "none" is everything else. */
 export type Thing =
@@ -152,14 +153,7 @@ let loading: Promise<ArrayBuffer> | null = null;
 
 /** Downloads the room once per page load; the hero remounts on every language switch. */
 export async function loadRoom(): Promise<Room> {
-  loading ??= fetch("/room.bin.gz").then(async (response) => {
-    if (!response.ok || !response.body) throw new Error(`room.bin.gz: ${response.status}`);
-    const packed = await response.arrayBuffer();
-    // Some servers label .gz files as an encoding, and then the browser has already unpacked it.
-    const isPacked = new Uint8Array(packed, 0, 2).join() === "31,139";
-    if (!isPacked) return packed;
-    return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  });
+  loading ??= downloadRoom();
   try {
     return parseRoom(await loading);
   } catch (error) {
