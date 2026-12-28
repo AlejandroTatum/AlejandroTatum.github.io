@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { start } from "./engine/main";
+import { scrollCue } from "./engine/scroll-cue";
 
 /**
  * Starts the motion over the sections that the server already sent, and stops it on the way out.
@@ -10,5 +11,6 @@ import { start } from "./engine/main";
  */
 export function Motion() {
   useEffect(() => start(), []);
+  useEffect(() => scrollCue(), []);
   return null;
 }

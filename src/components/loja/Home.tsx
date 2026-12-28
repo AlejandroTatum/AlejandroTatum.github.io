@@ -159,6 +159,7 @@ export function Home({ locale }: { locale: Locale }) {
         </section>
       </main>
       <div id="track" aria-hidden="true" />
+      <button className="cue" type="button" data-track="body.ready #track" data-more={t.cue[1]} aria-label={t.cue[2]}><span><b>{t.cue[0]}</b></span><i /></button>
       <Motion />
     </>
   );
