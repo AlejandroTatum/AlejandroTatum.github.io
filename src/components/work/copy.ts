@@ -4,22 +4,22 @@ import { shareImage } from "@/lib/constants";
 export type Locale = "es" | "en";
 
 const es = {
-  title: "Alejandro Padilla: landings que se mueven",
-  description: "Alejandro Padilla diseña y programa landings con movimiento. Míralas funcionando en computadora y en celular.",
+  title: "Alejandro Padilla: digitalizo negocios",
+  description: "Alejandro Padilla digitaliza negocios: landings que se mueven y los sistemas que trabajan detrás. Míralos funcionando.",
   path: "/work",
   home: { href: "/" },
   other: { href: "/en/work", lang: "en", label: "English" },
-  claim: "Hago landings que se mueven.",
-  who: "Las diseño y las programo, de la primera idea a la página publicada.",
+  claim: "Digitalizo negocios.",
+  who: "Hago landings que se mueven y los sistemas que trabajan detrás.",
   write: "Escríbeme",
   cv: "Descargar CV",
   landings: [
-    { id: "horno", slug: "elhornodelpinguino", name: "El Horno del Pingüino", line: "Repostería artesanal. Cada sabor cambia toda la página.", visit: "Verla en vivo", film: "Recorrido por la landing de El Horno del Pingüino" },
+    { id: "horno", slug: "elhornodelpinguino", name: "El Horno del Pingüino", line: "Repostería artesanal. Cada sabor cambia la página, y el catálogo se edita desde su panel.", visit: "Verla en vivo", film: "Recorrido por la landing de El Horno del Pingüino" },
     { id: "vg", slug: "vangogh", name: "Van Gogh Gallery", line: "Las obras de una artista, bajo un cielo pintado que gira.", visit: "Ver la vista previa", film: "Recorrido por la landing de Van Gogh Gallery" },
-    { id: "cata", slug: "cataclub", name: "Cata Club", line: "Un club de tenis de mesa. Horarios, precios e inscripción, directo al punto.", visit: "Verla en vivo", film: "Recorrido por la landing de Cata Club" },
+    { id: "cata", slug: "cataclub", name: "Cata Club", line: "Un club de tenis de mesa que dejó el cuaderno y el Excel.", visit: "Verla en vivo", film: "Recorrido por la landing de Cata Club" },
   ],
   inside: {
-    title: "Cata Club también tiene un sistema por dentro.",
+    title: "Detrás, el sistema que lleva socios, pagos y asistencia.",
     open: "Ver el sistema",
     note: "Datos de ejemplo. Toca una pantalla para verla en grande.",
     screens: [
@@ -36,22 +36,22 @@ const es = {
 };
 
 const en: typeof es = {
-  title: "Alejandro Padilla: landing pages that move",
-  description: "Alejandro Padilla designs and builds landing pages with motion. See them running on desktop and phone.",
+  title: "Alejandro Padilla: I take businesses digital",
+  description: "Alejandro Padilla takes businesses digital: landing pages that move and the systems that work behind them. See them running.",
   path: "/en/work",
   home: { href: "/en" },
   other: { href: "/work", lang: "es", label: "Español" },
-  claim: "I make landing pages that move.",
-  who: "I design them and I build them, from the first idea to the published page.",
+  claim: "I take businesses digital.",
+  who: "I make landing pages that move, and the systems that work behind them.",
   write: "Email me",
   cv: "Download CV",
   landings: [
-    { id: "horno", slug: "elhornodelpinguino", name: "El Horno del Pingüino", line: "A small bakery. Every flavor changes the whole page.", visit: "See it live", film: "A tour of the El Horno del Pingüino landing page" },
+    { id: "horno", slug: "elhornodelpinguino", name: "El Horno del Pingüino", line: "A small bakery. Every flavor changes the page, and the catalog is edited from its panel.", visit: "See it live", film: "A tour of the El Horno del Pingüino landing page" },
     { id: "vg", slug: "vangogh", name: "Van Gogh Gallery", line: "An artist's works, under a painted sky that turns.", visit: "See the preview", film: "A tour of the Van Gogh Gallery landing page" },
-    { id: "cata", slug: "cataclub", name: "Cata Club", line: "A table tennis club. Schedules, prices and sign-up, straight to the point.", visit: "See it live", film: "A tour of the Cata Club landing page" },
+    { id: "cata", slug: "cataclub", name: "Cata Club", line: "A table tennis club that left the notebook and Excel behind.", visit: "See it live", film: "A tour of the Cata Club landing page" },
   ],
   inside: {
-    title: "Cata Club also has a system inside.",
+    title: "Behind it, the system that runs members, payments and attendance.",
     open: "See the system",
     note: "Sample data; the system is in Spanish. Tap a screen to see it full size.",
     screens: [

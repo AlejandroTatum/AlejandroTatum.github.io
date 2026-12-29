@@ -50,7 +50,8 @@ export function Work({ locale }: { locale: Locale }) {
           <div className="trio">
             <Film name="vg-movil" />
             <Film name="horno-movil" />
-            <Film name="cata-movil" />
+            {/* The third one is a system, not a landing: he does both. */}
+            <img className="phone" src="/work/cata-portal-movil.webp" width={468} height={1013} alt="" />
           </div>
         </header>
 
