@@ -5,21 +5,22 @@ export type Locale = "es" | "en";
 
 const es = {
   title: "Alejandro Padilla: digitalizo negocios",
-  description: "Alejandro Padilla digitaliza negocios: landings que se mueven y los sistemas que trabajan detrás. Míralos funcionando.",
+  description: "Alejandro Padilla digitaliza negocios: la página que atrae clientes y el sistema que ordena el trabajo. Míralos funcionando.",
   path: "/work",
   home: { href: "/" },
   other: { href: "/en/work", lang: "en", label: "English" },
   claim: "Digitalizo negocios.",
-  who: "Hago landings que se mueven y los sistemas que trabajan detrás.",
+  who: "Creo la página que atrae a tus clientes y el sistema que ordena el trabajo de cada día.",
+  cue: ["Desliza", "Sigue", "Seguir bajando"],
   write: "Escríbeme",
   cv: "Descargar CV",
   landings: [
-    { id: "horno", slug: "elhornodelpinguino", name: "El Horno del Pingüino", line: "Repostería artesanal. Cada sabor cambia la página, y el catálogo se edita desde su panel.", visit: "Verla en vivo", film: "Recorrido por la landing de El Horno del Pingüino" },
-    { id: "vg", slug: "vangogh", name: "Van Gogh Gallery", line: "Las obras de una artista, bajo un cielo pintado que gira.", visit: "Ver la vista previa", film: "Recorrido por la landing de Van Gogh Gallery" },
-    { id: "cata", slug: "cataclub", name: "Cata Club", line: "Un club de tenis de mesa que dejó el cuaderno y el Excel.", visit: "Verla en vivo", film: "Recorrido por la landing de Cata Club" },
+    { id: "horno", slug: "elhornodelpinguino", name: "El Horno del Pingüino", line: "Mi repostería. La página abre el antojo y el pedido llega por WhatsApp.", visit: "Abrir la página", film: "Recorrido por la landing de El Horno del Pingüino" },
+    { id: "vg", slug: "vangogh", name: "Van Gogh Gallery", line: "La galería de una artista. Cada obra tiene su propio cielo y se pide por WhatsApp.", visit: "Abrir la vista previa", film: "Recorrido por la landing de Van Gogh Gallery" },
+    { id: "cata", slug: "cataclub", name: "Cata Club", line: "Un club que dejó el cuaderno y el Excel. Hoy la inscripción y los comprobantes llegan en línea.", visit: "Abrir la página", film: "Recorrido por la landing de Cata Club" },
   ],
   inside: {
-    title: "Detrás, el sistema que lleva socios, pagos y asistencia.",
+    title: "Y por dentro, socios, pagos y asistencia en un solo lugar.",
     open: "Ver el sistema",
     note: "Datos de ejemplo. Toca una pantalla para verla en grande.",
     screens: [
@@ -32,26 +33,27 @@ const es = {
     ],
   },
   close: "¿Hablamos?",
-  terms: "Desde Loja, Ecuador. Remoto, part‑time o por contrato.",
+  terms: "Trabajo en remoto desde Loja, Ecuador, part‑time o por contrato.",
 };
 
 const en: typeof es = {
   title: "Alejandro Padilla: I take businesses digital",
-  description: "Alejandro Padilla takes businesses digital: landing pages that move and the systems that work behind them. See them running.",
+  description: "Alejandro Padilla takes businesses digital: the page that brings customers in and the system that keeps the work in order. See them running.",
   path: "/en/work",
   home: { href: "/en" },
   other: { href: "/work", lang: "es", label: "Español" },
   claim: "I take businesses digital.",
-  who: "I make landing pages that move, and the systems that work behind them.",
+  who: "I build the page that brings your customers in, and the system that keeps the daily work in order.",
+  cue: ["Scroll", "Keep going", "Keep scrolling"],
   write: "Email me",
   cv: "Download CV",
   landings: [
-    { id: "horno", slug: "elhornodelpinguino", name: "El Horno del Pingüino", line: "A small bakery. Every flavor changes the page, and the catalog is edited from its panel.", visit: "See it live", film: "A tour of the El Horno del Pingüino landing page" },
-    { id: "vg", slug: "vangogh", name: "Van Gogh Gallery", line: "An artist's works, under a painted sky that turns.", visit: "See the preview", film: "A tour of the Van Gogh Gallery landing page" },
-    { id: "cata", slug: "cataclub", name: "Cata Club", line: "A table tennis club that left the notebook and Excel behind.", visit: "See it live", film: "A tour of the Cata Club landing page" },
+    { id: "horno", slug: "elhornodelpinguino", name: "El Horno del Pingüino", line: "My own bakery. The page builds the craving and the order arrives on WhatsApp.", visit: "Open the page", film: "A tour of the El Horno del Pingüino landing page" },
+    { id: "vg", slug: "vangogh", name: "Van Gogh Gallery", line: "An artist's gallery. Each work has its own sky and is ordered on WhatsApp.", visit: "Open the preview", film: "A tour of the Van Gogh Gallery landing page" },
+    { id: "cata", slug: "cataclub", name: "Cata Club", line: "A club that left the notebook and Excel behind. Sign-ups and payment receipts now arrive online.", visit: "Open the page", film: "A tour of the Cata Club landing page" },
   ],
   inside: {
-    title: "Behind it, the system that runs members, payments and attendance.",
+    title: "And inside, members, payments and attendance in one place.",
     open: "See the system",
     note: "Sample data; the system is in Spanish. Tap a screen to see it full size.",
     screens: [
@@ -64,7 +66,7 @@ const en: typeof es = {
     ],
   },
   close: "Let's talk.",
-  terms: "From Loja, Ecuador. Remote, part‑time or contract.",
+  terms: "I work remotely from Loja, Ecuador, part‑time or on contract.",
 };
 
 export const COPY: Record<Locale, typeof es> = { es, en };

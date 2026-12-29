@@ -1,5 +1,6 @@
 import type { Viewport } from "next";
 import { workMetadata } from "@/components/work/copy";
+import "@/components/loja/cue.css";
 import "@/components/work/work.css";
 
 export const metadata = workMetadata("en");

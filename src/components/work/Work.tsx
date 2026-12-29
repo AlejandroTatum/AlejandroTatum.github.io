@@ -37,6 +37,7 @@ export function Work({ locale }: { locale: Locale }) {
   return (
     <>
       <main>
+        <div className="slot">
         <header className="sheet open">
           <nav>
             <a href={t.home.href}>{siteConfig.name}</a>
@@ -54,9 +55,11 @@ export function Work({ locale }: { locale: Locale }) {
             <img className="phone" src="/work/cata-portal-movil.webp" width={468} height={1013} alt="" />
           </div>
         </header>
+        </div>
 
         {t.landings.map((l) => (
-          <section className={`sheet landing ${l.id}`} key={l.id}>
+          <div className="slot" key={l.id}>
+          <section className={`sheet landing ${l.id}`}>
             <h2>{l.name}</h2>
             <div className="screens">
               <Film name={`${l.id}-pc`} label={l.film} />
@@ -67,6 +70,7 @@ export function Work({ locale }: { locale: Locale }) {
               <p className="acts"><a className="act" href={live(l.slug)}>{l.visit}</a></p>
             </div>
           </section>
+          </div>
         ))}
 
         <details className="inside">
@@ -97,6 +101,7 @@ export function Work({ locale }: { locale: Locale }) {
           </div>
         </section>
       </main>
+      <button className="cue" type="button" data-track=".slot" data-more={t.cue[1]} aria-label={t.cue[2]}><span><b>{t.cue[0]}</b></span><i /></button>
       <Films />
     </>
   );

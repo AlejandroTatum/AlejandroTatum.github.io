@@ -14,9 +14,10 @@ a{color:inherit;text-underline-offset:.22em}
 .acts .act{background:var(--act);color:var(--on);text-decoration:none;font-weight:700;padding:0 26px;border-radius:26px;transition:transform .2s}
 .acts .act:hover{transform:scale(1.05)}
 
-/* Sheets: each one stays while the next covers it. */
-main>*{position:relative;background:var(--bg);color:var(--ink)}
-.sheet{position:sticky;top:0;height:100svh;min-height:600px;overflow:clip;view-timeline:--sheet}
+/* Sheets: each one stays while the next covers it. Slots give them their scroll: see the end of the file. */
+main{overflow:clip}
+main>:not(.slot){position:relative;z-index:1;background:var(--bg);color:var(--ink)}
+.sheet{position:relative;height:100lvh;min-height:600px;overflow:clip;background:var(--bg);color:var(--ink)}
 .phone{border-radius:clamp(14px,1.9vw,30px);box-shadow:0 0 0 clamp(4px,.5vw,8px) #0e0d14,0 30px 60px rgb(0 0 0/.35)}
 .wide{border-radius:clamp(8px,.9vw,14px);box-shadow:0 30px 80px rgb(0 0 0/.35)}
 
@@ -26,7 +27,7 @@ main>*{position:relative;background:var(--bg);color:var(--ink)}
 .open .say{position:absolute;left:var(--m);top:15svh;width:47vw}
 h1{font-size:min(8.1vw,17svh);font-variation-settings:"wdth" 78;text-wrap:balance}
 .open .say p:not(.acts){margin-top:26px;max-width:24em}
-.trio{position:absolute;right:var(--m);bottom:0;width:43vw;height:100%;--w:min(17.6vw,37svh)}
+.trio{pointer-events:none;position:absolute;right:var(--m);bottom:0;width:43vw;height:100%;--w:min(17.6vw,37svh)}
 .trio .phone{position:absolute;width:var(--w);height:auto}
 .trio .phone:nth-child(1){left:0;top:44svh}
 .trio .phone:nth-child(2){left:50%;top:13svh;translate:-50% 0;z-index:1}
@@ -59,15 +60,6 @@ h1{font-size:min(8.1vw,17svh);font-variation-settings:"wdth" 78;text-wrap:balanc
 .close h2{font-size:14.2vw;font-variation-settings:"wdth" 92;white-space:nowrap}
 .close .say{display:flex;flex-wrap:wrap;gap:24px 60px;justify-content:space-between;align-items:center}.close .acts{margin:0}
 
-@supports (animation-timeline:view()){
-  @media (prefers-reduced-motion:no-preference){
-    .landing .screens{animation:rise linear both;animation-timeline:--sheet;animation-range:entry 15% entry 90%}
-    .landing .screens .phone{animation:late linear both;animation-timeline:--sheet;animation-range:entry 30% entry 100%}
-  }
-}
-@keyframes rise{from{transform:translateY(22svh)}}
-@keyframes late{from{transform:translateY(26svh)}}
-
 @media (max-width:900px),(max-aspect-ratio:1/1){
   body{font-size:19px}
   .open .say{width:auto;right:var(--m);top:74px}
@@ -82,12 +74,32 @@ h1{font-size:min(8.1vw,17svh);font-variation-settings:"wdth" 78;text-wrap:balanc
   .cata .say{top:calc(36px + 14.5vw)}
   .landing .say p:first-child{font-size:20px}
   .landing .acts{margin-top:12px}
-  .screens,.vg .screens{left:0;right:0;top:auto;bottom:0;width:auto;height:54svh}
-  .cata .screens{height:62svh}
+  .screens,.vg .screens{left:0;right:0;top:46svh;bottom:0;width:auto}
+  .cata .screens{top:38svh}
   .screens .wide{display:none}
   .screens .phone,.vg .screens .phone{left:50%;right:auto;top:0;width:min(66vw,40svh);translate:-50% 0}
   .inside li{flex-basis:84vw}
   .close h2{font-size:13.6vw}
 }
-/* A window lower than a sheet would hide its foot under the next one. */
-@media (max-height:599px){.sheet{position:relative}}
+/* The cards. A sheet takes --rise of scroll to climb over the one before and rests for --rest, so it never passes by at the speed of the finger.
+   Films.tsx reads both. Without scroll timelines, with reduced motion or in a low window, they are plain sections one after another. */
+.cue{--cue-bottom:20px;--cue-ground:#fff;--cue-ink:#191724;--cue-arrow:#f6c177}
+main{--rise:1.7;--rest:.7}
+/* 1ms only stands for "not zero": with a zero duration, which is what the build leaves when none is written, the card jumps instead of following the scroll. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference) and (min-height:600px){
+    .slot{position:relative;pointer-events:none;height:calc((2*var(--rise) + var(--rest) + 1)*100svh);view-timeline:--slot}
+    .slot+.slot{margin-top:calc((var(--rise) + 1)*-100svh)}
+    .slot:first-child{height:calc((var(--rest) + var(--rise) + 1)*100svh)}
+    .slot:nth-child(4){height:calc((var(--rise) + var(--rest) + 1)*100svh)}
+    .sheet{position:sticky;top:0;pointer-events:auto;will-change:translate,scale}
+    .slot+.slot .sheet{animation:climb 1ms linear both,round 1ms linear both;animation-timeline:--slot;animation-range:contain 0% contain calc(var(--rise)*100svh),contain calc(var(--rise)*60svh) contain calc(var(--rise)*100svh);box-shadow:0 -30px 80px rgb(0 0 0/.35)}
+    .landing .screens,.landing .say{animation:settle 1ms linear both;animation-timeline:--slot;animation-range:contain calc(var(--rise)*45svh) contain calc(var(--rise)*100svh)}
+    .landing .say{animation-name:arrive;animation-range:contain calc(var(--rise)*70svh) contain calc(var(--rise)*108svh)}
+    .landing .screens .phone{animation:settle 1ms linear both;animation-timeline:--slot;animation-range:contain calc(var(--rise)*60svh) contain calc(var(--rise)*115svh)}
+  }
+}
+@keyframes climb{from{translate:0 101%}}
+@keyframes round{from{border-radius:36px 36px 0 0}to{border-radius:0}}
+@keyframes settle{from{transform:translateY(16svh)}}
+@keyframes arrive{from{opacity:0;transform:translateY(5svh)}}

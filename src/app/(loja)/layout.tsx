@@ -1,5 +1,6 @@
 import type { Viewport } from "next";
 import { homeMetadata } from "@/components/loja/copy";
+import "@/components/loja/cue.css";
 import "./loja.css";
 import "./screens.css";
 
