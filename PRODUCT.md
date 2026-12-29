@@ -17,7 +17,7 @@ Hiring teams and small clients looking for a part-time / contract full-stack or 
 ## Product truth that must never drift
 
 - All projects, links, emails and claims come from `src/data/projects.ts`, `src/lib/constants.ts` and `src/lib/i18n.ts`. Never invent metrics, percentages, clients or capabilities.
-- Contact: alejandro.padilla@unl.edu.ec · github.com/AlejandroTatum · LinkedIn.
+- Contact: aepadillae@gmail.com · github.com/AlejandroTatum · LinkedIn.
 - Bilingual EN/ES is a feature (EN B1 / ES native) and must survive any redesign. The home is `/` in Spanish and `/en` in English, with a button between them; `/escritorio` and `/pixel` switch in place.
 
 ## Constraints

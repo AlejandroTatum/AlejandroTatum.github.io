@@ -83,8 +83,8 @@ const shellOutput = {
       "gentle shell + ODD at the core, 8 branches: agents / backend / frontend / data / quality / operations / lab / languages  (run `open ~/stack` above)",
     projects: `${projectsSummary("en")} — run \`ls -a ~/projects\` for everything`,
     contact:
-      "mail → alejandro.padilla@unl.edu.ec · github → github.com/AlejandroTatum · linkedin → /in/alejandro-emanuel-padilla-espinoza",
-    sudo: "[sudo] access granted — part-time / contract · remote · US overlap · next step: mail alejandro.padilla@unl.edu.ec",
+      "mail → aepadillae@gmail.com · github → github.com/AlejandroTatum · linkedin → /in/alejandro-emanuel-padilla-espinoza",
+    sudo: "[sudo] access granted — part-time / contract · remote · US overlap · next step: mail aepadillae@gmail.com",
   },
   es: {
     whoami:
@@ -93,8 +93,8 @@ const shellOutput = {
       "gentle shell + ODD en el núcleo, 8 ramas: agents / backend / frontend / data / quality / operations / lab / languages  (ejecuta `open ~/stack` arriba)",
     projects: `${projectsSummary("es")} — ejecuta \`ls -a ~/proyectos\` para ver todo`,
     contact:
-      "mail → alejandro.padilla@unl.edu.ec · github → github.com/AlejandroTatum · linkedin → /in/alejandro-emanuel-padilla-espinoza",
-    sudo: "[sudo] acceso concedido — part-time / contrato · remoto · horario EE. UU. · siguiente paso: escribe a alejandro.padilla@unl.edu.ec",
+      "mail → aepadillae@gmail.com · github → github.com/AlejandroTatum · linkedin → /in/alejandro-emanuel-padilla-espinoza",
+    sudo: "[sudo] acceso concedido — part-time / contrato · remoto · horario EE. UU. · siguiente paso: escribe a aepadillae@gmail.com",
   },
 } as const;
 
