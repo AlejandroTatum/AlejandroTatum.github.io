@@ -1,0 +1,29 @@
+# Work page
+
+A sober page at `/work` (Spanish) and `/en/work` (English) for hiring teams. The animated home stays as it is.
+Branch `feat/work-page`. A push to `main` deploys: nothing is pushed until the user says so.
+
+## Specs
+
+- S1 "iria con cata, el horno, y van gogh, y seria una puestop mas sobria /work". Three cases, in that order.
+- S2 "vamos con b": design B (cases with their screen, architecture and decisions that open), dark.
+- S3 "usa la skill de ladings para llevarlo acaboi": real material, one signature motion, gates of landing-motion-flow. Tone: firm.
+- S4 "saca caps nuevas del los programas y de cataclub los modulos y lading no una cap toda random": new captures; Cata Club shows its landing and its modules.
+- S5 Every claim is proved by a repository. No real personal data in a capture.
+- S6 CV (PDF) says the same as the page.
+
+## Tasks
+
+- [x] T1 S1-S3 S5 the page in both languages
+- [x] T2 S4 S5 captures
+- [x] T3 S6 CV
+- [x] T4 final look, build, lint, tests
+
+## Log
+
+- L1 (user, 2026-12-29): "vamos con b, y usa la skill de ladings para llevarlo acaboi, tambien saca caps nuevas del los programas y de cataclub los modulos y lading no una cap toda random"
+- L2 (decision): one motion, the Cata Club screens stacking as sheets with sticky position, no script. Pinned scenes were left out: a hiring team skims.
+- L3 (fact): the fix for the double cash charge (cata_club ebbfd601) is on a local branch, not in production. The page says so.
+- L4 (evidence, 2026-12-29): Cata Club modules captured from its QA environment (`make qa-up`) with seeded people; the El Horno panel from a disposable local database. The hero of cataclub.com shows minors: every face and banner in that capture is pixelated and blurred.
+- L5 (evidence): build, lint (0 errors) and 8 tests pass. `/work` and `/en/work` at 1440, 390 and 320 wide and with reduced motion: no overflow, no failed request, no console error. Not tested: real phone, Safari, Firefox.
+- L6 (open, user): English level (CV says B2, PRODUCT.md B1), email (page unl.edu.ec, CV gmail), the sentence about AI agents, a link from the home, and when to publish.

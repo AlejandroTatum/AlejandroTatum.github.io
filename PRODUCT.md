@@ -38,6 +38,7 @@ Hiring teams and small clients looking for a part-time / contract full-stack or 
 - One thing at a time: projects are columns, the stack opens one branch, long descriptions wait behind "more about it".
 - No preview shows identifiable people or personal data. A project's status says what is true today: a demo that is down is not listed as live.
 - `public/og.png` is a 1200x630 capture of the home's first screen, and every route shares it but `/en`, which has `og-en.png`. Take them again when that screen changes.
+- `/work` (Spanish) and `/en/work` (English) are the sober page for hiring teams: three cases with real captures, sample data and blurred faces. Its copy is in `src/components/work/copy.ts`; every claim needs proof in the repository of its project. It has its own root layout.
 - Stack: Next.js, TypeScript, Tailwind v4, GSAP, Lenis, canvas, and three.js on the home. Respect `prefers-reduced-motion`.
 
 ## Brand commitments
