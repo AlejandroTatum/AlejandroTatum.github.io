@@ -80,6 +80,7 @@ h1{font-size:min(8.1vw,17svh);font-variation-settings:"wdth" 78;text-wrap:balanc
   .screens .phone,.vg .screens .phone{left:50%;right:auto;top:0;width:min(66vw,40svh);translate:-50% 0}
   .inside li{flex-basis:84vw}
   .close h2{font-size:13.6vw}
+  .close{min-height:0;gap:28px;padding-block:88px 104px}
 }
 /* The cards. A sheet takes --rise of scroll to climb over the one before and rests for --rest, so it never passes by at the speed of the finger.
    Films.tsx reads both. Without scroll timelines, with reduced motion or in a low window, they are plain sections one after another. */
