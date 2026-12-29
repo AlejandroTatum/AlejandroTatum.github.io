@@ -6,9 +6,9 @@ Branch `feat/work-page`. A push to `main` deploys: nothing is pushed until the u
 ## Specs
 
 - S1 "iria con cata, el horno, y van gogh, y seria una puestop mas sobria /work". Three cases, in that order.
-- S2 "vamos con b": design B (cases with their screen, architecture and decisions that open), dark.
-- S3 "usa la skill de ladings para llevarlo acaboi": real material, one signature motion, gates of landing-motion-flow. Tone: firm.
-- S4 "saca caps nuevas del los programas y de cataclub los modulos y lading no una cap toda random": new captures; Cata Club shows its landing and its modules.
+- S2 "la veo muy simple y mucho texto [...] el portafolio seria para un trabajo para aldings entonces tan técnico no conviene": it shows landings running, with very little text and nothing technical. Replaces design B.
+- S3 "usa la skill de ladings para llevarlo acaboi": real material, one signature motion.
+- S4 "de cataclub mostar el sistema si es que el usuario quiere verlo": its modules are behind a button.
 - S5 Every claim is proved by a repository. No real personal data in a capture.
 - S6 CV (PDF) says the same as the page.
 
@@ -27,3 +27,6 @@ Branch `feat/work-page`. A push to `main` deploys: nothing is pushed until the u
 - L4 (evidence, 2026-12-29): Cata Club modules captured from its QA environment (`make qa-up`) with seeded people; the El Horno panel from a disposable local database. The hero of cataclub.com shows minors: every face and banner in that capture is pixelated and blurred.
 - L5 (evidence): build, lint (0 errors) and 8 tests pass. `/work` and `/en/work` at 1440, 390 and 320 wide and with reduced motion: no overflow, no failed request, no console error. Not tested: real phone, Safari, Firefox.
 - L6 (open, user): English level (CV says B2, PRODUCT.md B1), email (page unl.edu.ec, CV gmail), the sentence about AI agents, a link from the home, and when to publish.
+- L7 (user, 2026-12-29): "la veo muy simple y mucho texto, y de cataclub mostar el sistema si es que el usuario quiere verlo, el portafolio seria para un trabajo para aldings entonces tan técnico no conviene"
+- L8 (decision): sheets of colour that cover each other, each with a recording of the published landing on desktop and phone (24 fps, 1.2 to 3 MB, loaded only when they come on screen). Recorded with stepped time, so their own animations keep their speed.
+- L9 (evidence): 1440x900, 1920x1080, 820x1180, 390x844, 390x664: no overflow, no errors, the recordings play. Not tested: real phone, Safari, Firefox.
